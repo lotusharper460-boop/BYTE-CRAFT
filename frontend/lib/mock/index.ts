@@ -32,6 +32,9 @@ type Rule = {
 
 /* Shared by apiClient, publicExamClient and any raw fetch(). */
 const RULES: Rule[] = [
+  // --- system pre-check (login page maintenance probe) -----------------------
+  { p: /^\/system\/status$/, h: () => ({ data: { status: "UP", maintenanceMode: false, version: "mock" } }) },
+
   // --- auth / identity -----------------------------------------------------
   { m: ["POST"], p: /^\/auth\/login$/, h: () => ({
     data: {
@@ -228,7 +231,7 @@ export function mockResponse(input: RequestInfo | URL, init?: RequestInit): Resp
   const [path, search = ""] = raw.split("?");
   if (!path.startsWith("/")) return null;
   // Anything that is not a known API prefix passes through untouched.
-  if (!/^\/(auth|me|sessions|notifications|admin|content|student|public|support)(\/|$)/.test(path)) return null;
+  if (!/^\/(auth|me|sessions|notifications|admin|content|student|public|support|system)(\/|$)/.test(path)) return null;
 
   const method = (init?.method ?? (input instanceof Request ? input.method : "GET") ?? "GET").toUpperCase();
   const q = new URLSearchParams(search);

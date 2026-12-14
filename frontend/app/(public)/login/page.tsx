@@ -25,6 +25,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { apiClient, type ApiError } from "@/lib/apiClient";
+import { MOCK_ENABLED } from "@/lib/mock";
 import { BRAND_NAME } from "@/lib/brand";
 import { homeForRole, isPortal, type Portal } from "@/lib/roles";
 
@@ -37,7 +38,9 @@ const PORTAL_LABEL: Record<Portal, string> = {
 export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [identifier, setIdentifier] = useState("");
+  // Mock mode (NEXT_PUBLIC_MOCK=1): sign-in is not connected to any backend —
+  // prefill the identifier and accept ANY password (even blank).
+  const [identifier, setIdentifier] = useState(MOCK_ENABLED ? "admin@bytecraft.example" : "");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
@@ -89,8 +92,8 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
     if (isLoading) return;
     setError(null);
 
-    const cleanIdentifier = identifier.trim();
-    if (!cleanIdentifier || !password) {
+    const cleanIdentifier = identifier.trim() || (MOCK_ENABLED ? "admin@bytecraft.example" : "");
+    if (!MOCK_ENABLED && (!cleanIdentifier || !password)) {
       setError({ message: "Please enter both your candidate number/email and password." });
       return;
     }
@@ -255,8 +258,8 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                   id="identifier"
                   name="username"
                   type="text"
-                  placeholder="e.g. CAND-0421 or email"
-                  required
+                  placeholder={MOCK_ENABLED ? "Prefilled — any identifier works" : "e.g. CAND-0421 or email"}
+                  required={!MOCK_ENABLED}
                   inputMode="text"
                   autoCapitalize="none"
                   autoCorrect="off"
@@ -293,8 +296,8 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                   id="password"
                   name="password"
                   type={showPassword ? "text" : "password"}
-                  placeholder="Enter your examination password"
-                  required
+                  placeholder={MOCK_ENABLED ? "Any password — even blank" : "Enter your examination password"}
+                  required={!MOCK_ENABLED}
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);
@@ -385,6 +388,15 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
 
             {/* Submit Button */}
             <div className="pt-2">
+              {MOCK_ENABLED && (
+                <p
+                  className="mb-2.5 rounded-lg border border-blue-400/30 bg-blue-500/10 px-3 py-2 text-[11px] font-semibold leading-relaxed text-blue-200"
+                  data-testid="mock-login-hint"
+                >
+                  ⚡ Mock sign-in — the backend isn&apos;t connected yet. Any password works; pick a
+                  portal after signing in.
+                </p>
+              )}
               <button
                 type="submit"
                 disabled={isLoading}
