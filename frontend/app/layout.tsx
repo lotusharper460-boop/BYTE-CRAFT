@@ -7,6 +7,7 @@ import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/600.css";
 import "@fontsource/ibm-plex-sans/700.css";
 import { SystemWarmup } from "@/components/system-warmup";
+import { MockFetchBoot } from "@/components/mock-fetch-boot";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning className="h-full antialiased">
       <body suppressHydrationWarning className="min-h-full flex flex-col transition-colors duration-300 font-sans">
         <SystemWarmup />
+        <MockFetchBoot />
         {children}
       </body>
     </html>
