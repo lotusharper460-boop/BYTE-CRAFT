@@ -1,0 +1,709 @@
+@import "../styles/tokens.css";
+@import "tailwindcss";
+
+/* Scope Tailwind's `dark:` variant to our own theme wrapper rather than the OS
+   setting. components/role-theme.tsx puts `.dark` on a theme-scope element, so
+   `dark:` utilities follow that element instead of `prefers-color-scheme`.
+   Used only where an element must react to the theme without a colour changing —
+   components/ui/theme-toggle.tsx swaps its icon by CSS. Everywhere else restyles
+   through the `.dark` token block in styles/tokens.css, with no component edits. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Map Tailwind's names onto the tokens in styles/tokens.css.
+
+     Declaring a name here is what makes Tailwind emit the utility at all:
+     without a `--color-*` entry, `bg-success` / `text-danger-ink` are dropped
+     at build time and the element renders with no colour, no border and no
+     background. That was the state of every status colour in this app. */
+  /* Literal white, deliberately *not* `var(--theme-white)`.
+     `white` is one name serving two roles: text and translucent affordance
+     (rail labels, `hover:text-white`, `text-white/65`, `bg-white/10`,
+     `ring-white/20`) on the permanently dark blue rail — and the card surface
+     (`bg-white`). Only the second should follow the theme, and a token remap
+     cannot tell them apart. Worse, the `/NN` forms compile to
+     `color-mix(in oklab, var(--color-white) 65%, transparent)`, which reads this
+     value directly and ignores any class-name rescue rule, so no `.dark .text-white`
+     patch can reach them. Pinning the token keeps every `text-white*` and
+     `bg-white/NN` form literally white in both themes; the single surface utility
+     is flipped explicitly in the `.dark` block below. */
+  --color-white: #ffffff;
+
+  --color-gray-50: var(--color-gray-50);
+  --color-gray-100: var(--color-gray-100);
+  --color-gray-200: var(--color-gray-200);
+  --color-gray-300: var(--color-gray-300);
+  --color-gray-400: var(--color-gray-400);
+  --color-gray-500: var(--color-gray-500);
+  --color-gray-600: var(--color-gray-600);
+  --color-gray-700: var(--color-gray-700);
+  --color-gray-800: var(--color-gray-800);
+  --color-gray-900: var(--color-gray-900);
+
+  --color-success: var(--color-success);
+  --color-success-tint: var(--color-success-tint);
+  --color-success-ink: var(--color-success-ink);
+
+  --color-warning: var(--color-warning);
+  --color-warning-tint: var(--color-warning-tint);
+  --color-warning-ink: var(--color-warning-ink);
+
+  --color-danger: var(--color-danger);
+  --color-danger-tint: var(--color-danger-tint);
+  --color-danger-ink: var(--color-danger-ink);
+}
+
+/* 2. Define the default (light) state in :root */
+:root {
+  --theme-white: #ffffff;
+}
+
+body {
+  background-color: var(--color-gray-50);
+  color: var(--color-gray-900);
+  font-family: var(--font-sans);
+}
+
+html.dark,
+html.dark body {
+  background-color: #0B1220 !important;
+  color: #F8FAFC !important;
+  color-scheme: dark;
+}
+
+/* Force Light Mode for Public Pages (legacy) */
+.force-light {
+  --theme-white: #ffffff !important;
+  --color-gray-50: #f9fafb !important;
+  --color-gray-100: #f3f4f6 !important;
+  --color-gray-200: #e5e7eb !important;
+  --color-gray-300: #d1d5db !important;
+  --color-gray-500: #6b7280 !important;
+  --color-gray-700: #374151 !important;
+  --color-gray-900: #111827 !important;
+  color-scheme: light !important;
+}
+
+/* ── Dark theme: the tokens that serve two roles ─────────────────────────────
+   Everything else is handled by the `.dark` block in styles/tokens.css. These
+   rules cover the few names that back both a *surface* and *text* inside one
+   palette, where remapping the token would fix one use and break the other.
+
+   Unlayered, so they intentionally beat Tailwind's utilities. */
+
+/* `white` is pinned literal up in `@theme`, so every `text-white`,
+   `hover:text-white`, `text-white/65` and `bg-white/10` is already correct in
+   both themes. The one form that *must* follow the theme is the card surface. */
+.dark .bg-white { background-color: var(--theme-white); }
+
+/* `hover:bg-white` and `focus:bg-white` are separate class names, so the rule
+   above does not reach them — and each compiles to a literal white, since
+   `--color-white` is pinned. They sit on surfaces that are already themed (the
+   exam stepper's upcoming tab, the appeals card, the question editor's option
+   fields, the live console's search box), where the literal would flash a light
+   panel under dark text. Point them at the same surface token. */
+.dark .hover\:bg-white:hover { background-color: var(--theme-white); }
+.dark .focus\:bg-white:focus { background-color: var(--theme-white); }
+
+/* slate is used the opposite way round from `white`: `bg-slate-900` is a
+   deliberate dark surface (the live-invigilation console, dark hero tiles) while
+   `text-slate-900` is body and heading copy sitting on themed cards, where the
+   remapped token would paint near-black on near-black. The token keeps the
+   surface role, so the text role is lifted here. Plain rules are enough — no
+   `text-slate-NN/opacity` form exists anywhere in the codebase. Values follow the
+   gray ramp, which is this app's text ramp. */
+.dark .text-slate-900,
+:where(.dark, .dark *) .text-slate-900 { color: #F8FAFC !important; }
+.dark .text-slate-800,
+:where(.dark, .dark *) .text-slate-800 { color: #E2E8F0 !important; }
+.dark .text-slate-700,
+:where(.dark, .dark *) .text-slate-700 { color: #CBD5E1 !important; }
+.dark .text-slate-600,
+:where(.dark, .dark *) .text-slate-600 { color: #94A3B8 !important; }
+.dark .text-slate-500,
+:where(.dark, .dark *) .text-slate-500 { color: #94A3B8 !important; }
+.dark .text-slate-400,
+:where(.dark, .dark *) .text-slate-400 { color: #8FA0B8 !important; }
+.dark .hover\:text-slate-900:hover,
+:where(.dark, .dark *) .hover\:text-slate-900:hover { color: #FFFFFF !important; }
+.dark .hover\:text-slate-800:hover,
+:where(.dark, .dark *) .hover\:text-slate-800:hover { color: #F8FAFC !important; }
+.dark .hover\:text-slate-700:hover,
+:where(.dark, .dark *) .hover\:text-slate-700:hover { color: #E2E8F0 !important; }
+
+/* Gray text utilities in dark mode — ensures crisp, readable text on all cards and surfaces */
+.dark .text-gray-900,
+:where(.dark, .dark *) .text-gray-900 { color: #F8FAFC !important; }
+.dark .text-gray-800,
+:where(.dark, .dark *) .text-gray-800 { color: #E2E8F0 !important; }
+.dark .text-gray-700,
+:where(.dark, .dark *) .text-gray-700 { color: #CBD5E1 !important; }
+.dark .text-gray-600,
+:where(.dark, .dark *) .text-gray-600 { color: #94A3B8 !important; }
+.dark .text-gray-500,
+:where(.dark, .dark *) .text-gray-500 { color: #94A3B8 !important; }
+.dark .hover\:text-gray-900:hover,
+:where(.dark, .dark *) .hover\:text-gray-900:hover { color: #FFFFFF !important; }
+.dark .hover\:text-gray-800:hover,
+:where(.dark, .dark *) .hover\:text-gray-800:hover { color: #F8FAFC !important; }
+.dark .hover\:text-gray-700:hover,
+:where(.dark, .dark *) .hover\:text-gray-700:hover { color: #E2E8F0 !important; }
+
+/* Literal black/near-black rescues */
+.dark .text-black,
+.dark .text-\[\#1B2330\],
+.dark .text-\[\#111827\],
+.dark .text-\[\#0f172a\] {
+  color: #F8FAFC !important;
+}
+
+/* Inverted utility rescues: components using Tailwind's standard dark: convention */
+.dark .dark\:text-gray-100,
+:where(.dark, .dark *) .dark\:text-gray-100 { color: #FFFFFF !important; }
+.dark .dark\:text-gray-200,
+:where(.dark, .dark *) .dark\:text-gray-200 { color: #F1F5F9 !important; }
+.dark .dark\:text-gray-300,
+:where(.dark, .dark *) .dark\:text-gray-300 { color: #E2E8F0 !important; }
+.dark .dark\:text-gray-400,
+:where(.dark, .dark *) .dark\:text-gray-400 { color: #CBD5E1 !important; }
+
+.dark .dark\:text-slate-100,
+:where(.dark, .dark *) .dark\:text-slate-100 { color: #FFFFFF !important; }
+.dark .dark\:text-slate-200,
+:where(.dark, .dark *) .dark\:text-slate-200 { color: #F1F5F9 !important; }
+.dark .dark\:text-slate-300,
+:where(.dark, .dark *) .dark\:text-slate-300 { color: #E2E8F0 !important; }
+.dark .dark\:text-slate-400,
+:where(.dark, .dark *) .dark\:text-slate-400 { color: #CBD5E1 !important; }
+
+.dark .dark\:bg-gray-800,
+:where(.dark, .dark *) .dark\:bg-gray-800 { background-color: #141C2E !important; }
+.dark .dark\:bg-gray-700,
+:where(.dark, .dark *) .dark\:bg-gray-700 { background-color: #1A2436 !important; }
+.dark .dark\:bg-gray-900,
+:where(.dark, .dark *) .dark\:bg-gray-900 { background-color: #0B1220 !important; }
+
+.dark .dark\:bg-slate-900,
+:where(.dark, .dark *) .dark\:bg-slate-900 { background-color: #141C2E !important; }
+.dark .dark\:bg-slate-950,
+:where(.dark, .dark *) .dark\:bg-slate-950 { background-color: #0B1220 !important; }
+.dark .dark\:bg-slate-800,
+:where(.dark, .dark *) .dark\:bg-slate-800 { background-color: #1A2436 !important; }
+
+.dark .dark\:border-gray-700,
+:where(.dark, .dark *) .dark\:border-gray-700 { border-color: #263349 !important; }
+/* Inverted Dark Utility Rescues:
+   When components specify raw `dark:bg-gray-800` or `dark:text-slate-100`,
+   Tailwind reads the inverted token ramp (where gray-800 is light and gray-100 is dark).
+   These rules normalize those utilities to genuine dark surfaces and light readable text. */
+.dark .dark\:border-gray-800,
+:where(.dark, .dark *) .dark\:border-gray-800 { border-color: #1E293B !important; }
+.dark .dark\:border-gray-700,
+:where(.dark, .dark *) .dark\:border-gray-700 { border-color: #263349 !important; }
+.dark .dark\:border-gray-600,
+:where(.dark, .dark *) .dark\:border-gray-600 { border-color: #38465F !important; }
+
+.dark .dark\:border-slate-800,
+:where(.dark, .dark *) .dark\:border-slate-800 { border-color: #263349 !important; }
+.dark .dark\:border-slate-700,
+:where(.dark, .dark *) .dark\:border-slate-700 { border-color: #38465F !important; }
+.dark .dark\:border-slate-600,
+:where(.dark, .dark *) .dark\:border-slate-600 { border-color: #38465F !important; }
+
+.dark .dark\:bg-gray-800,
+:where(.dark, .dark *) .dark\:bg-gray-800,
+.dark .dark\:bg-gray-850,
+:where(.dark, .dark *) .dark\:bg-gray-850,
+.dark .dark\:bg-slate-800,
+:where(.dark, .dark *) .dark\:bg-slate-800 { background-color: #141C2E !important; }
+
+.dark .dark\:bg-gray-900,
+:where(.dark, .dark *) .dark\:bg-gray-900,
+.dark .dark\:bg-slate-900,
+:where(.dark, .dark *) .dark\:bg-slate-900 { background-color: #0A1020 !important; }
+
+.dark .dark\:bg-gray-950,
+:where(.dark, .dark *) .dark\:bg-gray-950,
+.dark .dark\:bg-slate-950,
+:where(.dark, .dark *) .dark\:bg-slate-950 { background-color: #070C16 !important; }
+
+.dark .dark\:bg-gray-700,
+:where(.dark, .dark *) .dark\:bg-gray-700,
+.dark .dark\:bg-slate-700,
+:where(.dark, .dark *) .dark\:bg-slate-700 { background-color: #1A2436 !important; }
+
+.dark .dark\:text-gray-100,
+:where(.dark, .dark *) .dark\:text-gray-100,
+.dark .dark\:text-slate-100,
+:where(.dark, .dark *) .dark\:text-slate-100 { color: #F8FAFC !important; }
+
+.dark .dark\:text-gray-200,
+:where(.dark, .dark *) .dark\:text-gray-200,
+.dark .dark\:text-slate-200,
+:where(.dark, .dark *) .dark\:text-slate-200 { color: #E2E8F0 !important; }
+
+.dark .dark\:text-gray-300,
+:where(.dark, .dark *) .dark\:text-gray-300,
+.dark .dark\:text-slate-300,
+:where(.dark, .dark *) .dark\:text-slate-300 { color: #CBD5E1 !important; }
+
+.dark .dark\:text-gray-400,
+:where(.dark, .dark *) .dark\:text-gray-400,
+.dark .dark\:text-slate-400,
+:where(.dark, .dark *) .dark\:text-slate-400 { color: #94A3B8 !important; }
+
+.dark .dark\:text-gray-600,
+:where(.dark, .dark *) .dark\:text-gray-600 { color: #CBD5E1 !important; }
+
+/* blue-900/950 are large dark-navy surfaces (the lecturer's save bar) *and*
+   small dark-on-light text (tab labels, notification headings). Surfaces read
+   the token; text is lifted back up here. */
+.dark .text-blue-900,
+.dark .text-blue-950 { color: #E4EEFF; }
+.dark .text-blue-800,
+.dark .text-blue-700 { color: #BFD7F7; }
+.dark .hover\:text-blue-900:hover,
+.dark .hover\:text-blue-950:hover { color: #E4EEFF; }
+
+/* blue-600 is a button fill (stays) and an icon/link colour (must lift).
+   7.86:1 on a card, 8.66:1 on the page — both AAA. */
+.dark .text-blue-600 { color: #7FB2FF; }
+
+/* blue-100 is sidebar text (stays light) and the active-tab pill (goes dark). */
+.dark .bg-blue-100 { background-color: #17253F; }
+.dark .border-blue-100 { border-color: #22314F; }
+
+/* The hover form of that pill is a distinct class name, so the rule above misses
+   it and it resolves to the token's *light* #CFE0FF — a near-white pill flashing
+   on a dark card, on the exam stepper's completed tabs and the users table's
+   buttons. Follow the fill, not the token. */
+.dark .hover\:bg-blue-100:hover { background-color: #17253F; }
+
+/* blue-200 is sidebar text (stays light) and the notification card's border.
+   Deliberately *not* paired with a fill rule like blue-100's above: its fill role
+   is the lightest step of the difficulty ramp (the lecturer's bars and chart), which
+   needs to stay light in both themes. Where that value collided with lifted text —
+   the exam stepper's completed chip — the component moved to bg-blue-100 instead. */
+.dark .border-blue-200 { border-color: #2A3F63; }
+
+/* gray-700 is body text (light in dark mode) but is also the toast's border,
+   and gray-900 is the toast's fill. Both need to stay dark. */
+.dark .bg-gray-900 { background-color: #0A1020; }
+.dark .border-gray-700 { border-color: #38465F; }
+.dark .bg-gray-300 { background-color: #38465F; }
+
+/* gray-700 has a *third* role beyond body text and the toast border: a solid
+   fill behind white text — the Badge `gray-solid` variant and the invigilation
+   console's scope toggle. The token flips it to #C7D0E0 for the text role, which
+   would paint white on near-white, so the fill is restored here. Same value as
+   bg-gray-300 above, where the surface needed exactly this treatment. */
+.dark .bg-gray-700 { background-color: #38465F; }
+
+/* Tables in Dark Mode */
+.dark table thead tr,
+.dark table thead th {
+  background-color: #141C2E !important;
+  color: #F8FAFC !important;
+  border-color: #263349 !important;
+}
+.dark table tbody tr {
+  border-color: #1E293B !important;
+}
+.dark table tbody tr:hover {
+  background-color: #1A2436 !important;
+}
+.dark table tbody td {
+  color: #CBD5E1;
+}
+
+/* Form Inputs, Native Selects & Dropdowns in Dark Mode */
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.dark select,
+.dark textarea {
+  background-color: #141C2E !important;
+  border-color: #2E3E56 !important;
+  color: #F8FAFC !important;
+}
+.dark select option {
+  background-color: #141C2E !important;
+  color: #F8FAFC !important;
+}
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #64748B !important;
+}
+
+/* Modals & Dialog Boxes */
+.dark [role="dialog"],
+.dark [aria-modal="true"],
+.dark .modal,
+.dark .fixed .bg-white {
+  background-color: #141C2E !important;
+  border-color: #263349 !important;
+  color: #F8FAFC !important;
+}
+
+.dark [data-modal-footer],
+.dark .modal-footer {
+  background-color: #141C2E !important;
+  border-top-color: #263349 !important;
+}
+
+.dark [role="dialog"] table thead tr,
+.dark [role="dialog"] table thead th {
+  background-color: #1A2436 !important;
+  color: #F8FAFC !important;
+  border-color: #263349 !important;
+}
+
+.dark [role="dialog"] table tbody tr {
+  border-color: #1E293B !important;
+}
+
+.dark [role="dialog"] table tbody td {
+  color: #CBD5E1 !important;
+  border-color: #263349 !important;
+}
+
+.dark [role="dialog"] code {
+  background-color: #1A2436 !important;
+  border-color: #263349 !important;
+  color: #7FB2FF !important;
+}
+
+/* Recharts Dark Theme Contrast */
+.dark .recharts-cartesian-grid line {
+  stroke: #263349 !important;
+}
+.dark .recharts-text {
+  fill: #8A99B3 !important;
+}
+
+/* ── Status families: the ink and the dual-role fills ────────────────────────
+   The 50/100/200 tints are remapped as tokens in styles/tokens.css's `.dark`
+   block. These are the matching *text* shades. They cannot travel with the
+   token because several of them also sit on surfaces that are dark in *both*
+   themes. Unlike `white`, no `text-<family>-<shade>/<opacity>` form exists
+   anywhere in these families, so a plain class-name rule reaches every use. */
+
+.dark .text-red-500 { color: #F87171; }
+.dark .text-red-600,
+.dark .text-red-700 { color: #FCA5A5; }
+.dark .text-red-800,
+.dark .text-red-900 { color: #FECACA; }
+.dark .text-red-950 { color: #FEE2E2 !important; }
+
+.dark .text-rose-600 { color: #FB7185; }
+.dark .text-rose-700 { color: #FDA4AF; }
+.dark .text-rose-800,
+.dark .text-rose-900 { color: #FECDD3; }
+.dark .text-rose-950 { color: #FECDD3 !important; }
+
+.dark .text-amber-500,
+.dark .text-amber-600 { color: #FBBF24; }
+.dark .text-amber-700 { color: #FCD34D; }
+.dark .text-amber-800,
+.dark .text-amber-900 { color: #FDE68A; }
+.dark .text-amber-950 { color: #FDE68A !important; }
+
+.dark .text-green-500,
+.dark .text-green-600,
+.dark .text-green-700 { color: #86EFAC; }
+.dark .text-green-800,
+.dark .text-green-900 { color: #A7F3D0; }
+
+.dark .text-emerald-600,
+.dark .text-emerald-700 { color: #6EE7B7; }
+.dark .text-emerald-800,
+.dark .text-emerald-900,
+.dark .text-emerald-950 { color: #A7F3D0 !important; }
+
+.dark .text-indigo-600 { color: #818CF8 !important; }
+.dark .text-indigo-700 { color: #A5B4FC !important; }
+.dark .text-indigo-800 { color: #C7D2FE !important; }
+.dark .text-indigo-900 { color: #E0E7FF !important; }
+.dark .text-indigo-950 { color: #EEF2FF !important; }
+
+.dark .text-violet-600 { color: #A78BFA !important; }
+.dark .text-violet-700 { color: #C4B5FD !important; }
+.dark .text-violet-800 { color: #DDD6FE !important; }
+.dark .text-violet-900 { color: #EDE9FE !important; }
+
+.dark .text-slate-950 { color: #F8FAFC !important; }
+
+.dark .text-orange-800 { color: #FDBA74; }
+
+.dark .text-purple-600 { color: #D8B4FE; }
+.dark .text-purple-700 { color: #E9D5FF; }
+.dark .text-purple-900 { color: #DDD6FE; }
+
+/* gray-300 stays a *border* in the remapped ramp, but it is also body text on
+   permanently dark surfaces — the audit-log terminal rows and the settings
+   toast — where the ramp's #38465F lands at roughly 1.7:1 against bg-slate-900.
+   Restore the light-mode value for the text role. */
+.dark .text-gray-300 { color: #C9CFD8; }
+
+/* gray-100's only *text* role is the import page's CSV sample, which pins its own
+   `bg-gray-900` panel in both themes. The ramp flips gray-100 to #1A2436 for its
+   surface role, which inside that #0A1020 panel is unreadable; the text role
+   comes back here. */
+.dark .text-gray-100 { color: #E6EDF7; }
+
+/* The hover / group-hover forms of the ink shades above. Tailwind emits
+   `group-hover:x` as `.group-hover\:x:is(:where(.group):hover *)`; writing the
+   equivalent selector independently matches the same DOM without re-deriving
+   its escaping, and wins on both layer order and specificity. */
+.dark .hover\:text-red-700:hover,
+.dark .hover\:text-red-950:hover { color: #FCA5A5; }
+.dark .hover\:text-rose-950:hover { color: #FECDD3; }
+.dark .hover\:text-amber-700:hover,
+.dark .hover\:text-amber-950:hover { color: #FCD34D; }
+.dark .hover\:text-emerald-900:hover,
+.dark .hover\:text-emerald-950:hover { color: #A7F3D0; }
+.dark .hover\:text-indigo-700:hover,
+.dark .hover\:text-indigo-900:hover { color: #E0E7FF; }
+.dark .hover\:text-blue-700:hover { color: #BFD7F7 !important; }
+.dark .hover\:border-blue-700:hover { border-color: #3B82F6 !important; }
+.dark .group:hover .group-hover\:text-emerald-700 { color: #6EE7B7; }
+.dark .group:hover .group-hover\:text-blue-700 { color: #BFD7F7; }
+.dark .group:hover .group-hover\:text-indigo-600,
+.dark .group:hover .group-hover\:text-indigo-700 { color: #C7D2FE; }
+
+/* red-100 and amber-200 are the two shades that back *both* a fill and text:
+   the calculator's AC key and the exam header's live pill (red), the flag
+   button and the invigilation console's amber notice (amber). Their tokens stay
+   at Tailwind's light values so the text role keeps working, and the fill role
+   is corrected per-utility here. */
+.dark .bg-red-100 { background-color: #3A1B1E; }
+.dark .hover\:bg-red-100:hover { background-color: #472225; }
+.dark .border-red-100 { border-color: #4E2226; }
+.dark .bg-amber-200 { background-color: #4A3A14; }
+.dark .hover\:bg-amber-200:hover { background-color: #5A4718; }
+.dark .border-amber-200 { border-color: #5A4718; }
+
+/* `fill-*` compiles to `fill: var(--color-*)`, not `currentColor`, so the ink
+   rules above do not reach the flag icon's filled state — it would otherwise
+   paint a dark glyph inside an already-lightened stroke. */
+.dark .fill-amber-500,
+.dark .fill-amber-600 { fill: #FBBF24; }
+.dark .fill-amber-700 { fill: #FCD34D; }
+
+/* Make all slide bars (scrollbars) invisible globally while preserving scrolling capability */
+* {
+  scrollbar-width: none !important; /* Firefox */
+  -ms-overflow-style: none !important; /* IE and Edge */
+}
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.scrollbar-clean {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+.scrollbar-clean::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* ============================================================================
+   CROSS-BROWSER COMPATIBILITY & RENDERING NORMALIZATION
+   Guarantees identical, glitch-free rendering across Chrome, Firefox, Safari
+   (macOS & iOS), Edge, Opera, Samsung Internet, and mobile WebKit / Blink.
+   ============================================================================ */
+
+/* 1. Prevent iOS & Safari text inflation and irregular sizing */
+html {
+  -webkit-text-size-adjust: 100%;
+  -moz-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* 2. Text rendering & font smoothing for WebKit & Gecko */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* 3. Remove mobile WebKit tap highlight and callouts on interactive elements */
+button, a, input, select, textarea, [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 4. Safari WebKit backdrop blur support */
+[class*="backdrop-blur"] {
+  -webkit-backdrop-filter: var(--tw-backdrop-blur, blur(8px));
+  backdrop-filter: var(--tw-backdrop-blur, blur(8px));
+}
+
+/* 5. Cross-browser high-fidelity printing (Safari / Firefox / Chromium) */
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+/* 6. Prevent iOS Safari auto-zoom on form inputs (triggered when font-size < 16px) */
+@media screen and (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* 7. Smooth momentum scrolling on iOS Safari */
+.overflow-y-auto,
+.overflow-x-auto,
+.overflow-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 8. Safe area padding variables for displays with notches (iPhone / Android) */
+:root {
+  --safe-area-inset-top: env(safe-area-inset-top, 0px);
+  --safe-area-inset-right: env(safe-area-inset-right, 0px);
+  --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-inset-left: env(safe-area-inset-left, 0px);
+}
+
+/* ============================================================================
+   COLORLESS HOVER ENGINE & MODAL PURGE
+   Eliminates all opaque, muddy ash-grey hover overlays and modal gray strips.
+   Provides a subtle, colorless translucent hint ensuring 100% text visibility.
+   ============================================================================ */
+
+/* 1. Global Colorless Hover Engine for Light Mode */
+.hover\:bg-gray-50:hover,
+.hover\:bg-gray-100:hover,
+.hover\:bg-gray-200:hover,
+.hover\:bg-slate-50:hover,
+.hover\:bg-slate-100:hover,
+.hover\:bg-slate-200:hover,
+.hover\:bg-gray-50\/80:hover,
+.hover\:bg-gray-50\/70:hover,
+.hover\:bg-gray-50\/60:hover,
+.hover\:bg-slate-50\/70:hover,
+.hover\:bg-slate-50\/50:hover,
+table tbody tr:hover,
+[role="row"]:hover {
+  background-color: rgba(0, 0, 0, 0.025) !important;
+}
+
+/* 2. Global Colorless Hover Engine for Dark Mode */
+.dark .hover\:bg-gray-50:hover,
+.dark .hover\:bg-gray-100:hover,
+.dark .hover\:bg-gray-200:hover,
+.dark .hover\:bg-slate-50:hover,
+.dark .hover\:bg-slate-100:hover,
+.dark .hover\:bg-slate-200:hover,
+.dark .hover\:bg-slate-700:hover,
+.dark .hover\:bg-slate-750:hover,
+.dark .hover\:bg-slate-800:hover,
+.dark .hover\:bg-slate-800\/50:hover,
+.dark .hover\:bg-gray-800:hover,
+.dark .hover\:bg-gray-750\/50:hover,
+.dark .hover\:bg-gray-50\/80:hover,
+.dark .hover\:bg-gray-50\/70:hover,
+.dark .hover\:bg-gray-50\/60:hover,
+.dark .hover\:bg-slate-50\/70:hover,
+.dark .hover\:bg-slate-50\/50:hover,
+.dark table tbody tr:hover,
+.dark [role="row"]:hover {
+  background-color: rgba(255, 255, 255, 0.045) !important;
+}
+
+/* 3. Modal Surfaces, Footers & Dialogs: Colorless, Seamless, No Ash */
+[role="dialog"],
+.fixed.inset-0 > div[class*="bg-white"] {
+  background-color: #ffffff;
+  color: #0F172A;
+}
+
+.dark [role="dialog"],
+.dark .fixed.inset-0 > div[class*="bg-white"] {
+  background-color: #141C2E !important;
+  color: #F8FAFC !important;
+  border-color: #263349 !important;
+}
+
+[data-modal-footer],
+.modal-footer,
+.fixed.inset-0 [data-modal-footer],
+.fixed.inset-0 .modal-footer {
+  background-color: transparent !important;
+  border-top-color: rgba(0, 0, 0, 0.06) !important;
+}
+
+.dark [data-modal-footer],
+.dark .modal-footer,
+.dark .fixed.inset-0 [data-modal-footer],
+.dark .fixed.inset-0 .modal-footer {
+  background-color: transparent !important;
+  border-top-color: #263349 !important;
+}
+
+/* Modal ash strips inside headers/footers purged to transparent */
+.fixed.inset-0 .border-t.bg-gray-50,
+.fixed.inset-0 .border-b.bg-gray-50 {
+  background-color: transparent !important;
+}
+.dark .fixed.inset-0 .border-t.bg-gray-50,
+.dark .fixed.inset-0 .border-b.bg-gray-50 {
+  background-color: transparent !important;
+}
+
+/* Modal metadata boxes: clean colorless translucent tint */
+.fixed.inset-0 *[class*="bg-gray-50/50"],
+.fixed.inset-0 *[class*="bg-gray-50"],
+.fixed.inset-0 *[class*="bg-slate-50"],
+[role="dialog"] *[class*="bg-gray-50/50"],
+[role="dialog"] *[class*="bg-gray-50"],
+[role="dialog"] *[class*="bg-slate-50"] {
+  background-color: rgba(0, 0, 0, 0.02) !important;
+  border-color: rgba(0, 0, 0, 0.06) !important;
+}
+
+.dark .fixed.inset-0 *[class*="bg-gray-50/50"],
+.dark .fixed.inset-0 *[class*="bg-gray-50"],
+.dark .fixed.inset-0 *[class*="bg-slate-50"],
+.dark [role="dialog"] *[class*="bg-gray-50/50"],
+.dark [role="dialog"] *[class*="bg-gray-50"],
+.dark [role="dialog"] *[class*="bg-slate-50"] {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+  border-color: #263349 !important;
+}
+
+/* 4. Modal Interactive Elements: Colorless Hint on Hover with Max Contrast */
+[role="dialog"] button:hover:not(.bg-blue-600):not(.bg-danger):not(.bg-emerald-600):not(.bg-rose-600):not([class*="bg-blue-"]):not([class*="bg-danger-"]):not([class*="bg-emerald-"]):not([class*="bg-amber-"]),
+.fixed.inset-0 button:hover:not(.bg-blue-600):not(.bg-danger):not(.bg-emerald-600):not(.bg-rose-600):not([class*="bg-blue-"]):not([class*="bg-danger-"]):not([class*="bg-emerald-"]):not([class*="bg-amber-"]) {
+  background-color: rgba(0, 0, 0, 0.04) !important;
+  color: #0F172A !important;
+}
+
+.dark [role="dialog"] button:hover:not(.bg-blue-600):not(.bg-danger):not(.bg-emerald-600):not(.bg-rose-600):not([class*="bg-blue-"]):not([class*="bg-danger-"]):not([class*="bg-emerald-"]):not([class*="bg-amber-"]),
+.dark .fixed.inset-0 button:hover:not(.bg-blue-600):not(.bg-danger):not(.bg-emerald-600):not(.bg-rose-600):not([class*="bg-blue-"]):not([class*="bg-danger-"]):not([class*="bg-emerald-"]):not([class*="bg-amber-"]) {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  color: #FFFFFF !important;
+}
+
+/* 5. Select dropdowns contrast guarantee */
+.dark select option {
+  background-color: #141C2E !important;
+  color: #F8FAFC !important;
+}
+
+/* 6. Text contrast preservation on hovered rows and cards */
+table tbody tr:hover td,
+[role="row"]:hover [role="cell"] {
+  color: inherit;
+}
+.dark table tbody tr:hover td,
+.dark [role="row"]:hover [role="cell"] {
+  color: #F8FAFC;
+}
