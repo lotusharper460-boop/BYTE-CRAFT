@@ -2,11 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import { io, Socket } from "socket.io-client";
+import { MOCK_ENABLED, createMockSocket } from "./mock";
 
 const REALTIME_URL =
   process.env.NEXT_PUBLIC_REALTIME_URL || "http://localhost:3002";
 
 let socketInstance: Socket | null = null;
+let mockSocket: Socket | null = null;
 
 /**
  * The realtime gateway fails closed: it rejects any connection without a
@@ -35,6 +37,13 @@ function resolveSocketToken(): string | null {
 export function getRealtimeSocket(): Socket {
   if (typeof window === "undefined") {
     return null as unknown as Socket;
+  }
+
+  // TEMPORARY mock mode (NEXT_PUBLIC_MOCK=1): pretend the gateway is up so
+  // live screens render without a backend. Remove with lib/mock.
+  if (MOCK_ENABLED) {
+    if (!mockSocket) mockSocket = createMockSocket();
+    return mockSocket as unknown as Socket;
   }
 
   if (!socketInstance) {

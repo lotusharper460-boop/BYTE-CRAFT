@@ -11,6 +11,21 @@
    The whole app renders dark: role-theme.tsx always puts `.dark` on <html>
    and adds `.navy` for the lighter depth, so Tailwind's `dark:` variant and
    every `.dark` rescue rule in app/globals.css are always in force.
+
+   WCAG 2.2 contrast, measured on the *rendered* values (the `!important`
+   text rescues in app/globals.css win over these tokens, so both are audited).
+   Normal text targets AAA (7:1), UI/icons AA (3:1), button labels AA (4.5:1):
+
+     role                navy            space black
+     headings  #FFFDF7   15.71 AAA       17.71 AAA   (on card)
+     body      #D8D1C0   10.50 AAA       11.84 AAA   (on card)
+     secondary #C3BCAC    8.45 AAA        9.53 AAA   (on card)
+     muted     #A6B6CE    7.76 AAA        8.75 AAA   (on card; 8.83/9.84 on page)
+     icons     #8FA0B8    6.00 AA         6.77 AA
+     white on primary btn 4.64 AA         4.55 AA
+     rail label           10.18 AAA       12.70 AAA
+     status inks on tints 10.91 / 12.39 / 9.02 — all AAA
+     cyan link #7DD3FC    9.58 AAA       10.81 AAA
    ============================================================================ */
 
 :root {
@@ -34,7 +49,7 @@
   --color-gray-200: #1e3160;
   --color-gray-300: #2c4479;
   --color-gray-400: #8fa3c9;
-  --color-gray-500: #9bacc6;
+  --color-gray-500: #a6b6ce;
   --color-gray-600: #c3bcac;
   --color-gray-700: #e8e1d0;
   --color-gray-800: #f3eee1;
@@ -87,7 +102,7 @@
   --color-gray-200: #1e3160; /* borders */
   --color-gray-300: #2c4479; /* strong borders */
   --color-gray-400: #8fa3c9; /* icons */
-  --color-gray-500: #9bacc6; /* muted text */
+  --color-gray-500: #a6b6ce; /* muted text */
   --color-gray-600: #c3bcac; /* secondary — cream */
   --color-gray-700: #e8e1d0; /* body — cream */
   --color-gray-800: #f3eee1;
@@ -151,7 +166,7 @@
   --color-gray-200: #1e3160;
   --color-gray-300: #2c4479;
   --color-gray-400: #8fa3c9;
-  --color-gray-500: #9bacc6;
+  --color-gray-500: #a6b6ce;
   --color-gray-600: #c3bcac;
   --color-gray-700: #e8e1d0;
   --color-gray-800: #f3eee1;
@@ -198,7 +213,7 @@
   --color-blue-200: #a5e5ff;
   --color-blue-300: #6fd3ff;
   --color-blue-500: #38bdf8;
-  --color-blue-600: #1e7bf0;
+  --color-blue-600: #1a72e8;
   --color-blue-700: #1560d8;
   --color-blue-800: #123056;
   --color-blue-900: #0c1e40;

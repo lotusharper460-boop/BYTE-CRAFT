@@ -110,9 +110,9 @@ html.dark body {
 .dark .text-slate-700,
 :where(.dark, .dark *) .text-slate-700 { color: #D8D1C0 !important; }
 .dark .text-slate-600,
-:where(.dark, .dark *) .text-slate-600 { color: #94A3B8 !important; }
+:where(.dark, .dark *) .text-slate-600 { color: #C3BCAC !important; }
 .dark .text-slate-500,
-:where(.dark, .dark *) .text-slate-500 { color: #94A3B8 !important; }
+:where(.dark, .dark *) .text-slate-500 { color: #A6B6CE !important; }
 .dark .text-slate-400,
 :where(.dark, .dark *) .text-slate-400 { color: #8FA0B8 !important; }
 .dark .hover\:text-slate-900:hover,
@@ -130,9 +130,9 @@ html.dark body {
 .dark .text-gray-700,
 :where(.dark, .dark *) .text-gray-700 { color: #D8D1C0 !important; }
 .dark .text-gray-600,
-:where(.dark, .dark *) .text-gray-600 { color: #94A3B8 !important; }
+:where(.dark, .dark *) .text-gray-600 { color: #C3BCAC !important; }
 .dark .text-gray-500,
-:where(.dark, .dark *) .text-gray-500 { color: #94A3B8 !important; }
+:where(.dark, .dark *) .text-gray-500 { color: #A6B6CE !important; }
 .dark .hover\:text-gray-900:hover,
 :where(.dark, .dark *) .hover\:text-gray-900:hover { color: #FFFFFF !important; }
 .dark .hover\:text-gray-800:hover,
@@ -241,7 +241,7 @@ html.dark body {
 .dark .dark\:text-gray-400,
 :where(.dark, .dark *) .dark\:text-gray-400,
 .dark .dark\:text-slate-400,
-:where(.dark, .dark *) .dark\:text-slate-400 { color: #94A3B8 !important; }
+:where(.dark, .dark *) .dark\:text-slate-400 { color: #A6B6CE !important; }
 
 .dark .dark\:text-gray-600,
 :where(.dark, .dark *) .dark\:text-gray-600 { color: #D8D1C0 !important; }
