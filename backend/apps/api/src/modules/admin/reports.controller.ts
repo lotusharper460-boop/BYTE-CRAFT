@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
-import type { Prisma } from '@lasustech-cbt/db';
+import type { Prisma } from '@bytecraft/db';
 import { prisma } from '../../lib/prisma';
 import { Errors } from '../../lib/errors';
 import { fmtDay, sendCsv, toCsv } from '../../lib/http';
@@ -26,7 +26,7 @@ async function resolveSession(sessionId?: string) {
 }
 
 const broadsheetQuery = z.object({
-  departmentId: z.uuid(),
+  moduleId: z.uuid(),
   level: z.coerce.number().int().min(100).max(700).optional(),
   sessionId: z.uuid().optional(),
 });
@@ -40,7 +40,7 @@ export const broadsheet = async (req: Request, res: Response) => {
   const session = await resolveSession(q.sessionId);
 
   const profileWhere: Prisma.StudentProfileWhereInput = {
-    programme: { departmentId: q.departmentId },
+    programme: { moduleId: q.moduleId },
     ...(q.level ? { level: q.level } : {}),
   };
 
@@ -50,7 +50,7 @@ export const broadsheet = async (req: Request, res: Response) => {
       select: {
         id: true,
         names: true,
-        matricNo: true,
+        candidateCode: true,
         profile: {
           select: {
             level: true,
@@ -58,11 +58,11 @@ export const broadsheet = async (req: Request, res: Response) => {
           },
         },
       },
-      orderBy: { matricNo: 'asc' },
+      orderBy: { candidateCode: 'asc' },
     }),
     prisma.course.findMany({
       where: {
-        departmentId: q.departmentId,
+        moduleId: q.moduleId,
         ...(q.level ? { level: q.level } : {}),
         ...(session
           ? { exams: { some: { sessionId: session.id } } }
@@ -76,7 +76,7 @@ export const broadsheet = async (req: Request, res: Response) => {
           where: {
             isCurrent: true,
             attempt: {
-              sitting: { exam: { sessionId: session.id, course: { departmentId: q.departmentId } } },
+              sitting: { exam: { sessionId: session.id, course: { moduleId: q.moduleId } } },
               ...(q.level ? { student: { profile: { level: q.level } } } : {}),
             },
           },
@@ -104,7 +104,7 @@ export const broadsheet = async (req: Request, res: Response) => {
   }
 
   const header = [
-    'Matric No',
+    'Candidate Code',
     'Student Name',
     'Level',
     'Programme',
@@ -113,7 +113,7 @@ export const broadsheet = async (req: Request, res: Response) => {
   const rows = students.map((s) => {
     const scores = byStudent.get(s.id);
     return [
-      s.matricNo ?? '',
+      s.candidateCode ?? '',
       s.names,
       s.profile?.level ?? '',
       s.profile?.programme.code ?? '',
@@ -203,7 +203,7 @@ type LogEntry = {
   title: string;
   detail: string;
   studentName: string | null;
-  matricNo: string | null;
+  candidateCode: string | null;
   courseCode: string | null;
   examTitle: string | null;
   sittingId: string | null;
@@ -221,7 +221,7 @@ async function incidentLog(limit: number): Promise<LogEntry[]> {
           select: {
             id: true,
             sittingId: true,
-            student: { select: { names: true, matricNo: true } },
+            student: { select: { names: true, candidateCode: true } },
           },
         },
       },
@@ -235,7 +235,7 @@ async function incidentLog(limit: number): Promise<LogEntry[]> {
           select: {
             id: true,
             sittingId: true,
-            student: { select: { names: true, matricNo: true } },
+            student: { select: { names: true, candidateCode: true } },
           },
         },
       },
@@ -277,7 +277,7 @@ async function incidentLog(limit: number): Promise<LogEntry[]> {
         title: f.ruleKey,
         detail: f.reviewedAt ? 'Flag reviewed' : 'Flag awaiting review',
         studentName: f.attempt.student.names,
-        matricNo: f.attempt.student.matricNo,
+        candidateCode: f.attempt.student.candidateCode,
         courseCode: sitting?.exam?.course?.code ?? null,
         examTitle: sitting?.exam?.title ?? null,
         sittingId: f.attempt.sittingId,
@@ -296,7 +296,7 @@ async function incidentLog(limit: number): Promise<LogEntry[]> {
         title: i.action,
         detail: params.message ? String(params.message) : (i.reason ?? ''),
         studentName: i.attempt.student.names,
-        matricNo: i.attempt.student.matricNo,
+        candidateCode: i.attempt.student.candidateCode,
         courseCode: sitting?.exam?.course?.code ?? null,
         examTitle: sitting?.exam?.title ?? null,
         sittingId: i.attempt.sittingId,
@@ -314,7 +314,7 @@ async function incidentLog(limit: number): Promise<LogEntry[]> {
         title: `${i.referenceNo} · ${i.category}`,
         detail: i.description,
         studentName: i.candidateName,
-        matricNo: i.matricNo,
+        candidateCode: i.candidateCode,
         courseCode: sitting?.exam?.course?.code ?? null,
         examTitle: sitting?.exam?.title ?? null,
         sittingId: i.sittingId,
@@ -335,10 +335,10 @@ export const incidentEvents = async (req: Request, res: Response) => {
 export const exportIncidentEvents = async (req: Request, res: Response) => {
   const { limit } = logQuery.parse(req.query);
   const entries = await incidentLog(limit);
-  const header = ['Time', 'Kind', 'Severity', 'Event', 'Detail', 'Student', 'Matric No', 'Course', 'Exam', 'Actor'];
+  const header = ['Time', 'Kind', 'Severity', 'Event', 'Detail', 'Student', 'Candidate Code', 'Course', 'Exam', 'Actor'];
   const rows = entries.map((e) => [
     e.at.toISOString(), e.kind, e.severity, e.title, e.detail,
-    e.studentName ?? '', e.matricNo ?? '', e.courseCode ?? '', e.examTitle ?? '', e.actorName ?? '',
+    e.studentName ?? '', e.candidateCode ?? '', e.courseCode ?? '', e.examTitle ?? '', e.actorName ?? '',
   ]);
   sendCsv(res, `incident-log-${fmtDay(new Date())}.csv`, toCsv(header, rows));
 };

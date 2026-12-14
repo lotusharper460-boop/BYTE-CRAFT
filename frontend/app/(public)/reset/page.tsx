@@ -4,12 +4,10 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Send, Loader2, AlertCircle, ShieldAlert, KeyRound, ArrowRight } from "lucide-react";
-import { Inter } from "next/font/google";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SCHOOL_NAME } from "@/lib/school";
+import { BRAND_NAME } from "@/lib/brand";
 
-const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 // Dark input that survives Chrome autofill (same as the login page)
 const inputClass = [
@@ -72,7 +70,7 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <main className={`${inter.className} min-h-dvh grid lg:grid-cols-2 bg-[#081229]`}>
+    <main className={`min-h-dvh grid lg:grid-cols-2 bg-[#081229]`}>
       {/* LEFT: institutional panel (desktop only) */}
       <section
         aria-hidden="true"
@@ -80,15 +78,15 @@ export default function ResetPasswordPage() {
       >
         <div className="flex h-36 w-36 items-center justify-center rounded-3xl bg-white/10 border border-sky-400/30 shadow-[0_0_50px_rgba(56,189,248,0.25)] backdrop-blur-md mb-6 p-4">
           <Image
-            src="/lasustech-logo.png"
-            alt="LASUSTECH Logo"
+            src="/bytecraft-logo.png"
+            alt="Byte Craft Logo"
             width={120}
             height={120}
             className="h-28 w-28 object-contain"
           />
         </div>
         <p className="mt-6 text-2xl xl:text-3xl font-semibold text-white text-balance max-w-md">
-          {SCHOOL_NAME}
+          {BRAND_NAME}
         </p>
         <p className="mt-2 text-base text-sky-200">Computer Based Test System</p>
       </section>
@@ -99,8 +97,8 @@ export default function ResetPasswordPage() {
           {/* Small emblem for mobile */}
           <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-white/10 border border-sky-400/30 lg:hidden shadow-[0_0_24px_rgba(56,189,248,0.25)] p-2">
             <Image
-              src="/lasustech-logo.png"
-              alt="LASUSTECH Logo"
+              src="/bytecraft-logo.png"
+              alt="Byte Craft Logo"
               width={56}
               height={56}
               className="h-14 w-14 object-contain"
@@ -124,7 +122,7 @@ export default function ResetPasswordPage() {
                   Examination Candidate Notice
                 </div>
                 <p className="leading-relaxed text-slate-300">
-                  Per LASUSTECH examination security policy, student accounts cannot self-reset passwords online. Student credentials are maintained and reset solely by the ICT CBT Center.
+                  Per Byte Craft examination security policy, student accounts cannot self-reset passwords online. Student credentials are maintained and reset solely by the ICT CBT Center.
                 </p>
                 <Link
                   href="/support"
@@ -135,20 +133,20 @@ export default function ResetPasswordPage() {
               </div>
 
               <p className="text-sm text-slate-300 mb-5 leading-relaxed">
-                Staff, lecturers, and administrators may enter their registered email address to receive reset instructions.
+                Administrators may enter their registered email address to receive reset instructions.
               </p>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-1.5">
                   <label htmlFor="identifier" className="text-sm font-medium text-slate-100 block">
-                    Staff or Lecturer Email{" "}
+                    Administrator Email{" "}
                     <span className="text-rose-300" aria-hidden="true">*</span>
                   </label>
                   <Input
                     id="identifier"
                     name="username"
                     required
-                    placeholder="e.g. j.doe@lasustech.edu.ng"
+                    placeholder="e.g. j.doe@bytecraft.example"
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
                     autoComplete="username"
@@ -219,7 +217,7 @@ export default function ResetPasswordPage() {
                 onClick={reset}
                 className="inline-flex w-full items-center justify-center min-h-12 rounded-lg border border-white/30 bg-white/5 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1733]"
               >
-                Use a different matric number or email
+                Use a different candidate number or email
               </button>
             </div>
           )}

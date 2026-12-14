@@ -1,17 +1,17 @@
 {
-  "name": "lasustech-cbt",
+  "name": "bytecraft-cbt",
   "private": true,
   "scripts": {
     "start": "node scripts/start-all.mjs",
     "dev": "pnpm -r run dev",
-    "dev:api": "pnpm --filter @lasustech-cbt/api dev",
-    "dev:worker": "pnpm --filter @lasustech-cbt/worker dev",
-    "dev:realtime": "pnpm --filter @lasustech-cbt/realtime dev",
+    "dev:api": "pnpm --filter @bytecraft/api dev",
+    "dev:worker": "pnpm --filter @bytecraft/worker dev",
+    "dev:realtime": "pnpm --filter @bytecraft/realtime dev",
     "build": "pnpm run db:generate",
     "test": "pnpm -r run test",
     "lint": "pnpm -r run lint",
-    "db:generate": "pnpm --filter @lasustech-cbt/db run generate",
-    "db:studio": "pnpm --filter @lasustech-cbt/db run studio",
+    "db:generate": "pnpm --filter @bytecraft/db run generate",
+    "db:studio": "pnpm --filter @bytecraft/db run studio",
     "infra:up": "docker compose -f infra/docker-compose.yml up -d",
     "infra:down": "docker compose -f infra/docker-compose.yml down"
   },

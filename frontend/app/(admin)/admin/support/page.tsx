@@ -162,7 +162,7 @@ export default function AdminSupportPage() {
         <div className="relative flex-1">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <Input
-            placeholder="Search by student name, matric number, reference code..."
+            placeholder="Search by student name, candidate number, reference code..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9 h-10 text-sm bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700"
@@ -302,7 +302,7 @@ export default function AdminSupportPage() {
               </div>
               <div className="flex items-center gap-2">
                 <Hash size={14} className="text-slate-400" />
-                <span className="text-slate-500">Matric/ID:</span>
+                <span className="text-slate-500">Candidate/ID:</span>
                 <span className="font-mono font-bold text-slate-900 dark:text-slate-100">{selectedTicket.identifier}</span>
               </div>
               {selectedTicket.email && (

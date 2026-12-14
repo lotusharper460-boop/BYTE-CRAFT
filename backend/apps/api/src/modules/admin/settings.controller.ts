@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
-import { Prisma } from '@lasustech-cbt/db';
+import { Prisma } from '@bytecraft/db';
 import { prisma } from '../../lib/prisma';
 import { Errors } from '../../lib/errors';
 import { actorFrom, writeAudit } from '../../lib/audit';

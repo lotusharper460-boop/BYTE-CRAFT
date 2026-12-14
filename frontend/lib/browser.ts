@@ -1,5 +1,5 @@
 /**
- * Cross-Browser Compatibility Utility Library for LASUSTECH CBT
+ * Cross-Browser Compatibility Utility Library for Byte Craft CBT
  * Standardizes browser APIs across Chrome, Safari, Firefox, Edge, Opera, Samsung Internet, iOS WebKit & Android Blink.
  */
 

@@ -32,19 +32,19 @@ import {
   BookOpen,
 } from "lucide-react";
 
-type RoleKey = "ADMIN" | "LECTURER" | "STUDENT";
+type RoleKey = "ADMIN" | "STUDENT";
 type UserStatus = "INVITED" | "ACTIVE" | "LOCKED" | "DEACTIVATED";
 
 interface ApiUser {
   id: string;
   names: string;
-  matricNo: string | null;
+  candidateCode: string | null;
   staffId: string | null;
   email: string | null;
   phone: string | null;
   status: UserStatus;
-  departmentId: string | null;
-  department: { id: string; name: string; code: string } | null;
+  moduleId: string | null;
+  module: { id: string; name: string; code: string } | null;
   level?: number | null;
   roles: RoleKey[];
   primaryRole: RoleKey | null;
@@ -52,22 +52,21 @@ interface ApiUser {
   createdAt: string;
 }
 
-interface StructureDepartment {
+interface StructureModule {
   id: string;
   code: string;
   name: string;
   active: boolean;
 }
-interface StructureCollege {
+interface StructureTrack {
   id: string;
   code: string;
   name: string;
-  departments: StructureDepartment[];
+  modules: StructureModule[];
 }
 
 const ROLE_OPTIONS: { key: RoleKey; label: string }[] = [
   { key: "STUDENT", label: "Student" },
-  { key: "LECTURER", label: "Lecturer" },
   { key: "ADMIN", label: "Administrator" },
 ];
 
@@ -89,17 +88,17 @@ const initialsOf = (names: string) =>
     .map((p) => p[0]?.toUpperCase() ?? "")
     .join("");
 
-const identifierOf = (u: ApiUser) => u.matricNo ?? u.staffId ?? u.email ?? "—";
+const identifierOf = (u: ApiUser) => u.candidateCode ?? u.staffId ?? u.email ?? "—";
 
 const PAGE_SIZE = 10;
 
 type FormState = {
   names: string;
   roles: RoleKey[];
-  matricNo: string;
+  candidateCode: string;
   staffId: string;
   email: string;
-  departmentId: string;
+  moduleId: string;
   level: number;
   password: string;
   status: UserStatus;
@@ -108,10 +107,10 @@ type FormState = {
 const EMPTY_FORM: FormState = {
   names: "",
   roles: ["STUDENT"],
-  matricNo: "",
+  candidateCode: "",
   staffId: "",
   email: "",
-  departmentId: "",
+  moduleId: "",
   level: 100,
   password: "",
   status: "ACTIVE",
@@ -145,14 +144,14 @@ export default function UsersAndRoles() {
     `/admin/users?${query}`,
   );
 
-  // Departments power the create/edit dropdowns.
-  const { data: colleges = [] } = useApi<StructureCollege[]>("/admin/structure");
-  const departments = useMemo(
+  // Modules power the create/edit dropdowns.
+  const { data: tracks = [] } = useApi<StructureTrack[]>("/admin/structure");
+  const modules = useMemo(
     () =>
-      colleges
-        .flatMap((c) => c.departments.map((d) => ({ ...d, college: c.name })))
+      tracks
+        .flatMap((c) => c.modules.map((d) => ({ ...d, track: c.name })))
         .sort((a, b) => a.name.localeCompare(b.name)),
-    [colleges],
+    [tracks],
   );
 
   // Reset to page 1 whenever a filter changes.
@@ -175,7 +174,7 @@ export default function UsersAndRoles() {
   const [activeUserToEdit, setActiveUserToEdit] = useState<ApiUser | null>(null);
 
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
-  const [bulkRoleSelected, setBulkRoleSelected] = useState<RoleKey>("LECTURER");
+  const [bulkRoleSelected, setBulkRoleSelected] = useState<RoleKey>("STUDENT");
 
   // Courses for assignment & enrollment
   const { data: rawAllCourses } = useApi<{
@@ -183,8 +182,8 @@ export default function UsersAndRoles() {
     code: string;
     title: string;
     level?: number;
-    departmentId?: string;
-    department?: { id: string; code: string; name: string } | null;
+    moduleId?: string;
+    module?: { id: string; code: string; name: string } | null;
   }[]>("/admin/courses?status=active");
   const allCourses = useMemo(() => (Array.isArray(rawAllCourses) ? rawAllCourses : []), [rawAllCourses]);
   const [assignedCourseIds, setAssignedCourseIds] = useState<string[]>([]);
@@ -204,12 +203,12 @@ export default function UsersAndRoles() {
 
   const handleDownloadTemplate = () => {
     const csvContent = toCsv([
-      ["Full Name", "Role", "Matric No", "Staff ID", "Email", "Department", "Level", "Password"],
-      ["Ogunleye Adewale Samuel", "STUDENT", "CSC/2022/001", "", "adewale@lasustech.edu.ng", "Computer Science", "100", ""],
-      ["Dr. Babatunde Fashola", "LECTURER", "", "STF/CSC/012", "babatunde@lasustech.edu.ng", "Computer Science", "", ""],
-      ["Bello Kemi Victoria", "STUDENT", "CSC/2022/002", "", "kemi@lasustech.edu.ng", "Computer Science", "100", ""],
+      ["Full Name", "Role", "Candidate Code", "Staff ID", "Email", "Module", "Level", "Password"],
+      ["Ogunleye Adewale Samuel", "STUDENT", "CSC/2022/001", "", "adewale@bytecraft.example", "Computer Science", "100", ""],
+      ["Ada Nwosu", "ADMIN", "", "STF/EMB/001", "ada.nwosu@bytecraft.example", "Embedded Firmware", "", ""],
+      ["Bello Kemi Victoria", "STUDENT", "CSC/2022/002", "", "kemi@bytecraft.example", "Computer Science", "100", ""],
     ]);
-    downloadText("LASUSTECH_Users_Import_Template.csv", csvContent);
+    downloadText("Byte Craft_Users_Import_Template.csv", csvContent);
   };
 
   // Selection helpers.
@@ -243,7 +242,7 @@ export default function UsersAndRoles() {
     try {
       await apiDownload(
         `/admin/users/export?${query}`,
-        `LASUSTECH_Users_${new Date().toISOString().slice(0, 10)}.csv`,
+        `Byte Craft_Users_${new Date().toISOString().slice(0, 10)}.csv`,
       );
       toast({ title: "Users exported", variant: "success" });
     } catch {
@@ -255,16 +254,16 @@ export default function UsersAndRoles() {
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
     const isStudent = form.roles.includes("STUDENT");
-    const isStaff = form.roles.includes("LECTURER") || form.roles.includes("ADMIN");
+    const isStaff = form.roles.includes("ADMIN");
     await action.run<ApiUser, { temporaryPassword?: string }>("/admin/users", {
       method: "POST",
       body: JSON.stringify({
         names: form.names,
         roles: form.roles,
-        matricNo: isStudent ? form.matricNo : undefined,
+        candidateCode: isStudent ? form.candidateCode : undefined,
         staffId: isStudent ? undefined : form.staffId || undefined,
         email: form.email || undefined,
-        departmentId: form.departmentId || undefined,
+        moduleId: form.moduleId || undefined,
         level: isStudent ? Number(form.level) || 100 : undefined,
         status: form.status === "DEACTIVATED" ? "ACTIVE" : form.status,
         password: form.password || undefined,
@@ -303,16 +302,16 @@ export default function UsersAndRoles() {
     e.preventDefault();
     if (!activeUserToEdit) return;
     const isStudent = form.roles.includes("STUDENT");
-    const isStaff = form.roles.includes("LECTURER") || form.roles.includes("ADMIN");
+    const isStaff = form.roles.includes("ADMIN");
     await action.run<ApiUser>(`/admin/users/${activeUserToEdit.id}`, {
       method: "PATCH",
       body: JSON.stringify({
         names: form.names,
         roles: form.roles,
-        matricNo: isStudent ? form.matricNo || null : null,
+        candidateCode: isStudent ? form.candidateCode || null : null,
         staffId: isStudent ? null : form.staffId || null,
         email: form.email || null,
-        departmentId: form.departmentId || null,
+        moduleId: form.moduleId || null,
         level: isStudent ? Number(form.level) || 100 : undefined,
         status: form.status,
         password: form.password?.trim() ? form.password.trim() : undefined,
@@ -347,10 +346,10 @@ export default function UsersAndRoles() {
     setForm({
       names: user.names,
       roles: user.roles.length > 0 ? user.roles : ["STUDENT"],
-      matricNo: user.matricNo ?? "",
+      candidateCode: user.candidateCode ?? "",
       staffId: user.staffId ?? "",
       email: user.email ?? "",
-      departmentId: user.departmentId ?? "",
+      moduleId: user.moduleId ?? "",
       level: user.level ?? 100,
       password: "",
       status: user.status,
@@ -413,7 +412,7 @@ export default function UsersAndRoles() {
         }
         if (meta?.credentials?.length) {
           downloadText(
-            `LASUSTECH_Temporary_Passwords_${new Date().toISOString().slice(0, 10)}.csv`,
+            `Byte Craft_Temporary_Passwords_${new Date().toISOString().slice(0, 10)}.csv`,
             toCsv([
               ["Name", "Identifier", "Temporary password"],
               ...meta.credentials.map((c) => [c.names, c.identifier, c.temporaryPassword]),
@@ -473,29 +472,29 @@ export default function UsersAndRoles() {
       };
       const iName = index("name", "names", "fullname", "studentname", "staffname");
       const iRole = index("role", "roles", "usertype", "accounttype");
-      const iMatric = index("matricno", "matric", "matricnumber", "studentno", "regno", "registrationno");
+      const iCandidate = index("candidateno", "candidate", "candidatenumber", "studentno", "regno", "registrationno");
       const iStaff = index("staffid", "staff", "staffnumber", "staffno", "employeeno");
       const iEmail = index("email", "emailaddress");
       const iPhone = index("phone", "phonenumber", "mobile", "tel");
-      const iDept = index("department", "dept", "programme", "courseofstudy", "departmentcode");
+      const iDept = index("module", "dept", "programme", "courseofstudy", "modulecode");
       const iLevel = index("level", "academiclevel", "classlevel", "year");
       const iPassword = index("password");
       if (iName < 0) throw new Error("CSV needs at least a 'Name' or 'Full Name' column.");
 
       const body = rows.slice(1).map((r) => {
         const rawRole = iRole >= 0 ? r[iRole]?.trim() : undefined;
-        const matric = iMatric >= 0 ? r[iMatric]?.trim() : undefined;
+        const candidate = iCandidate >= 0 ? r[iCandidate]?.trim() : undefined;
         const staff = iStaff >= 0 ? r[iStaff]?.trim() : undefined;
-        const effectiveRole = rawRole || (matric ? "STUDENT" : staff ? "LECTURER" : "STUDENT");
+        const effectiveRole = rawRole || (candidate ? "STUDENT" : staff ? "ADMIN" : "STUDENT");
         const rawLevel = iLevel >= 0 ? Number(r[iLevel]?.replace(/\D/g, "")) : undefined;
         return {
           names: r[iName]?.trim(),
           role: effectiveRole,
-          matricNo: matric,
+          candidateCode: candidate,
           staffId: staff,
           email: iEmail >= 0 ? r[iEmail]?.trim() : undefined,
           phone: iPhone >= 0 ? r[iPhone]?.trim() : undefined,
-          department: iDept >= 0 ? r[iDept]?.trim() : undefined,
+          module: iDept >= 0 ? r[iDept]?.trim() : undefined,
           level: rawLevel && !isNaN(rawLevel) ? rawLevel : undefined,
           password: iPassword >= 0 ? r[iPassword]?.trim() : undefined,
         };
@@ -511,14 +510,14 @@ export default function UsersAndRoles() {
         body: JSON.stringify({
           rows: body,
           dryRun: false,
-          defaultDepartmentId: importDefaultDept || undefined,
+          defaultModuleId: importDefaultDept || undefined,
           defaultLevel: importDefaultLevel || undefined,
         }),
         success: "Import completed",
         onSuccess: (data, meta) => {
           if (meta?.credentials?.length) {
             downloadText(
-              `LASUSTECH_Imported_Credentials_${new Date().toISOString().slice(0, 10)}.csv`,
+              `Byte Craft_Imported_Credentials_${new Date().toISOString().slice(0, 10)}.csv`,
               toCsv([
                 ["Name", "Identifier", "Temporary password"],
                 ...meta.credentials.map((c) => [c.names, c.identifier, c.temporaryPassword]),
@@ -580,7 +579,7 @@ export default function UsersAndRoles() {
           <div className="relative flex-1 min-w-[240px] max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
             <Input
-              placeholder="Search name, matric, staff ID or email..."
+              placeholder="Search name, candidate, staff ID or email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 h-9.5 text-[13px] bg-white"
@@ -676,7 +675,7 @@ export default function UsersAndRoles() {
                 </th>
                 <th className="px-6 py-3.5 text-[13px] font-semibold text-gray-900">Name &amp; ID</th>
                 <th className="px-6 py-3.5 text-[13px] font-semibold text-gray-900">Roles</th>
-                <th className="px-6 py-3.5 text-[13px] font-semibold text-gray-900">Department</th>
+                <th className="px-6 py-3.5 text-[13px] font-semibold text-gray-900">Module</th>
                 <th className="px-6 py-3.5 text-[13px] font-semibold text-gray-900">Status</th>
                 <th className="px-6 py-3.5 text-[13px] font-semibold text-gray-900">Last login</th>
                 <th className="px-6 py-3.5 w-14 text-right">Actions</th>
@@ -755,7 +754,7 @@ export default function UsersAndRoles() {
                       </td>
 
                       <td className="px-6 py-4 text-[14px] text-gray-700">
-                        <div>{u.department?.name ?? "—"}</div>
+                        <div>{u.module?.name ?? "—"}</div>
                         {u.level && u.roles.includes("STUDENT") && (
                           <span className="inline-block mt-0.5 text-[11px] font-semibold text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-200">
                             {u.level} Level
@@ -843,7 +842,7 @@ export default function UsersAndRoles() {
                 <label className="text-[13px] font-medium text-gray-700 block mb-1.5">
                   Assigned Role(s) <span className="text-red-500">*</span>
                   <span className="text-[11px] text-gray-500 font-normal ml-1.5">
-                    (Staff can hold multiple roles, e.g. Lecturer + Administrator)
+                    (Each account holds one role: Administrator or Student)
                   </span>
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -861,7 +860,7 @@ export default function UsersAndRoles() {
                             const next = isSelected
                               ? staffRoles.filter((k) => k !== r.key)
                               : [...staffRoles, r.key];
-                            setForm({ ...form, roles: next.length > 0 ? next : ["LECTURER"] });
+                            setForm({ ...form, roles: next.length > 0 ? next : ["ADMIN"] });
                           }
                         }}
                         className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer flex items-center gap-1.5 ${
@@ -889,9 +888,9 @@ export default function UsersAndRoles() {
               <div className="grid grid-cols-2 gap-3">
                 {form.roles.includes("STUDENT") ? (
                   <div>
-                    <label className="text-[13px] font-medium text-gray-700 block mb-1">Matric No <span className="text-red-500">*</span></label>
-                    <Input required value={form.matricNo} onChange={(e) => setForm({ ...form, matricNo: e.target.value })} placeholder="e.g. CSC/2022/305" />
-                    {action.fieldErrors.matricNo && <p className="mt-1 text-[12px] text-red-600">{action.fieldErrors.matricNo}</p>}
+                    <label className="text-[13px] font-medium text-gray-700 block mb-1">Candidate Code <span className="text-red-500">*</span></label>
+                    <Input required value={form.candidateCode} onChange={(e) => setForm({ ...form, candidateCode: e.target.value })} placeholder="e.g. CSC/2022/305" />
+                    {action.fieldErrors.candidateCode && <p className="mt-1 text-[12px] text-red-600">{action.fieldErrors.candidateCode}</p>}
                   </div>
                 ) : (
                   <div>
@@ -902,23 +901,23 @@ export default function UsersAndRoles() {
                 )}
                 <div>
                   <label className="text-[13px] font-medium text-gray-700 block mb-1">Email</label>
-                  <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="user@lasustech.edu.ng" />
+                  <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="user@bytecraft.example" />
                   {action.fieldErrors.email && <p className="mt-1 text-[12px] text-red-600">{action.fieldErrors.email}</p>}
                 </div>
               </div>
 
               <div className={`grid gap-3 ${form.roles.includes("STUDENT") ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
                 <div>
-                  <label className="text-[13px] font-medium text-gray-700 block mb-1">Department</label>
+                  <label className="text-[13px] font-medium text-gray-700 block mb-1">Module</label>
                   <select
                     className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-[14px] text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    value={form.departmentId}
+                    value={form.moduleId}
                     onChange={(e) => {
                       const deptId = e.target.value;
-                      setForm({ ...form, departmentId: deptId });
+                      setForm({ ...form, moduleId: deptId });
                       if (deptId) {
                         const targetLvl = form.roles.includes("STUDENT") ? Number(form.level) || 100 : undefined;
-                        const matching = allCourses.filter((c) => c.departmentId === deptId || c.department?.id === deptId);
+                        const matching = allCourses.filter((c) => c.moduleId === deptId || c.module?.id === deptId);
                         const lvlCourses = matching.filter((c) => !targetLvl || !c.level || c.level === targetLvl);
                         const toAssign = lvlCourses.length > 0 ? lvlCourses : matching;
                         if (toAssign.length > 0) {
@@ -927,8 +926,8 @@ export default function UsersAndRoles() {
                       }
                     }}
                   >
-                    <option value="">No department</option>
-                    {departments.map((d) => (
+                    <option value="">No module</option>
+                    {modules.map((d) => (
                       <option key={d.id} value={d.id} disabled={!d.active}>
                         {d.name} ({d.code}){d.active ? "" : " — archived"}
                       </option>
@@ -947,11 +946,11 @@ export default function UsersAndRoles() {
                       onChange={(e) => {
                         const newLvl = Number(e.target.value);
                         setForm({ ...form, level: newLvl });
-                        if (form.departmentId) {
+                        if (form.moduleId) {
                           const matching = allCourses
                             .filter(
                               (c) =>
-                                (c.departmentId === form.departmentId || c.department?.id === form.departmentId) &&
+                                (c.moduleId === form.moduleId || c.module?.id === form.moduleId) &&
                                 (!c.level || c.level === newLvl)
                             )
                             .map((c) => c.id);
@@ -988,7 +987,7 @@ export default function UsersAndRoles() {
 
                 <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-blue-600 mb-1 px-1">
                   <div className="flex items-center gap-2">
-                    {form.departmentId && form.roles.includes("STUDENT") && (
+                    {form.moduleId && form.roles.includes("STUDENT") && (
                       <button
                         type="button"
                         onClick={() => {
@@ -996,7 +995,7 @@ export default function UsersAndRoles() {
                           const lvlCourses = allCourses
                             .filter(
                               (c) =>
-                                (c.departmentId === form.departmentId || c.department?.id === form.departmentId) &&
+                                (c.moduleId === form.moduleId || c.module?.id === form.moduleId) &&
                                 (!c.level || c.level === lvl)
                             )
                             .map((c) => c.id);
@@ -1007,12 +1006,12 @@ export default function UsersAndRoles() {
                         + Select {form.level}L dept courses
                       </button>
                     )}
-                    {form.departmentId && (
+                    {form.moduleId && (
                       <button
                         type="button"
                         onClick={() => {
                           const deptCourseIds = allCourses
-                            .filter((c) => c.departmentId === form.departmentId || c.department?.id === form.departmentId)
+                            .filter((c) => c.moduleId === form.moduleId || c.module?.id === form.moduleId)
                             .map((c) => c.id);
                           setAssignedCourseIds((prev) => Array.from(new Set([...prev, ...deptCourseIds])));
                         }}
@@ -1110,7 +1109,7 @@ export default function UsersAndRoles() {
               <div>
                 <label className="text-[13px] font-medium text-gray-700 block mb-1">Password</label>
                 <Input type="password" autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Leave blank to generate one" />
-                <p className="mt-1 text-[12px] text-gray-500">Students get a password derived from their name and matric number. Staff get a generated password shown once.</p>
+                <p className="mt-1 text-[12px] text-gray-500">Students get a password derived from their name and candidate number. Staff get a generated password shown once.</p>
                 {action.fieldErrors.password && <p className="mt-1 text-[12px] text-red-600">{action.fieldErrors.password}</p>}
               </div>
 
@@ -1146,7 +1145,7 @@ export default function UsersAndRoles() {
                 <select className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-[14px] text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500" value={bulkRoleSelected} onChange={(e) => setBulkRoleSelected(e.target.value as RoleKey)}>
                   {ROLE_OPTIONS.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
                 </select>
-                <p className="mt-2 text-[12px] text-gray-500">This replaces the user&apos;s existing roles. Users without the required identifier (matric for students, staff ID/email for staff) are skipped.</p>
+                <p className="mt-2 text-[12px] text-gray-500">This replaces the user&apos;s existing roles. Users without the required identifier (candidate for students, staff ID/email for staff) are skipped.</p>
               </div>
 
               <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
@@ -1262,14 +1261,14 @@ export default function UsersAndRoles() {
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
-                        <label className="text-[11px] font-medium text-gray-600 block mb-1">Default Department</label>
+                        <label className="text-[11px] font-medium text-gray-600 block mb-1">Default Module</label>
                         <select
                           value={importDefaultDept}
                           onChange={(e) => setImportDefaultDept(e.target.value)}
                           className="w-full h-8.5 rounded border border-gray-300 bg-white px-2 text-xs text-gray-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
                         >
-                          <option value="">Auto-detect from CSV / Matric Prefix</option>
-                          {departments.map((d) => (
+                          <option value="">Auto-detect from CSV / Candidate Prefix</option>
+                          {modules.map((d) => (
                             <option key={d.id} value={d.id} disabled={!d.active}>
                               {d.name} ({d.code})
                             </option>
@@ -1319,10 +1318,10 @@ export default function UsersAndRoles() {
                     <p>
                       <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Full Name</code>,{" "}
                       <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Role</code>,{" "}
-                      <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Matric No</code>,{" "}
+                      <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Candidate Code</code>,{" "}
                       <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Staff ID</code>,{" "}
                       <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Email</code>,{" "}
-                      <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Department</code>,{" "}
+                      <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Module</code>,{" "}
                       <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Level</code>
                     </p>
                   </div>
@@ -1380,7 +1379,7 @@ export default function UsersAndRoles() {
                 <label className="text-[13px] font-medium text-gray-700 block mb-1.5">
                   Assigned Role(s) <span className="text-red-500">*</span>
                   <span className="text-[11px] text-gray-500 font-normal ml-1.5">
-                    (Staff can hold multiple roles, e.g. Lecturer + Administrator)
+                    (Each account holds one role: Administrator or Student)
                   </span>
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -1398,7 +1397,7 @@ export default function UsersAndRoles() {
                             const next = isSelected
                               ? staffRoles.filter((k) => k !== r.key)
                               : [...staffRoles, r.key];
-                            setForm({ ...form, roles: next.length > 0 ? next : ["LECTURER"] });
+                            setForm({ ...form, roles: next.length > 0 ? next : ["ADMIN"] });
                           }
                         }}
                         className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer flex items-center gap-1.5 ${
@@ -1425,8 +1424,8 @@ export default function UsersAndRoles() {
               <div className="grid grid-cols-2 gap-3">
                 {form.roles.includes("STUDENT") ? (
                   <div>
-                    <label className="text-[13px] font-medium text-gray-700 block mb-1">Matric No <span className="text-red-500">*</span></label>
-                    <Input required value={form.matricNo} onChange={(e) => setForm({ ...form, matricNo: e.target.value })} />
+                    <label className="text-[13px] font-medium text-gray-700 block mb-1">Candidate Code <span className="text-red-500">*</span></label>
+                    <Input required value={form.candidateCode} onChange={(e) => setForm({ ...form, candidateCode: e.target.value })} />
                   </div>
                 ) : (
                   <div>
@@ -1442,16 +1441,16 @@ export default function UsersAndRoles() {
 
               <div className={`grid gap-3 ${form.roles.includes("STUDENT") ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
                 <div>
-                  <label className="text-[13px] font-medium text-gray-700 block mb-1">Department</label>
+                  <label className="text-[13px] font-medium text-gray-700 block mb-1">Module</label>
                   <select
                     className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-[14px] text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    value={form.departmentId}
+                    value={form.moduleId}
                     onChange={(e) => {
                       const deptId = e.target.value;
-                      setForm({ ...form, departmentId: deptId });
+                      setForm({ ...form, moduleId: deptId });
                       if (deptId) {
                         const targetLvl = form.roles.includes("STUDENT") ? Number(form.level) || 100 : undefined;
-                        const matching = allCourses.filter((c) => c.departmentId === deptId || c.department?.id === deptId);
+                        const matching = allCourses.filter((c) => c.moduleId === deptId || c.module?.id === deptId);
                         const lvlCourses = matching.filter((c) => !targetLvl || !c.level || c.level === targetLvl);
                         const toAssign = lvlCourses.length > 0 ? lvlCourses : matching;
                         if (toAssign.length > 0) {
@@ -1460,8 +1459,8 @@ export default function UsersAndRoles() {
                       }
                     }}
                   >
-                    <option value="">No department</option>
-                    {departments.map((d) => (
+                    <option value="">No module</option>
+                    {modules.map((d) => (
                       <option key={d.id} value={d.id} disabled={!d.active}>
                         {d.name} ({d.code}){d.active ? "" : " — archived"}
                       </option>
@@ -1480,11 +1479,11 @@ export default function UsersAndRoles() {
                       onChange={(e) => {
                         const newLvl = Number(e.target.value);
                         setForm({ ...form, level: newLvl });
-                        if (form.departmentId) {
+                        if (form.moduleId) {
                           const matching = allCourses
                             .filter(
                               (c) =>
-                                (c.departmentId === form.departmentId || c.department?.id === form.departmentId) &&
+                                (c.moduleId === form.moduleId || c.module?.id === form.moduleId) &&
                                 (!c.level || c.level === newLvl)
                             )
                             .map((c) => c.id);
@@ -1521,7 +1520,7 @@ export default function UsersAndRoles() {
 
                 <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-blue-600 mb-1 px-1">
                   <div className="flex items-center gap-2">
-                    {form.departmentId && form.roles.includes("STUDENT") && (
+                    {form.moduleId && form.roles.includes("STUDENT") && (
                       <button
                         type="button"
                         onClick={() => {
@@ -1529,7 +1528,7 @@ export default function UsersAndRoles() {
                           const lvlCourses = allCourses
                             .filter(
                               (c) =>
-                                (c.departmentId === form.departmentId || c.department?.id === form.departmentId) &&
+                                (c.moduleId === form.moduleId || c.module?.id === form.moduleId) &&
                                 (!c.level || c.level === lvl)
                             )
                             .map((c) => c.id);
@@ -1540,12 +1539,12 @@ export default function UsersAndRoles() {
                         + Select {form.level}L dept courses
                       </button>
                     )}
-                    {form.departmentId && (
+                    {form.moduleId && (
                       <button
                         type="button"
                         onClick={() => {
                           const deptCourseIds = allCourses
-                            .filter((c) => c.departmentId === form.departmentId || c.department?.id === form.departmentId)
+                            .filter((c) => c.moduleId === form.moduleId || c.module?.id === form.moduleId)
                             .map((c) => c.id);
                           setAssignedCourseIds((prev) => Array.from(new Set([...prev, ...deptCourseIds])));
                         }}

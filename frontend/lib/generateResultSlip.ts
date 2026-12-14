@@ -1,5 +1,5 @@
 /**
- * LASUSTECH CBT result slip generator.
+ * Byte Craft CBT result slip generator.
  * Save as: src/lib/generateResultSlip.ts
  *
  * Requires:  npm install jspdf jspdf-autotable
@@ -24,10 +24,10 @@ export type SlipCourse = {
 
 export type SlipStudent = {
   names: string;
-  matricNo: string;
+  candidateCode: string;
   level: string;
-  department: { name: string };
-  college: { name: string };
+  module: { name: string };
+  track: { name: string };
 };
 
 export type SlipOptions = {
@@ -35,7 +35,7 @@ export type SlipOptions = {
   results: SlipCourse[];
   session: string;
   semester: string; // "All" | "Harmattan" | "Rain"
-  logoUrl?: string; // defaults to /lasustech-logo.png or /logo.png
+  logoUrl?: string; // defaults to /bytecraft-logo.png or /logo.png
 };
 
 type RGB = [number, number, number];
@@ -52,8 +52,8 @@ const BRAND = {
   red: [190, 18, 60] as RGB,
 };
 
-const UNIVERSITY = "LAGOS STATE UNIVERSITY OF SCIENCE AND TECHNOLOGY";
-const SHORT_NAME = "LASUSTECH";
+const UNIVERSITY = "BYTE CRAFT EMBEDDED SYSTEMS TRAINING";
+const SHORT_NAME = "Byte Craft";
 
 function loadImage(
   src: string
@@ -120,7 +120,7 @@ export async function generateResultSlip(opts: SlipOptions) {
   const pageH = doc.internal.pageSize.getHeight();
   const M = 14;
   const now = new Date();
-  const slipRef = `LSU-${student.matricNo.replace(/[^A-Za-z0-9]/g, "")}-${now
+  const slipRef = `LSU-${student.candidateCode.replace(/[^A-Za-z0-9]/g, "")}-${now
     .getTime()
     .toString(36)
     .toUpperCase()}`;
@@ -133,7 +133,7 @@ export async function generateResultSlip(opts: SlipOptions) {
 
   // Logo (or monogram fallback)
   const logo =
-    (await loadImage(opts.logoUrl ?? "/lasustech-logo.png")) ??
+    (await loadImage(opts.logoUrl ?? "/bytecraft-logo.png")) ??
     (await loadImage("/logo.png"));
   const badgeX = M;
   const badgeY = 8;
@@ -212,10 +212,10 @@ export async function generateResultSlip(opts: SlipOptions) {
   };
   const halfW = pageW / 2 - M - 12;
   field("Student Name", student.names, colA, panelY + 9, halfW);
-  field("Matric Number", student.matricNo, colB, panelY + 9, halfW);
-  field("Department", student.department.name, colA, panelY + 21, halfW);
+  field("Candidate Code", student.candidateCode, colB, panelY + 9, halfW);
+  field("Module", student.module.name, colA, panelY + 21, halfW);
   field("Level", student.level, colB, panelY + 21, halfW);
-  field("College", student.college.name, colA, panelY + 33, halfW);
+  field("Track", student.track.name, colA, panelY + 33, halfW);
   field("Slip Reference", slipRef, colB, panelY + 33, halfW);
 
   /* ---------------------------------- Table --------------------------------- */
@@ -361,5 +361,5 @@ export async function generateResultSlip(opts: SlipOptions) {
   }
 
   const safe = (s: string) => s.replace(/[^A-Za-z0-9]+/g, "-");
-  doc.save(`${SHORT_NAME}_Result_Slip_${safe(student.matricNo)}_${safe(session)}.pdf`);
+  doc.save(`${SHORT_NAME}_Result_Slip_${safe(student.candidateCode)}_${safe(session)}.pdf`);
 }

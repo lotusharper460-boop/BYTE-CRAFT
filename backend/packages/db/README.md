@@ -1,6 +1,6 @@
-# `@lasustech-cbt/db`
+# `@bytecraft/db`
 
-The Prisma schema, migrations and seed for the LASUSTECH CBT system. Everything
+The Prisma schema, migrations and seed for the Byte Craft CBT system. Everything
 that touches the database — the API, the worker and the scripts — imports the
 generated client from here (`src/index.ts` re-exports `@prisma/client`).
 
@@ -9,11 +9,11 @@ generated client from here (`src/index.ts` re-exports `@prisma/client`).
 ```bash
 # from the repo root
 pnpm infra:up                                  # Postgres 16 + Redis 7
-pnpm --filter @lasustech-cbt/db run generate   # regenerate the client after editing the schema
-pnpm --filter @lasustech-cbt/db run migrate    # create + apply a migration, then re-seed
-pnpm --filter @lasustech-cbt/db run seed       # re-run the seed on its own
-pnpm --filter @lasustech-cbt/db run reset      # drop everything, re-migrate, re-seed
-pnpm --filter @lasustech-cbt/db run studio     # browse the data
+pnpm --filter @bytecraft/db run generate   # regenerate the client after editing the schema
+pnpm --filter @bytecraft/db run migrate    # create + apply a migration, then re-seed
+pnpm --filter @bytecraft/db run seed       # re-run the seed on its own
+pnpm --filter @bytecraft/db run reset      # drop everything, re-migrate, re-seed
+pnpm --filter @bytecraft/db run studio     # browse the data
 ```
 
 `migrate dev` and `reset` both run the seed automatically, because
@@ -23,12 +23,12 @@ an upsert — so re-running it is always safe.
 ## What the seed creates
 
 - 5 roles and the 5 demo logins (`admin@`, `officer@`, `bello@`, `invigilator@`,
-  `nifemi@cbt.lasustech.edu.ng`), all sharing `SEED_PASSWORD`
+  `nifemi@cbt.bytecraft.example`), all sharing `SEED_PASSWORD`
   (`ChangeMe123!` by default). **Change it before this is reachable from
   anywhere but your machine.**
-- The 5 LASUSTECH colleges, 38 departments, 39 programmes and 48 courses, plus
+- The 5 Byte Craft colleges, 38 departments, 39 programmes and 48 courses, plus
   the `programme_courses` links between them. Transcribed from what used to be
-  the only copy of the structure, `lasustech-cbt/lib/lasustech-structure.ts`.
+  the only copy of the structure, `bytecraft-cbt/lib/bytecraft-structure.ts`.
 - Two academic sessions (2026/2027 current, 2025/2026 closed) and their semesters.
 - The A–F grade bands for the Nigerian 5-point scale.
 

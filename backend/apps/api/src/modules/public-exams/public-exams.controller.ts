@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { Request, Response } from 'express';
-import { Prisma } from '@lasustech-cbt/db';
+import { Prisma } from '@bytecraft/db';
 import { z } from 'zod';
 import { prisma } from '../../lib/prisma';
 import { Errors } from '../../lib/errors';
@@ -314,7 +314,6 @@ const attemptResponse = (attempt: AttemptWithPaper, token: string) => {
     questionCount: attempt.questionCount,
     totalMarks: Number(attempt.totalMarks),
     exam: examMeta(attempt.sitting.exam),
-    requireWebcam: boolSetting(settings, 'requireWebcam', attempt.sitting.requireWebcam !== false),
     antiCheatEnabled: boolSetting(settings, 'antiCheatEnabled', true),
     sections,
     questions: presentPaper(attempt),
@@ -374,7 +373,6 @@ async function resumeOrCreateSitting(exam: ExamMeta) {
       venue: null,
       isPublic: true,
       deliveryMode: 'REMOTE',
-      requireWebcam: boolSetting(settings, 'requireWebcam', true),
       requireSeb: false,
       accessCodeHash: crypto.randomBytes(32).toString('hex'),
       status: 'OPEN',
@@ -801,7 +799,7 @@ export const getPublicAttemptResult = async (req: Request, res: Response) => {
       student: {
         select: {
           names: true,
-          matricNo: true,
+          candidateCode: true,
           email: true,
         },
       },

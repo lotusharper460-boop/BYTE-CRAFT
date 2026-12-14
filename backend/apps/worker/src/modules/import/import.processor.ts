@@ -1,5 +1,5 @@
 import { Job } from 'bullmq';
-import { PrismaClient, Prisma } from '@lasustech-cbt/db';
+import { PrismaClient, Prisma } from '@bytecraft/db';
 import { ImportJobPayload } from '../../../../api/src/lib/queue';
 import { SpreadsheetParser, InternalParsedQuestion } from './parsers/spreadsheet.parser';
 import { DocxParser } from './parsers/docx.parser';
@@ -340,7 +340,7 @@ export async function processQuestionImportJob(job: Job<ImportJobPayload>) {
       const ids: string[] = [];
       for (const questionData of prepared) {
         // A question without a grounded answer stays DRAFT so it cannot enter
-        // an exam until the lecturer picks the correct option.
+        // an exam until an admin picks the correct option.
         const hasAnswer = questionData.options.filter((option) => option.isCorrect).length === 1;
         const status = hasAnswer ? 'APPROVED' : 'DRAFT';
 
@@ -418,7 +418,7 @@ export async function processQuestionImportJob(job: Job<ImportJobPayload>) {
           type: 'SYSTEM',
           title: `Question Import Complete (${counts.imported} questions)`,
           body: `Successfully imported ${counts.imported} questions from "${originalName}".`,
-          meta: { kind: 'IMPORT_JOB', importJobId, href: '/lecturer/questions' },
+          meta: { kind: 'IMPORT_JOB', importJobId, href: '/admin/questions' },
         },
       }).catch(() => {});
     }
@@ -438,7 +438,7 @@ export async function processQuestionImportJob(job: Job<ImportJobPayload>) {
           type: 'SYSTEM',
           title: 'Question Import Failed',
           body: `Failed to import questions from "${originalName}": ${message.slice(0, 160)}`,
-          meta: { kind: 'IMPORT_JOB_FAILED', importJobId, href: '/lecturer/questions' },
+          meta: { kind: 'IMPORT_JOB_FAILED', importJobId, href: '/admin/questions' },
         },
       }).catch(() => {});
     }

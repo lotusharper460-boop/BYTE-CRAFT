@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import type { Request, Response } from 'express';
-import { Prisma } from '@lasustech-cbt/db';
+import { Prisma } from '@bytecraft/db';
 import { prisma } from './prisma';
 import { ROLE_PRIORITY } from '../modules/auth/tokens';
 

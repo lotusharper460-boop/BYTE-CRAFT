@@ -19,7 +19,7 @@ export default function StudentAppealsDisabled() {
             Result Appeals Not Permitted
           </h2>
           <p className="text-sm text-slate-600 leading-relaxed max-w-lg mx-auto">
-            In accordance with official LASUSTECH Examination Regulations, CBT assessments are automatically scored and verified upon submission. Grade appeals for computer-based results are not permitted.
+            In accordance with official Byte Craft Examination Regulations, CBT assessments are automatically scored and verified upon submission. Grade appeals for computer-based results are not permitted.
           </p>
         </div>
 

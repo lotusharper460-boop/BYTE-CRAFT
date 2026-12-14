@@ -52,7 +52,6 @@ export function timeAgo(iso?: string | null) {
 
 export const ROLE_LABEL: Record<string, string> = {
   ADMIN: "Admin",
-  LECTURER: "Lecturer",
   STUDENT: "Student",
 };
 
@@ -64,12 +63,12 @@ const ACTION_LABEL: Record<string, string> = {
   "user.import": "Imported users",
   "user.export": "Exported users",
   "user.reset_password": "Reset password",
-  "college.create": "Created college",
-  "college.update": "Updated college",
-  "college.delete": "Deleted college",
-  "department.create": "Created department",
-  "department.update": "Updated department",
-  "department.delete": "Deleted department",
+  "track.create": "Created track",
+  "track.update": "Updated track",
+  "track.delete": "Deleted track",
+  "module.create": "Created module",
+  "module.update": "Updated module",
+  "module.delete": "Deleted module",
   "programme.create": "Created programme",
   "programme.update": "Updated programme",
   "programme.delete": "Deleted programme",

@@ -1,4 +1,4 @@
-# LASUSTECH Computer-Based Testing (CBT) System
+# Byte Craft Computer-Based Testing (CBT) System
 # Complete Architecture, Security, Deployment & Workflows for All 32 Sub-Systems
 
 > **Eraser.io Usage Instructions**:
@@ -12,7 +12,7 @@
 ## 1. Master System Architecture (All 32 Sub-Systems)
 
 ```eraser
-// LASUSTECH CBT - Complete 32 Subsystems Master Architecture
+// Byte Craft CBT - Complete 32 Subsystems Master Architecture
 direction right
 
 PORTALS [icon: layout, color: blue] {
@@ -55,7 +55,7 @@ ADMIN OPERATIONS MODULE [icon: settings, color: yellow] {
   Structure Service [icon: git-merge, label: "22. University Structure Service\n(Colleges, Depts, Programmes)"]
   Sessions Service [icon: clock, label: "23. Academic Sessions Service\n(Dynamic Session Management)"]
   Audit Trail [icon: eye, label: "24. Cryptographic Audit Service\n(Tamper-Evident SHA Logging)"]
-  Helpdesk Service [icon: help-circle, label: "25. Helpdesk & Support Service\n(Human Ref LASU-SUP-XXXXXX)"]
+  Helpdesk Service [icon: help-circle, label: "25. Helpdesk & Support Service\n(Human Ref BC-SUP-XXXXXX)"]
   Platform Controls [icon: power, label: "26. Platform Controls Service\n(Live Exam & Maintenance Mode)"]
 }
 

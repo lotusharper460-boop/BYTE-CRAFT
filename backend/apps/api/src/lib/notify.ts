@@ -1,4 +1,4 @@
-import type { NotificationType, Prisma } from '@lasustech-cbt/db';
+import type { NotificationType, Prisma } from '@bytecraft/db';
 import type { Tx } from './audit';
 import { publishRealtimeEvent } from './realtime';
 

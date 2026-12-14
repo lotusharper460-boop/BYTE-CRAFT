@@ -29,8 +29,8 @@ type SittingPayload = {
     courseCode: string;
     courseTitle: string;
     courseLevel: string;
-    departmentName: string;
-    collegeName: string;
+    moduleName: string;
+    trackName: string;
     sessionName: string;
     durationMin: number;
     questionCount: number;
@@ -51,9 +51,9 @@ type SittingPayload = {
   candidate: {
     id: string;
     names: string;
-    matricNo: string;
-    department: string;
-    college: string;
+    candidateCode: string;
+    module: string;
+    track: string;
     verified: boolean;
   };
   attempt: {
@@ -207,8 +207,8 @@ export default function ExamStartPage() {
   const sitting = data.sitting;
   const candidate = data.candidate || {
     names: "Candidate",
-    matricNo: "—",
-    department: "",
+    candidateCode: "—",
+    module: "",
   };
 
   const isAlreadyTaken =
@@ -254,8 +254,8 @@ export default function ExamStartPage() {
           <div className="flex items-center gap-3 pb-4 mb-4 border-b border-slate-800">
             <div className="h-11 w-11 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 shadow-xs">
               <Image
-                src="/lasustech-logo.png"
-                alt="LASUSTECH Logo"
+                src="/bytecraft-logo.png"
+                alt="Byte Craft Logo"
                 width={36}
                 height={36}
                 className="h-9 w-9 object-contain"
@@ -263,7 +263,7 @@ export default function ExamStartPage() {
             </div>
             <div>
               <div className="text-[11px] font-bold tracking-wider text-blue-300 uppercase">
-                Lagos State University of Science and Technology
+                Byte Craft Embedded Systems Training
               </div>
               <div className="text-[13px] font-semibold text-slate-200">
                 Official Examination Docket &amp; Briefing
@@ -284,7 +284,7 @@ export default function ExamStartPage() {
             {sitting.courseTitle}
           </h1>
           <p className="text-sm text-slate-300 mt-1">
-            Department of {sitting.departmentName} • {sitting.collegeName}
+            Module of {sitting.moduleName} • {sitting.trackName}
           </p>
 
           <div className="grid grid-cols-2 gap-4 mt-6 pt-6 border-t border-slate-800">
@@ -312,7 +312,7 @@ export default function ExamStartPage() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="font-bold text-slate-900 dark:text-slate-100 text-base truncate">{candidate.names}</p>
-              <p className="text-xs font-mono text-slate-600 dark:text-slate-400">Matric No: {candidate.matricNo}</p>
+              <p className="text-xs font-mono text-slate-600 dark:text-slate-400">Candidate Code: {candidate.candidateCode}</p>
               {sitting.venue && (
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1">
                   <Building size={12} /> {sitting.venue} {sitting.seatLabel ? `• ${sitting.seatLabel}` : ""}
@@ -440,7 +440,7 @@ export default function ExamStartPage() {
               <li className="flex items-start gap-2.5">
                 <div className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 mt-2 shrink-0" />
                 <span>
-                  Your answers are automatically saved to the LASUSTECH CBT server in real time as you navigate.
+                  Your answers are automatically saved to the Byte Craft CBT server in real time as you navigate.
                 </span>
               </li>
               <li className="flex items-start gap-2.5">

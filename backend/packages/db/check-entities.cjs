@@ -2,7 +2,7 @@ const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 async function main() {
   const users = await prisma.user.findMany({
-    select: { id: true, email: true, staffId: true, matricNo: true, names: true, roles: { select: { role: { select: { key: true } } } } }
+    select: { id: true, email: true, staffId: true, candidateCode: true, names: true, roles: { select: { role: { select: { key: true } } } } }
   });
   const exams = await prisma.exam.findMany({
     select: { id: true, title: true, status: true, audience: true, courseId: true, subjectId: true, sessionId: true, _count: { select: { sections: true, sittings: true } } }

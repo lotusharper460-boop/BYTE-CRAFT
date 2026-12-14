@@ -15,7 +15,7 @@ import { processQuestionImportJob } from './modules/import/import.processor';
 
 const QUEUE_NAME = 'question-import-queue';
 
-console.log('🚀 LASUSTECH CBT Background Worker starting up...');
+console.log('🚀 Byte Craft CBT Background Worker starting up...');
 console.log(`📋 Queue name: ${QUEUE_NAME}`);
 console.log('🔌 Connecting to Redis...');
 
@@ -97,7 +97,7 @@ import http from 'node:http';
 const HEALTH_PORT = Number(process.env.PORT || 3003);
 const healthServer = http.createServer((_req, res) => {
   res.writeHead(200, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify({ status: 'ok', service: 'lasustech-cbt-worker', queue: QUEUE_NAME }));
+  res.end(JSON.stringify({ status: 'ok', service: 'bytecraft-cbt-worker', queue: QUEUE_NAME }));
 });
 healthServer.listen(HEALTH_PORT, () => {
   console.log(`🩺 Worker health check listening on port ${HEALTH_PORT}`);

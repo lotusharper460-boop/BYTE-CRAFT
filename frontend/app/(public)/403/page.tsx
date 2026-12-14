@@ -5,7 +5,7 @@ import { homeForRole } from "@/lib/roles";
 import { ErrorPageLayout } from "@/components/public/error-page-layout";
 
 export const metadata: Metadata = {
-  title: "Access Restricted | LASUSTECH CBT",
+  title: "Access Restricted | Byte Craft CBT",
   robots: { index: false, follow: false },
 };
 

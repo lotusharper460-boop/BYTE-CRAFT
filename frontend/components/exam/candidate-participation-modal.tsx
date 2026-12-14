@@ -45,12 +45,10 @@ export interface CandidateParticipationExam {
   startsAt?: string | null;
   endsAt?: string | null;
   venue?: string | null;
-  requireWebcam?: boolean | null;
 }
 
 interface CandidateParticipationModalProps {
   exam: CandidateParticipationExam;
-  role?: "ADMIN" | "LECTURER";
   onClose: () => void;
   onCodeUpdated?: (newCode: string) => void;
 }
@@ -72,7 +70,6 @@ const fmtLagosDateTime = (iso: string | null | undefined): string => {
 
 export function CandidateParticipationModal({
   exam,
-  role = "LECTURER",
   onClose,
   onCodeUpdated,
 }: CandidateParticipationModalProps) {
@@ -107,7 +104,7 @@ export function CandidateParticipationModal({
           exam.sittingId ? `/admin/schedule/${exam.sittingId}/access-code` : null,
           `/admin/schedule/${exam.id}/access-code`,
           `/admin/exams/${exam.id}/access-code`,
-          `/lecturer/exams/${exam.id}/access-code`,
+          `/admin/exams/${exam.id}/access-code`,
         ].filter(Boolean) as string[];
 
         let retrieved: string | null = null;
@@ -157,7 +154,7 @@ export function CandidateParticipationModal({
       exam.sittingId ? `/admin/schedule/${exam.sittingId}/access-code` : null,
       `/admin/schedule/${exam.id}/access-code`,
       `/admin/exams/${exam.id}/access-code`,
-      `/lecturer/exams/${exam.id}/access-code`,
+      `/admin/exams/${exam.id}/access-code`,
     ].filter(Boolean) as string[];
 
     let generated: string | null = null;
@@ -202,7 +199,6 @@ export function CandidateParticipationModal({
       `🗓 Schedule: ${windowStart} ${exam.endsAt ? `until ${windowEnd}` : ""}`,
       `⏱ Duration: ${exam.durationMin ? `${exam.durationMin} minutes` : "Standard duration"}`,
       exam.passMark ? `🎯 Pass Mark: ${exam.passMark}%` : null,
-      exam.requireWebcam ? `📷 Security Policy: Live Webcam Proctoring Required` : null,
       ``,
       `🔑 *CANDIDATE ACCESS CODE:* ${code}`,
       ``,
@@ -211,12 +207,9 @@ export function CandidateParticipationModal({
       ``,
       `📋 *Instructions for Candidates:*`,
       `1. Open the Direct Participation Link above or navigate to the examination portal and enter your Access Code.`,
-      `2. Supply your full name and student email/matriculation number to begin.`,
+      `2. Supply your full name and email or candidate code to begin.`,
       `3. Maintain a stable internet connection in a quiet environment.`,
       `4. Do not switch browser tabs, leave fullscreen, or minimize the window during the exam.`,
-      exam.requireWebcam
-        ? `5. Ensure your webcam is enabled and your face remains fully visible throughout the session.`
-        : null,
       `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
       `Good luck with your examination!`,
     ]

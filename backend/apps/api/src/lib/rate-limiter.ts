@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { redisConnection } from './queue';
-import { Errors } from './errors';
+import { AppError, Errors } from './errors';
 
 interface RateLimiterOptions {
   windowSec: number;
@@ -180,7 +180,11 @@ export async function checkAccessCodeRateLimit(userId: string, sittingId: string
       return;
     }
   } catch (err: any) {
-    if (err instanceof Errors.tooManyRequests) throw err;
+    // Errors.tooManyRequests is an arrow function (not a class), so
+    // `instanceof` on it throws a TypeError. Match on AppError instead:
+    // a deliberate 429 from the lock check must propagate, everything
+    // else falls through to the in-memory bucket below.
+    if (err instanceof AppError && err.code === 'TOO_MANY_REQUESTS') throw err;
     tripRedisCircuitBreaker(err);
   }
 

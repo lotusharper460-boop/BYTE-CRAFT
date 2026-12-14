@@ -34,12 +34,12 @@ type StudentData = {
   id: string;
   names: string;
   firstName: string;
-  matricNo: string;
+  candidateCode: string;
   email: string;
   level: string;
   programme: { code: string; name: string };
-  department: { code: string; name: string };
-  college: { code: string; name: string };
+  module: { code: string; name: string };
+  track: { code: string; name: string };
 };
 
 type LiveExam = {
@@ -184,12 +184,12 @@ export default function StudentDashboard() {
   const student = data?.student ?? {
     firstName: user?.me?.names ? user.me.names.split(" ")[0] : "Student",
     names: user?.me?.names ?? "Candidate",
-    matricNo: user?.me?.matricNo ?? "—",
+    candidateCode: user?.me?.candidateCode ?? "—",
     email: user?.me?.email ?? "",
     level: "Undergraduate",
     programme: { code: "DEGREE", name: "Undergraduate Studies" },
-    department: { code: "DEPT", name: "Academic Department" },
-    college: { code: "COL", name: "LASUSTECH" },
+    module: { code: "DEPT", name: "Academic Module" },
+    track: { code: "COL", name: "Byte Craft" },
   };
   const live = data?.live ?? [];
   const upcoming = data?.upcoming ?? [];
@@ -246,7 +246,7 @@ export default function StudentDashboard() {
             Welcome, {student.firstName}
           </h1>
           <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
-            {student.matricNo} • {student.department.name} ({student.level})
+            {student.candidateCode} • {student.module.name} ({student.level})
           </p>
         </div>
 
@@ -314,7 +314,7 @@ export default function StudentDashboard() {
                     <div>
                       <h3 className="text-xl font-bold text-slate-900 dark:text-white">{exam.title}</h3>
                       <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
-                        {student.college?.name || ""}
+                        {student.track?.name || ""}
                       </p>
                     </div>
 

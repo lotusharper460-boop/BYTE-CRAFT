@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { Request, Response } from 'express';
 import { z } from 'zod';
-import type { Prisma } from '@lasustech-cbt/db';
+import type { Prisma } from '@bytecraft/db';
 import { prisma } from '../../lib/prisma';
 import { Errors } from '../../lib/errors';
 import { actorFrom, writeAudit } from '../../lib/audit';
@@ -87,7 +87,6 @@ const present = (s: SittingRow) => {
     venueCapacity: s.venueRef?.capacity ?? null,
     status: s.status,
     deliveryMode: s.deliveryMode,
-    requireWebcam: s.requireWebcam,
     requireSeb: s.requireSeb,
     registered: s._count.students,
     attempts: s._count.attempts,
@@ -194,7 +193,7 @@ export const listInvigilators = async (_req: Request, res: Response) => {
   const users = await prisma.user.findMany({
     where: {
       status: 'ACTIVE',
-      roles: { some: { role: { key: { in: ['LECTURER', 'ADMIN'] } } } },
+      roles: { some: { role: { key: { in: ['ADMIN'] } } } },
     },
     select: {
       id: true,
@@ -222,7 +221,7 @@ const hashAccessCode = (code: string) => bcrypt.hash(code, 10);
 
 /**
  * Multiple internal and public exams can be scheduled simultaneously across courses,
- * departments, venues, or parallel online sessions without conflict.
+ * modules, venues, or parallel online sessions without conflict.
  */
 async function assertNoSittingOverlap(_startsAt: Date, _endsAt: Date, _excludeId?: string, _client?: any) {
   // Allow multiple concurrent examinations (internal or public) without artificial clash limits
@@ -267,7 +266,6 @@ const createSchema = z.object({
   venueId: z.uuid().optional(),
   invigilatorIds: z.array(z.uuid()).max(20).default([]),
   deliveryMode: z.enum(['LAB', 'REMOTE']).default('LAB'),
-  requireWebcam: z.boolean().default(true),
   requireSeb: z.boolean().default(false),
   timerMode: z.enum(['PER_STUDENT_START', 'FIXED_END']).default('PER_STUDENT_START'),
 });
@@ -305,7 +303,7 @@ export const createSitting = async (req: Request, res: Response) => {
     );
   }
 
-  // Exam duration is prescribed strictly by the course lecturer on the Exam entity.
+  // Exam duration is prescribed by the exam author on the Exam entity.
   // Admins only schedule the examination window, start time, and proctoring policy.
   const sittingDuration = exam.durationMin || body.durationMin || 60;
 
@@ -330,11 +328,11 @@ export const createSitting = async (req: Request, res: Response) => {
   const examCourse = exam.courseId
     ? await prisma.course.findUnique({
         where: { id: exam.courseId },
-        select: { departmentId: true, level: true },
+        select: { moduleId: true, level: true },
       })
     : null;
 
-  const [enrolledStudents, departmentStudents] = await Promise.all([
+  const [enrolledStudents, moduleStudents] = await Promise.all([
     exam.courseId
       ? prisma.enrollment.findMany({
           where: {
@@ -344,10 +342,10 @@ export const createSitting = async (req: Request, res: Response) => {
           select: { studentId: true },
         })
       : Promise.resolve([]),
-    examCourse?.departmentId
+    examCourse?.moduleId
       ? prisma.user.findMany({
           where: {
-            departmentId: examCourse.departmentId,
+            moduleId: examCourse.moduleId,
             roles: { some: { role: { key: 'STUDENT' } } },
             status: 'ACTIVE',
           },
@@ -358,7 +356,7 @@ export const createSitting = async (req: Request, res: Response) => {
 
   const candidateIdSet = new Set<string>([
     ...enrolledStudents.map((e) => e.studentId),
-    ...departmentStudents.map((d) => d.id),
+    ...moduleStudents.map((d) => d.id),
   ]);
 
   const candidates = [...candidateIdSet].map((studentId) => ({ studentId }));
@@ -389,7 +387,6 @@ export const createSitting = async (req: Request, res: Response) => {
         venue: venue?.name ?? null,
         venueId: venue?.id ?? null,
         deliveryMode: body.deliveryMode,
-        requireWebcam: body.requireWebcam ?? true,
         requireSeb: body.requireSeb,
         isPublic: exam.audience === 'PUBLIC',
         accessCodeHash,
@@ -438,7 +435,6 @@ export const createSitting = async (req: Request, res: Response) => {
         exam: exam.title,
         startsAt: startsAt.toISOString(),
         durationMin: sittingDuration,
-        requireWebcam: body.requireWebcam ?? true,
         candidates: candidates.length,
         invigilators: body.invigilatorIds.length,
       },
@@ -471,9 +467,9 @@ export const createSitting = async (req: Request, res: Response) => {
       );
     }
 
-    // Access code is sent to Admin and Lecturer ONLY (for public exams, and also for internal exams)
+    // Access code is sent to admins only (for public and internal exams)
     const examUrl = isPublic && exam.publicSlug ? `/exam/${exam.publicSlug}` : `/student/exam/${sitting.id}/start?code=${accessCode}`;
-    const courseLecturers = exam.courseId
+    const courseLeads = exam.courseId
       ? await tx.courseAssignment.findMany({
           where: { courseId: exam.courseId },
           select: { userId: true },
@@ -486,28 +482,28 @@ export const createSitting = async (req: Request, res: Response) => {
         })
       : null;
 
-    const lecturerRecipients = [...new Set([
+    const leadRecipients = [...new Set([
       exam.createdBy,
-      ...courseLecturers.map((c) => c.userId),
+      ...courseLeads.map((c) => c.userId),
       subjectCreator?.createdBy,
       ...body.invigilatorIds,
     ].filter(Boolean))] as string[];
-    if (lecturerRecipients.length > 0) {
+    if (leadRecipients.length > 0) {
       await notifyUsers(
         tx,
-        lecturerRecipients,
+        leadRecipients,
         {
           type: 'EXAM_REMINDER',
           title: isPublic ? `Public Exam Scheduled: ${exam.title}` : `Sitting Scheduled: ${courseLabel}`,
           body: isPublic
             ? `Your public exam "${exam.title}" has been scheduled for ${lagosDateTime(startsAt)}. Candidate Access Code: ${accessCode}. Candidates must enter this code to begin. Exam Link: ${examUrl}`
             : `An exam sitting for "${exam.title}" has been scheduled for ${lagosDateTime(startsAt)}. Access Code: ${accessCode}. Exam Link: ${examUrl}`,
-          meta: { kind: 'SITTING_SCHEDULED', sittingId: sitting.id, accessCode, examUrl, href: `/lecturer/exams/${exam.id}/preview` },
+          meta: { kind: 'SITTING_SCHEDULED', sittingId: sitting.id, accessCode, examUrl, href: `/admin/exams/${exam.id}/preview` },
         },
       );
     }
 
-    if (actor.actorId && !lecturerRecipients.includes(actor.actorId)) {
+    if (actor.actorId && !leadRecipients.includes(actor.actorId)) {
       await notifyUsers(
         tx,
         [actor.actorId],
@@ -525,7 +521,7 @@ export const createSitting = async (req: Request, res: Response) => {
 
   void publishRealtimeEvent({
     event: 'sitting.created',
-    target: { roles: ['ADMIN', 'LECTURER', 'STUDENT'] },
+    target: { roles: ['ADMIN', 'STUDENT'] },
     data: {
       sittingId: created.id,
       examTitle: exam.title,
@@ -545,7 +541,6 @@ const updateSchema = z.object({
   durationMin: z.number().int().min(5).max(600).optional(),
   invigilatorIds: z.array(z.uuid()).max(20).optional(),
   deliveryMode: z.enum(['LAB', 'REMOTE']).optional(),
-  requireWebcam: z.boolean().optional(),
   requireSeb: z.boolean().optional(),
   timerMode: z.enum(['PER_STUDENT_START', 'FIXED_END']).optional(),
   accessCode: z.string().regex(/^\d{6}$/, 'Use a six-digit access code.').optional(),
@@ -580,7 +575,7 @@ export const updateSitting = async (req: Request, res: Response) => {
   const startsAt = body.startsAt ? new Date(body.startsAt) : sitting.startsAt;
   if (Number.isNaN(startsAt.getTime())) throw Errors.badRequest('INVALID_DATE', 'Enter a valid start date and time.');
 
-  // Admin cannot change exam duration time; duration is set by the course lecturer on the Exam.
+  // Exam duration cannot be changed here; it is set by the exam author on the Exam.
   const durationMin = sitting.exam.durationMin ?? sitting.durationMin;
   const endsAt = body.endsAt
     ? new Date(body.endsAt)
@@ -595,7 +590,7 @@ export const updateSitting = async (req: Request, res: Response) => {
     : (sitting.exam.subject?.name ?? sitting.exam.title);
 
   // Only a real move or re-duration is worth telling candidates about;
-  // editing webcam/Seb settings must not produce noise.
+  // editing Seb settings must not produce noise.
   const scheduleChanged =
     startsAt.getTime() !== sitting.startsAt.getTime() || durationMin !== sitting.durationMin;
 
@@ -604,7 +599,6 @@ export const updateSitting = async (req: Request, res: Response) => {
     endsAt,
     durationMin,
     ...(body.deliveryMode ? { deliveryMode: body.deliveryMode } : {}),
-    ...(body.requireWebcam !== undefined ? { requireWebcam: body.requireWebcam } : {}),
     ...(body.requireSeb !== undefined ? { requireSeb: body.requireSeb } : {}),
     ...(body.timerMode ? { timerMode: body.timerMode } : {}),
     ...(body.accessCode ? { accessCodeHash: await hashAccessCode(body.accessCode) } : {}),
@@ -758,7 +752,7 @@ export const regenerateAccessCode = async (req: Request, res: Response) => {
     const publicLink = `/exam/${slug}`;
     const publicUrl = origin ? `${origin}${publicLink}` : publicLink;
 
-    const courseLecturers = exam.courseId
+    const courseLeads = exam.courseId
       ? await prisma.courseAssignment.findMany({
           where: { courseId: exam.courseId },
           select: { userId: true },
@@ -773,7 +767,7 @@ export const regenerateAccessCode = async (req: Request, res: Response) => {
 
     const staffRecipients = [...new Set([
       exam.createdBy,
-      ...courseLecturers.map((c) => c.userId),
+      ...courseLeads.map((c) => c.userId),
       subjectCreator?.createdBy,
       actor.actorId,
     ].filter(Boolean))] as string[];
@@ -802,7 +796,7 @@ export const regenerateAccessCode = async (req: Request, res: Response) => {
             type: 'EXAM_REMINDER',
             title: `Updated Exam Access Code: ${courseLabel}`,
             body: `The access code for ${courseLabel} is: ${accessCode}. Exam Link: ${publicUrl}.`,
-            meta: { kind: 'ACCESS_CODE', examId: exam.id, accessCode, examUrl: publicUrl, href: `/lecturer/exams/${exam.id}/preview` },
+            meta: { kind: 'ACCESS_CODE', examId: exam.id, accessCode, examUrl: publicUrl, href: `/admin/exams/${exam.id}/preview` },
           },
         );
       }
@@ -821,7 +815,7 @@ export const regenerateAccessCode = async (req: Request, res: Response) => {
   const courseLabel = sitting.exam.course ? sitting.exam.course.code : (sitting.exam.subject?.name ?? sitting.exam.title);
   const examUrl = isPublic && sitting.exam.publicSlug ? `/exam/${sitting.exam.publicSlug}` : `/student/exam/${sitting.id}/start?code=${accessCode}`;
 
-  const courseLecturers = sitting.exam.courseId
+  const courseLeads = sitting.exam.courseId
     ? await prisma.courseAssignment.findMany({
         where: { courseId: sitting.exam.courseId },
         select: { userId: true },
@@ -834,10 +828,10 @@ export const regenerateAccessCode = async (req: Request, res: Response) => {
       })
     : null;
 
-  // Staff recipients (Admin, assigned Lecturer, Invigilators): access code is sent to them
+  // Staff recipients (admins, course leads, invigilators): access code is sent to them
   const staffRecipients = [...new Set([
     sitting.exam.createdBy,
-    ...courseLecturers.map((c) => c.userId),
+    ...courseLeads.map((c) => c.userId),
     subjectCreator?.createdBy,
     ...sitting.invigilators.map((i) => i.userId),
     actor.actorId,
@@ -860,7 +854,7 @@ export const regenerateAccessCode = async (req: Request, res: Response) => {
       after: { regenerated: true },
     });
 
-    // Notify staff (Admin and Lecturer) with the access code
+    // Notify staff (admins and course leads) with the access code
     if (staffRecipients.length > 0) {
       await notifyUsers(
         tx,
@@ -869,7 +863,7 @@ export const regenerateAccessCode = async (req: Request, res: Response) => {
           type: 'EXAM_REMINDER',
           title: `Updated Exam Access Code: ${courseLabel}`,
           body: `The exam access code for ${courseLabel} is: ${accessCode}. Exam Link: ${examUrl}.`,
-          meta: { kind: 'ACCESS_CODE', sittingId: id, accessCode, examUrl, href: `/lecturer/exams/${sitting.exam.id}/preview` },
+          meta: { kind: 'ACCESS_CODE', sittingId: id, accessCode, examUrl, href: `/admin/exams/${sitting.exam.id}/preview` },
         },
       );
     }
@@ -1155,7 +1149,7 @@ const transition = async (
 
   void publishRealtimeEvent({
     event: 'sitting.status',
-    target: { roles: ['ADMIN', 'LECTURER', 'STUDENT'] },
+    target: { roles: ['ADMIN', 'STUDENT'] },
     data: { sittingId: updated.id, status: to },
   });
 
@@ -1230,7 +1224,7 @@ export const deleteSitting = async (req: Request, res: Response) => {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const admitSchema = z.object({
-  identifier: z.string().trim().min(2), // matricNo, email, or userId
+  identifier: z.string().trim().min(2), // candidateCode, email, or userId
   seatLabel: z.string().trim().max(40).optional(),
 });
 
@@ -1257,15 +1251,15 @@ export const admitStudentToSitting = async (req: Request, res: Response) => {
     where: {
       OR: [
         ...(isUuid ? [{ id: body.identifier }] : []),
-        { matricNo: { equals: body.identifier, mode: 'insensitive' as const } },
+        { candidateCode: { equals: body.identifier, mode: 'insensitive' as const } },
         { email: { equals: body.identifier, mode: 'insensitive' as const } },
       ],
       roles: { some: { role: { key: 'STUDENT' } } },
     },
-    select: { id: true, names: true, matricNo: true, email: true },
+    select: { id: true, names: true, candidateCode: true, email: true },
   });
   if (!student) {
-    throw Errors.notFound('Student with that matric number or email was not found.');
+    throw Errors.notFound('Student with that candidate number or email was not found.');
   }
 
   const admitted = await prisma.$transaction(async (tx) => {
@@ -1313,7 +1307,7 @@ export const admitStudentToSitting = async (req: Request, res: Response) => {
       action: 'sitting.admit_student',
       targetType: 'Sitting',
       targetId: sittingId,
-      after: { studentId: student.id, matricNo: student.matricNo, seatLabel: sittingStudent.seatLabel },
+      after: { studentId: student.id, candidateCode: student.candidateCode, seatLabel: sittingStudent.seatLabel },
     });
 
     return sittingStudent;
@@ -1324,7 +1318,7 @@ export const admitStudentToSitting = async (req: Request, res: Response) => {
       sittingId,
       studentId: student.id,
       names: student.names,
-      matricNo: student.matricNo,
+      candidateCode: student.candidateCode,
       seatLabel: admitted.seatLabel,
       message: `${student.names} has been admitted to this exam sitting.`,
     },
@@ -1357,14 +1351,14 @@ export const getSittingAttendance = async (req: Request, res: Response) => {
             select: {
               id: true,
               names: true,
-              matricNo: true,
+              candidateCode: true,
               email: true,
-              department: { select: { name: true, code: true } },
+              module: { select: { name: true, code: true } },
             },
           },
         },
         orderBy: [
-          { student: { matricNo: 'asc' } },
+          { student: { candidateCode: 'asc' } },
           { student: { names: 'asc' } },
         ],
       },
@@ -1391,9 +1385,9 @@ export const getSittingAttendance = async (req: Request, res: Response) => {
     return {
       sn: index + 1,
       studentId: st.studentId,
-      matricNo: st.student.matricNo ?? '—',
+      candidateCode: st.student.candidateCode ?? '—',
       names: st.student.names,
-      department: st.student.department?.name ?? '—',
+      module: st.student.module?.name ?? '—',
       seatLabel: st.seatLabel ?? '—',
       isPresent,
       attemptStatus: attempt?.status ?? 'NOT_STARTED',
@@ -1419,7 +1413,7 @@ export const getSittingAttendance = async (req: Request, res: Response) => {
     courseTitle: sitting.exam.course?.title ?? sitting.exam.title,
     session: sitting.exam.session?.name ?? 'Current Session',
     sessionName: sitting.exam.session?.name ?? 'Current Session',
-    lecturer: 'Departmental Faculty',
+    lead: 'Course Lead',
     invigilators: sitting.invigilators.map((i) => i.user.names),
   };
 
@@ -1434,9 +1428,9 @@ export const getSittingAttendance = async (req: Request, res: Response) => {
   const candidates = attendees.map((a) => ({
     sn: a.sn,
     studentId: a.studentId,
-    matricNo: a.matricNo,
+    candidateCode: a.candidateCode,
     names: a.names,
-    department: a.department,
+    module: a.module,
     seatNumber: a.seatLabel,
     status: (a.isPresent ? 'PRESENT' : 'ABSENT') as 'PRESENT' | 'ABSENT',
     startedAt: a.startedAt,
@@ -1458,7 +1452,6 @@ export const getSittingAttendance = async (req: Request, res: Response) => {
       venue: sittingMeta.venue,
       venueCapacity: sitting.venueRef?.capacity ?? null,
       deliveryMode: sitting.deliveryMode,
-      requireWebcam: sitting.requireWebcam,
       totalRegistered: attendees.length,
       presentCount,
       absentCount,

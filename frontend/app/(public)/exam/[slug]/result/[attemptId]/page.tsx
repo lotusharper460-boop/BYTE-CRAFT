@@ -152,8 +152,8 @@ export default function PublicExamResultPage() {
           <div className="text-center pb-6 border-b border-slate-200 dark:border-slate-800 space-y-3">
             <div className="flex justify-center">
               <Image
-                src="/lasustech-logo.png"
-                alt="LASUSTECH Crest"
+                src="/bytecraft-logo.png"
+                alt="Byte Craft Crest"
                 width={64}
                 height={64}
                 className="h-16 w-16 object-contain"
@@ -161,7 +161,7 @@ export default function PublicExamResultPage() {
             </div>
             <div>
               <h1 className="text-lg sm:text-xl font-black uppercase tracking-wider text-slate-900 dark:text-white">
-                Lagos State University of Science and Technology
+                Byte Craft Embedded Systems Training
               </h1>
               <p className="text-xs uppercase font-bold tracking-widest text-blue-600 dark:text-blue-400 mt-0.5">
                 Computer-Based Testing Assessment Portal
@@ -259,7 +259,7 @@ export default function PublicExamResultPage() {
               <CheckCircle2 size={15} /> System Verified Assessment
             </span>
             <span className="font-mono text-[10px]">
-              LASUSTECH CBT v2.4 • Verification Ref: {data.attemptId.slice(0, 12)}
+              Byte Craft CBT v2.4 • Verification Ref: {data.attemptId.slice(0, 12)}
             </span>
           </div>
         </div>

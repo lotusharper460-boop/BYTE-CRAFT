@@ -22,21 +22,18 @@ const roleMenus = {
     { name: "Live invigilation", href: "/admin/live", icon: Radio },
     { name: "Incident reports", href: "/admin/incidents", icon: ShieldAlert },
     { name: "Support desk", href: "/admin/support", icon: Headphones },
-    { name: "Colleges & Depts", href: "/admin/structure", icon: Network },
+    { name: "Tracks & Depts", href: "/admin/structure", icon: Network },
     { name: "Course management", href: "/admin/courses", icon: BookOpen },
+    { name: "Question bank", href: "/admin/questions", icon: Library },
+    { name: "Exams", href: "/admin/exams", icon: FileCheck },
+    { name: "Import", href: "/admin/import", icon: Upload },
+    { name: "Moderation", href: "/admin/moderation", icon: ShieldCheck },
+    { name: "Exam results", href: "/admin/exam-results", icon: BarChart3 },
     { name: "Users and roles", href: "/admin/users", icon: Users },
     { name: "Results", href: "/admin/results", icon: BarChart3 },
     { name: "Sessions", href: "/admin/sessions", icon: CalendarRange },
     { name: "Audit logs", href: "/admin/audit", icon: ScrollText },
     { name: "Settings", href: "/admin/settings", icon: Settings },
-  ],
-  lecturer: [
-    { name: "Dashboard", href: "/lecturer", icon: LayoutDashboard },
-    { name: "Question bank", href: "/lecturer/questions", icon: Library },
-    { name: "Import", href: "/lecturer/import", icon: Upload },
-    { name: "Exams", href: "/lecturer/exams", icon: FileCheck },
-    { name: "Results", href: "/lecturer/results", icon: BarChart3 },
-    { name: "Settings", href: "/lecturer/settings", icon: Settings },
   ],
   student: [
     { name: "My exams", href: "/student", icon: FileCheck },
@@ -146,7 +143,7 @@ export function Sidebar({
                 onClick={() => {
                   if (isDrawer) onCloseMobile?.();
                   window.location.assign(
-                    r === "ADMIN" ? "/admin" : r === "LECTURER" ? "/lecturer" : "/student"
+                    r === "ADMIN" ? "/admin" : "/student"
                   );
                 }}
                 className={cn(
@@ -157,7 +154,7 @@ export function Sidebar({
               >
                 {!isDrawer && isCollapsed
                   ? r.slice(0, 3)
-                  : `Switch to ${r === "ADMIN" ? "Admin" : r === "LECTURER" ? "Lecturer" : "Student"}`}
+                  : `Switch to ${r === "ADMIN" ? "Admin" : "Student"}`}
               </button>
             ))}
         </div>
@@ -200,9 +197,9 @@ export function Sidebar({
                     it exists to contrast against. Same reason the rail hardcodes
                     `text-[#ffffff]`. */}
                 <div className="bg-[#ffffff] p-1 rounded-md shrink-0 shadow-xs flex items-center justify-center">
-                  <Image src="/lasustech-logo.png" alt="LASUSTECH Logo" width={30} height={30} className="w-7 h-7 object-contain" />
+                  <Image src="/bytecraft-logo.png" alt="Byte Craft Logo" width={30} height={30} className="w-7 h-7 object-contain" />
                 </div>
-                <span className="font-bold text-[16px] tracking-tight ml-3 truncate">LASUSTECH CBT</span>
+                <span className="font-bold text-[16px] tracking-tight ml-3 truncate">Byte Craft CBT</span>
               </div>
               <button 
                 onClick={onCloseMobile} 
@@ -230,9 +227,9 @@ export function Sidebar({
         <div className={cn("h-[56px] flex items-center border-b border-blue-800/50 relative", isCollapsed ? "justify-center" : "px-6")}>
           {/* Literal white; see the mobile drawer's plate above. */}
           <div className="bg-[#ffffff] p-1 rounded-md shrink-0 shadow-xs flex items-center justify-center">
-            <Image src="/lasustech-logo.png" alt="LASUSTECH Logo" width={30} height={30} className="w-7 h-7 object-contain" />
+            <Image src="/bytecraft-logo.png" alt="Byte Craft Logo" width={30} height={30} className="w-7 h-7 object-contain" />
           </div>
-          {!isCollapsed && <span className="font-bold text-[16px] tracking-tight ml-3 truncate">LASUSTECH CBT</span>}
+          {!isCollapsed && <span className="font-bold text-[16px] tracking-tight ml-3 truncate">Byte Craft CBT</span>}
           
           <button 
             onClick={() => setIsCollapsed(!isCollapsed)}

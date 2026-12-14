@@ -1,4 +1,4 @@
-import { PrismaClient } from '@lasustech-cbt/db';
+import { PrismaClient } from '@bytecraft/db';
 import { ensureMediaDir, persistImage as persistMedia } from '../../../../../api/src/lib/media';
 
 const prisma = new PrismaClient();

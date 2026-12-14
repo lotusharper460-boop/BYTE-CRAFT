@@ -3,9 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Inter } from "next/font/google";
 
-const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 export interface ErrorPageLayoutProps {
   code?: string;
@@ -40,15 +38,15 @@ export function ErrorPageLayout({
 }: ErrorPageLayoutProps) {
   return (
     <div
-      className={`${inter.className} min-h-screen w-full bg-[#040b1e] text-white flex flex-col justify-between px-6 py-6 sm:px-10 lg:px-16 selection:bg-blue-600 selection:text-white`}
+      className={`min-h-screen w-full bg-[#040b1e] text-white flex flex-col justify-between px-6 py-6 sm:px-10 lg:px-16 selection:bg-blue-600 selection:text-white`}
     >
       {/* 1. TOP HEADER (Identical to reference mockup) */}
       <header className="flex items-center justify-between w-full max-w-7xl mx-auto py-2">
         <Link href="/" className="flex items-center gap-3 group">
           <div className="relative w-10 h-10 shrink-0">
             <Image
-              src="/lasustech-logo.png"
-              alt="LASUSTECH Logo"
+              src="/bytecraft-logo.png"
+              alt="Byte Craft Logo"
               width={40}
               height={40}
               priority
@@ -60,7 +58,7 @@ export function ErrorPageLayout({
           </div>
           <div className="flex flex-col">
             <span className="font-extrabold text-white text-[15px] sm:text-[16px] tracking-wider uppercase leading-none group-hover:text-blue-300 transition-colors">
-              LASUSTECH
+              Byte Craft
             </span>
             <span className="text-[10px] font-semibold text-blue-300 tracking-widest uppercase leading-none mt-1">
               CBT EXAMINATION PORTAL
@@ -167,7 +165,7 @@ export function ErrorPageLayout({
       {/* 3. BOTTOM FOOTER (Identical to reference mockup) */}
       <footer className="w-full max-w-7xl mx-auto py-3 text-center border-t border-slate-900/80">
         <p className="text-[11px] font-semibold tracking-widest text-slate-400 uppercase">
-          LASUSTECH CBT &bull; EXCELLENCE IN ASSESSMENT
+          Byte Craft CBT &bull; EXCELLENCE IN ASSESSMENT
         </p>
       </footer>
     </div>

@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
-import type { Prisma } from '@lasustech-cbt/db';
+import type { Prisma } from '@bytecraft/db';
 import { prisma } from '../../lib/prisma';
 import { Errors } from '../../lib/errors';
 import { actorFrom, writeAudit } from '../../lib/audit';
@@ -33,7 +33,7 @@ const present = (i: IncidentRow) => ({
   severity: i.severity,
   status: i.status,
   candidateName: i.candidateName,
-  matricNo: i.matricNo,
+  candidateCode: i.candidateCode,
   seatLabel: i.seatLabel,
   hall: i.hall,
   description: i.description,
@@ -79,7 +79,7 @@ function buildWhere(q: z.infer<typeof listQuery>): Prisma.IncidentWhereInput {
     where.OR = [
       { referenceNo: { contains: search, mode: 'insensitive' } },
       { candidateName: { contains: search, mode: 'insensitive' } },
-      { matricNo: { contains: search, mode: 'insensitive' } },
+      { candidateCode: { contains: search, mode: 'insensitive' } },
       { hall: { contains: search, mode: 'insensitive' } },
       { description: { contains: search, mode: 'insensitive' } },
       { sitting: { exam: { course: { code: { contains: search, mode: 'insensitive' } } } } },
@@ -122,7 +122,7 @@ const createSchema = z.object({
   category: z.enum(CATEGORIES),
   severity: z.enum(SEVERITIES),
   candidateName: z.string().trim().max(160).optional(),
-  matricNo: z.string().trim().max(40).optional(),
+  candidateCode: z.string().trim().max(40).optional(),
   seatLabel: z.string().trim().max(40).optional(),
   hall: z.string().trim().max(120).optional(),
   description: z.string().trim().min(5, 'Describe what happened.').max(4000),
@@ -140,7 +140,7 @@ export const createIncident = async (req: Request, res: Response) => {
   // against a specific workstation/seat.
   let sittingId = body.sittingId ?? null;
   let candidateName = body.candidateName ?? null;
-  let matricNo = body.matricNo ?? null;
+  let candidateCode = body.candidateCode ?? null;
   let seatLabel = body.seatLabel ?? null;
   let hall = body.hall ?? null;
 
@@ -151,7 +151,7 @@ export const createIncident = async (req: Request, res: Response) => {
         id: true,
         sittingId: true,
         studentId: true,
-        student: { select: { names: true, matricNo: true } },
+        student: { select: { names: true, candidateCode: true } },
         sitting: { select: { venue: true } },
       },
     });
@@ -161,7 +161,7 @@ export const createIncident = async (req: Request, res: Response) => {
     }
     sittingId = attempt.sittingId;
     candidateName ??= attempt.student.names;
-    matricNo ??= attempt.student.matricNo;
+    candidateCode ??= attempt.student.candidateCode;
     hall ??= attempt.sitting.venue;
     if (!seatLabel) {
       const row = await prisma.sittingStudent.findUnique({
@@ -203,7 +203,7 @@ export const createIncident = async (req: Request, res: Response) => {
         category: body.category,
         severity: body.severity,
         candidateName,
-        matricNo,
+        candidateCode,
         seatLabel,
         hall,
         description: body.description,
@@ -222,7 +222,7 @@ export const createIncident = async (req: Request, res: Response) => {
         category: incident.category,
         severity: incident.severity,
         candidateName,
-        matricNo,
+        candidateCode,
         sittingId,
       },
     });
@@ -244,7 +244,7 @@ export const createIncident = async (req: Request, res: Response) => {
         category: created.category,
         severity: created.severity,
         candidateName: created.candidateName,
-        matricNo: created.matricNo,
+        candidateCode: created.candidateCode,
         seatLabel: created.seatLabel,
         description: created.description,
         createdAt: created.createdAt.toISOString(),
@@ -355,7 +355,7 @@ export const exportIncidents = async (req: Request, res: Response) => {
   });
 
   const header = [
-    'Reference', 'Filed At', 'Status', 'Category', 'Severity', 'Candidate', 'Matric No',
+    'Reference', 'Filed At', 'Status', 'Category', 'Severity', 'Candidate', 'Candidate Code',
     'Seat', 'Hall', 'Course', 'Exam', 'Description', 'Action Taken', 'Docket Confiscated',
     'Resolution', 'Resolved At', 'Reported By',
   ];
@@ -368,7 +368,7 @@ export const exportIncidents = async (req: Request, res: Response) => {
       row.category,
       row.severity,
       row.candidateName ?? '',
-      row.matricNo ?? '',
+      row.candidateCode ?? '',
       row.seatLabel ?? '',
       row.hall ?? '',
       row.courseCode ?? '',

@@ -18,9 +18,7 @@ import {
   Calculator,
   X,
   Lock,
-  Camera,
   Video,
-  VideoOff,
   ShieldAlert,
   Maximize2,
   Minimize2,
@@ -184,13 +182,6 @@ export default function PublicExamAttempt() {
     { id: string; title: string; position: number; count: number }[] | null
   >(null);
   const hasCheckedIntro = React.useRef(false);
-
-  // Camera & Live Proctor Stream State
-  const [cameraActive, setCameraActive] = React.useState<boolean>(false);
-  const [cameraError, setCameraError] = React.useState<string | null>(null);
-  const videoRef = React.useRef<HTMLVideoElement | null>(null);
-  const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
-  const streamRef = React.useRef<MediaStream | null>(null);
 
   // Invigilator Proctor Intervention & Paused State
   const [isPausedByProctor, setIsPausedByProctor] = React.useState<boolean>(false);
@@ -472,11 +463,6 @@ export default function PublicExamAttempt() {
         body: JSON.stringify({ autoSubmitted: auto }),
       });
       clearAttemptSession(slug);
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((t) => t.stop());
-        streamRef.current = null;
-      }
-      setCameraActive(false);
       setResult({
         ...res.data,
         attemptId: res.data.attemptId || session.attemptId,
@@ -488,56 +474,7 @@ export default function PublicExamAttempt() {
     }
   };
 
-  // --- Camera Acquisition & Stream Setup ------------------------------------
-  React.useEffect(() => {
-    if (!attempt || attempt.requireWebcam === false || result) return;
-
-    let unmounted = false;
-
-    async function setupCamera() {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: "user" },
-          audio: false,
-        });
-        if (unmounted) {
-          stream.getTracks().forEach((t) => t.stop());
-          return;
-        }
-        streamRef.current = stream;
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          await videoRef.current.play().catch(() => {});
-        }
-        setCameraActive(true);
-        setCameraError(null);
-      } catch (err: any) {
-        console.warn("[Public Proctor Camera] Webcam permission denied or unavailable:", err?.message);
-        setCameraError(err?.message || "Webcam access required for proctored examination");
-      }
-    }
-
-    void setupCamera();
-
-    return () => {
-      unmounted = true;
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((t) => t.stop());
-        streamRef.current = null;
-      }
-      setCameraActive(false);
-    };
-  }, [attempt?.requireWebcam, result]);
-
-  // Keep video element srcObject synchronized whenever camera becomes active or DOM renders
-  React.useEffect(() => {
-    if (cameraActive && videoRef.current && streamRef.current && videoRef.current.srcObject !== streamRef.current) {
-      videoRef.current.srcObject = streamRef.current;
-      videoRef.current.play().catch(() => {});
-    }
-  }, [cameraActive]);
-
-  // --- Real-time Proctor WebSocket, Instant Broadcasts & Periodic Snapshot Frames ---
+  // --- Real-time Proctor WebSocket & Instant Broadcasts ---
   React.useEffect(() => {
     if (!attempt?.sittingId || !session || result) return;
 
@@ -614,44 +551,14 @@ export default function PublicExamAttempt() {
     socket.on("attempt.intervene", handleIntervene);
     socket.on("event", handleBroadcast);
 
-    let frameInterval: NodeJS.Timeout | null = null;
-    if (cameraActive) {
-      frameInterval = setInterval(() => {
-        if (!videoRef.current || !canvasRef.current) return;
-        const video = videoRef.current;
-        const canvas = canvasRef.current;
-        if (video.videoWidth === 0 || video.videoHeight === 0) return;
-
-        canvas.width = 160;
-        canvas.height = 120;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
-
-        ctx.drawImage(video, 0, 0, 160, 120);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.5);
-
-        socket.emit("camera_frame", {
-          sittingId: attempt.sittingId,
-          examId: attempt.sittingId,
-          attemptId: session.attemptId,
-          studentId: session.attemptId,
-          studentName: session.name || "Guest Candidate",
-          matricNo: "EXT-" + session.attemptId.slice(0, 6).toUpperCase(),
-          image: dataUrl,
-          frame: dataUrl,
-        });
-      }, 3500);
-    }
-
     return () => {
-      if (frameInterval) clearInterval(frameInterval);
       socket.off("sitting.broadcast", handleBroadcast);
       socket.off("sitting.extend_all", handleExtendAll);
       socket.off("attempt.intervene", handleIntervene);
       socket.off("event", handleBroadcast);
       socket.emit("leave_sitting", attempt.sittingId);
     };
-  }, [attempt?.sittingId, cameraActive, session, result]);
+  }, [attempt?.sittingId, session, result]);
 
   // Auto-vanish countdown timer for broadcast announcements
   React.useEffect(() => {
@@ -1008,8 +915,8 @@ export default function PublicExamAttempt() {
           <div className="flex items-center gap-3">
             <div className="h-8 w-8 rounded-lg bg-white p-0.5 flex items-center justify-center shrink-0 shadow-xs">
               <Image
-                src="/lasustech-logo.png"
-                alt="LASUSTECH Logo"
+                src="/bytecraft-logo.png"
+                alt="Byte Craft Logo"
                 width={28}
                 height={28}
                 className="h-7 w-7 object-contain"
@@ -1033,30 +940,6 @@ export default function PublicExamAttempt() {
               </span>
               LIVE
             </div>
-
-            {/* Live Proctor Monitored Indicator Badge */}
-            {attempt.requireWebcam !== false ? (
-              <div
-                className={cn(
-                  "hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold tracking-wide border shadow-2xs transition-colors",
-                  cameraActive
-                    ? "bg-emerald-500/20 text-emerald-200 border-emerald-500/40"
-                    : "bg-amber-500/20 text-amber-200 border-amber-500/40"
-                )}
-                title={cameraActive ? "Webcam monitored live by invigilator" : "Connecting candidate camera..."}
-              >
-                <span className="relative flex h-2 w-2">
-                  <span className={cn("absolute inline-flex h-full w-full rounded-full opacity-75", cameraActive ? "animate-ping bg-emerald-400" : "bg-amber-400")} />
-                  <span className={cn("relative inline-flex rounded-full h-2 w-2", cameraActive ? "bg-emerald-400" : "bg-amber-400")} />
-                </span>
-                <Camera size={13} className={cameraActive ? "text-emerald-300" : "text-amber-300"} />
-                <span>{cameraActive ? "Camera Monitored (Live)" : "Activating Camera..."}</span>
-              </div>
-            ) : (
-              <div className="hidden xl:flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-slate-800/60 text-slate-300 border border-slate-700">
-                <VideoOff size={12} /> Unproctored
-              </div>
-            )}
 
             {/* Tools (Scientific Calculator & Fullscreen) */}
             <div className="flex items-center gap-2">
@@ -1383,53 +1266,6 @@ export default function PublicExamAttempt() {
 
           {/* Right Column: Question Palette Sidebar matching Student CBT */}
           <div className="w-80 border-l border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col shrink-0 h-full overflow-hidden">
-            {/* Candidate Live Proctor Camera Feed (Docked cleanly in sidebar - NEVER overlaps Submit Exam) */}
-            {attempt.requireWebcam !== false && (
-              <div className="p-3 border-b border-gray-100 dark:border-slate-800 bg-slate-900 shrink-0">
-                <div className="relative w-full h-36 rounded-xl overflow-hidden bg-slate-950 border border-slate-700/80 shadow-inner flex items-center justify-center">
-                  <video
-                    ref={(el) => {
-                      videoRef.current = el;
-                      if (el && streamRef.current && el.srcObject !== streamRef.current) {
-                        el.srcObject = streamRef.current;
-                        el.play().catch(() => {});
-                      }
-                    }}
-                    autoPlay
-                    playsInline
-                    muted
-                    className={cn(
-                      "w-full h-full object-cover transform -scale-x-100",
-                      !cameraActive && "hidden"
-                    )}
-                  />
-                  {!cameraActive && (
-                    <div className="flex flex-col items-center justify-center p-3 text-center">
-                      <Camera size={26} className="text-amber-400 mb-1.5 animate-pulse" />
-                      <span className="text-[11px] font-semibold text-slate-200">
-                        {cameraError ? "Camera Error: " + cameraError : "Connecting Camera..."}
-                      </span>
-                      <span className="text-[10px] text-slate-400 mt-0.5">Please allow webcam access</span>
-                    </div>
-                  )}
-                  {/* Live Proctor Indicator Overlay */}
-                  <div className="absolute top-2 left-2 flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-xs text-[10px] font-bold text-white border border-white/10">
-                    <span className="relative flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                    </span>
-                    <span className="tracking-wider">LIVE PROCTOR</span>
-                  </div>
-                  {/* Candidate Name Badge */}
-                  <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-xs text-[10px] text-slate-300 font-mono">
-                    {session?.name || "Candidate"}
-                  </div>
-                  {/* Hidden snapshot canvas */}
-                  <canvas ref={canvasRef} className="hidden" />
-                </div>
-              </div>
-            )}
-
             <div className="p-4 border-b border-gray-100 dark:border-slate-800 shrink-0">
               <h3 className="font-bold text-sm text-gray-900 dark:text-slate-100 mb-1.5">
                 Question Palette
@@ -1568,7 +1404,7 @@ export default function PublicExamAttempt() {
               </div>
             </div>
 
-            {/* Quick Submit CTA (Pinned cleanly at the bottom - NEVER overlaps webcam feed) */}
+            {/* Quick Submit CTA (Pinned cleanly at the bottom) */}
             <div className="p-4 border-t border-gray-100 dark:border-slate-800 shrink-0 bg-white dark:bg-slate-900">
               <button
                 type="button"

@@ -57,14 +57,14 @@ function ExamDoneContent() {
     };
     candidate: {
       names: string;
-      matricNo: string;
+      candidateCode: string;
     };
   }>(sittingId ? `/student/sittings/${sittingId}` : null);
 
   const user = useUser();
-  const refCode = refParam || `LASU-${sittingId ? sittingId.slice(0, 4).toUpperCase() : "EXAM"}-${sittingId ? sittingId.slice(-4).toUpperCase() : "DONE"}`;
+  const refCode = refParam || `BC-${sittingId ? sittingId.slice(0, 4).toUpperCase() : "EXAM"}-${sittingId ? sittingId.slice(-4).toUpperCase() : "DONE"}`;
   const studentName = data?.candidate.names || user?.me?.names || "Candidate";
-  const matric = data?.candidate.matricNo || user?.me?.matricNo || "—";
+  const candidate = data?.candidate.candidateCode || user?.me?.candidateCode || "—";
   const courseCode = data?.sitting.courseCode || "CBT Examination";
   const courseTitle = data?.sitting.courseTitle || "Completed Examination";
 
@@ -166,15 +166,15 @@ function ExamDoneContent() {
           {/* Official University Crest */}
           <div className="flex items-center justify-center gap-2.5 mb-6 pt-1">
             <Image
-              src="/lasustech-logo.png"
-              alt="LASUSTECH Logo"
+              src="/bytecraft-logo.png"
+              alt="Byte Craft Logo"
               width={42}
               height={42}
               className="h-10 w-10 object-contain"
             />
             <div className="text-left">
               <span className="text-[10px] font-bold tracking-wider text-blue-600 uppercase block">
-                LASUSTECH Examination Center
+                Byte Craft Examination Center
               </span>
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
                 Official Submission Confirmation
@@ -197,14 +197,14 @@ function ExamDoneContent() {
           </h1>
 
           <p className="text-slate-500 dark:text-slate-400 mt-2 text-sm max-w-sm mx-auto leading-relaxed">
-            Your answers have been validated and securely recorded on the LASUSTECH CBT server.
+            Your answers have been validated and securely recorded on the Byte Craft CBT server.
           </p>
 
           {/* Submission Details Box */}
           <div className="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-5 text-sm text-slate-700 dark:text-slate-300 text-left space-y-3.5 my-7">
             <div className="pb-3 border-b border-slate-200 dark:border-slate-700">
               <p className="font-bold text-slate-900 dark:text-slate-100 text-base">{studentName}</p>
-              <p className="font-mono text-slate-500 dark:text-slate-400 text-xs mt-0.5">Matric No: {matric}</p>
+              <p className="font-mono text-slate-500 dark:text-slate-400 text-xs mt-0.5">Candidate Code: {candidate}</p>
             </div>
 
             <div className="space-y-2.5 text-xs sm:text-sm">
@@ -230,7 +230,7 @@ function ExamDoneContent() {
                   Official Results Withheld
                 </span>
                 <p className="text-[11.5px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Pursuant to LASUSTECH Examination Regulations, internal examination scores are withheld upon submission pending departmental board moderation and Senate ratification.
+                  Results are moderated by the Byte Craft assessment team before they are released. Your score becomes final once moderation is complete.
                 </p>
               </div>
 
@@ -266,7 +266,7 @@ function ExamDoneContent() {
             <button
               type="button"
               disabled
-              title="Official exam results are released only after departmental moderation"
+              title="Official exam results are released only after Byte Craft moderation"
               className="flex items-center justify-center gap-2 w-full h-11 bg-slate-100 dark:bg-slate-800/50 text-slate-400 dark:text-slate-500 font-semibold rounded-xl text-xs cursor-not-allowed border border-dashed border-slate-200 dark:border-slate-800"
             >
               <Lock size={13} className="text-slate-400 dark:text-slate-500" />
@@ -285,7 +285,7 @@ function ExamDoneContent() {
             Official examination marks pass through administrative verification prior to publication.
           </p>
           <p className="text-xs text-slate-400 dark:text-slate-500">
-            LASUSTECH Directorate of Information & Communication Technology
+            Byte Craft Directorate of Information & Communication Technology
           </p>
         </div>
       </div>

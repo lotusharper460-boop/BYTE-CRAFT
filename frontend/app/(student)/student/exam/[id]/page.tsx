@@ -7,9 +7,6 @@ import {
   Flag,
   Calculator,
   CheckCircle2,
-  Camera,
-  Video,
-  VideoOff,
   X,
   AlertCircle,
   Loader2,
@@ -20,8 +17,6 @@ import {
   Clock,
   Megaphone,
   RotateCcw,
-  Minimize2,
-  Maximize2,
   Layers,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -70,7 +65,7 @@ type PaperPayload = {
   attemptId: string;
   sittingId: string;
   studentId?: string | null;
-  matricNo?: string | null;
+  candidateCode?: string | null;
   studentName?: string | null;
   status: string;
   startedAt: string;
@@ -134,19 +129,8 @@ export default function ExamAttemptPage() {
   const [calcExpr, setCalcExpr] = useState<string>("");
   const [calcResult, setCalcResult] = useState<string>("0");
 
-  // Camera & Live Proctor Stream State
-  const [cameraActive, setCameraActive] = useState<boolean>(false);
-  const [cameraError, setCameraError] = useState<string | null>(null);
-  const [showCamPreview, setShowCamPreview] = useState<boolean>(false);
-  const [isCamCollapsed, setIsCamCollapsed] = useState<boolean>(false);
-  const sidebarVideoRef = useRef<HTMLVideoElement | null>(null);
-  const floatingVideoRef = useRef<HTMLVideoElement | null>(null);
-  const captureVideoRef = useRef<HTMLVideoElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const peerConnectionsRef = useRef<Map<string, RTCPeerConnection>>(new Map());
   const pendingSaveTimers = useRef<Map<number, NodeJS.Timeout>>(new Map());
-  const [candidateMatric, setCandidateMatric] = useState<string>("");
+  const [candidateCandidate, setCandidateCandidate] = useState<string>("");
   const [candidateName, setCandidateName] = useState<string>("");
   const [candidateStudentId, setCandidateStudentId] = useState<string>("");
 
@@ -197,7 +181,7 @@ export default function ExamAttemptPage() {
 
         setAttemptId(paper.attemptId);
         if (paper.studentId) setCandidateStudentId(paper.studentId);
-        if (paper.matricNo) setCandidateMatric(paper.matricNo);
+        if (paper.candidateCode) setCandidateCandidate(paper.candidateCode);
         if (paper.studentName) setCandidateName(paper.studentName);
         if (paper.courseCode) setCourseCode(paper.courseCode);
         if (paper.courseTitle) setCourseTitle(paper.courseTitle);
@@ -409,93 +393,7 @@ export default function ExamAttemptPage() {
     return () => clearInterval(interval);
   }, [broadcastNotice]);
 
-  // Camera Acquisition & Stream Setup
-  useEffect(() => {
-    let mounted = true;
-    async function setupCamera() {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15 } },
-          audio: false,
-        });
-        if (!mounted) {
-          stream.getTracks().forEach((t) => t.stop());
-          return;
-        }
-        streamRef.current = stream;
-        [sidebarVideoRef.current, floatingVideoRef.current, captureVideoRef.current].forEach((vid) => {
-          if (vid) {
-            vid.srcObject = stream;
-            vid.play().catch(() => {});
-          }
-        });
-        setCameraActive(true);
-      } catch (err: any) {
-        console.warn("[Proctor Camera] Webcam permission denied or unavailable:", err?.message);
-        setCameraError(err?.message || "Camera unavailable");
-      }
-    }
-
-    void setupCamera();
-
-    return () => {
-      mounted = false;
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((t) => t.stop());
-      }
-    };
-  }, []);
-
-  // Sync stream to video elements whenever camera is active or view toggled
-  useEffect(() => {
-    if (cameraActive && streamRef.current) {
-      [sidebarVideoRef.current, floatingVideoRef.current, captureVideoRef.current].forEach((vid) => {
-        if (vid && vid.srcObject !== streamRef.current) {
-          vid.srcObject = streamRef.current;
-          vid.play().catch(() => {});
-        }
-      });
-    }
-  }, [cameraActive, isCamCollapsed]);
-
-  // Periodic Frame Capture & Stream to Invigilator Room
-  useEffect(() => {
-    if (!cameraActive || !sittingId || !attemptId) return;
-
-    const socket = getRealtimeSocket();
-    if (!socket) return;
-
-    const captureInterval = setInterval(() => {
-      const video = captureVideoRef.current || sidebarVideoRef.current || floatingVideoRef.current;
-      const canvas = canvasRef.current;
-      if (!video || !canvas || video.readyState < 2 || video.videoWidth === 0) return;
-
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-
-      canvas.width = 160;
-      canvas.height = 120;
-      ctx.drawImage(video, 0, 0, 160, 120);
-
-      try {
-        const frame = canvas.toDataURL("image/jpeg", 0.5);
-        socket.emit("camera_frame", {
-          sittingId,
-          examId: sittingId,
-          studentId: candidateStudentId || attemptId,
-          attemptId,
-          matricNo: candidateMatric,
-          frame,
-        });
-      } catch {
-        // Frame capture safe fail
-      }
-    }, 3500);
-
-    return () => clearInterval(captureInterval);
-  }, [cameraActive, sittingId, attemptId, candidateStudentId, candidateMatric]);
-
-  // Real-Time Socket Connection & WebRTC Signaling
+  // Real-Time Socket Connection (interventions, broadcasts, heartbeat)
   useEffect(() => {
     if (!sittingId) return;
 
@@ -503,58 +401,6 @@ export default function ExamAttemptPage() {
     if (!socket) return;
 
     socket.emit("join_sitting", sittingId);
-
-    // WebRTC Live Stream Request from Invigilator
-    const handleLiveFeedRequest = async (data: { invigilatorSocketId: string }) => {
-      if (!streamRef.current) return;
-      try {
-        const pc = new RTCPeerConnection({
-          iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
-        });
-        peerConnectionsRef.current.set(data.invigilatorSocketId, pc);
-
-        streamRef.current.getTracks().forEach((track) => {
-          pc.addTrack(track, streamRef.current!);
-        });
-
-        pc.onicecandidate = (event) => {
-          if (event.candidate) {
-            socket.emit("webrtc_signal", {
-              sittingId,
-              targetSocketId: data.invigilatorSocketId,
-              signal: { candidate: event.candidate },
-              kind: "camera",
-            });
-          }
-        };
-
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-
-        socket.emit("webrtc_signal", {
-          sittingId,
-          targetSocketId: data.invigilatorSocketId,
-          signal: { sdp: pc.localDescription },
-          kind: "camera",
-        });
-      } catch (e) {
-        console.warn("[WebRTC] Peer connection offer failed:", e);
-      }
-    };
-
-    const handleWebRTCSignal = async (data: { senderSocketId: string; signal: any }) => {
-      const pc = peerConnectionsRef.current.get(data.senderSocketId);
-      if (!pc) return;
-      try {
-        if (data.signal?.sdp) {
-          await pc.setRemoteDescription(new RTCSessionDescription(data.signal.sdp));
-        } else if (data.signal?.candidate) {
-          await pc.addIceCandidate(new RTCIceCandidate(data.signal.candidate));
-        }
-      } catch (e) {
-        console.warn("[WebRTC] Remote signal error:", e);
-      }
-    };
 
     // Instant Interventions from Invigilator (De-duplicated to show strictly once)
     const handleIntervene = (data: any) => {
@@ -624,15 +470,11 @@ export default function ExamAttemptPage() {
       }
     };
 
-    socket.on("request_live_feed", handleLiveFeedRequest);
-    socket.on("webrtc_signal", handleWebRTCSignal);
     socket.on("attempt.intervene", handleIntervene);
     socket.on("sitting.broadcast", handleBroadcast);
     socket.on("sitting.extend_all", handleExtendAll);
 
     return () => {
-      socket.off("request_live_feed", handleLiveFeedRequest);
-      socket.off("webrtc_signal", handleWebRTCSignal);
       socket.off("attempt.intervene", handleIntervene);
       socket.off("sitting.broadcast", handleBroadcast);
       socket.off("sitting.extend_all", handleExtendAll);
@@ -1106,7 +948,7 @@ export default function ExamAttemptPage() {
       // Clear authentication session
       await apiClient(`/auth/logout`, { method: "POST" }).catch(() => {});
       if (typeof window !== "undefined") {
-        localStorage.removeItem("lasustech_auth_token");
+        localStorage.removeItem("bytecraft_auth_token");
         sessionStorage.clear();
       }
       router.push(`/login?reason=tab_switch_terminated`);
@@ -1155,8 +997,8 @@ export default function ExamAttemptPage() {
         <div className="flex items-center gap-3">
           <div className="h-8 w-8 rounded-lg bg-white p-0.5 flex items-center justify-center shrink-0 shadow-xs">
             <Image
-              src="/lasustech-logo.png"
-              alt="LASUSTECH Logo"
+              src="/bytecraft-logo.png"
+              alt="Byte Craft Logo"
               width={28}
               height={28}
               className="h-7 w-7 object-contain"
@@ -1188,29 +1030,6 @@ export default function ExamAttemptPage() {
             </div>
           )}
 
-          {/* Prominent Camera Monitored Indicator */}
-          <div
-            className={cn(
-              "flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold border transition-all shadow-xs",
-              cameraActive
-                ? "bg-emerald-950/60 border-emerald-500/80 text-emerald-300 ring-1 ring-emerald-500/30"
-                : "bg-amber-950/60 border-amber-500/80 text-amber-300 ring-1 ring-amber-500/30"
-            )}
-            title={cameraActive ? "Webcam and screen monitored live by invigilator" : "Connecting webcam..."}
-          >
-            <span className="relative flex h-2.5 w-2.5">
-              {cameraActive ? (
-                <>
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-                </>
-              ) : (
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
-              )}
-            </span>
-            <Camera size={14} className={cameraActive ? "text-emerald-400" : "text-amber-400"} />
-            <span>{cameraActive ? "Camera Monitored (Live)" : "Activating Camera..."}</span>
-          </div>
         </div>
 
         {/* 2. Tools dock */}
@@ -1599,51 +1418,6 @@ export default function ExamAttemptPage() {
 
         {/* Right: Palette */}
         <aside className="w-[320px] shrink-0 border-l border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col overflow-y-auto hidden lg:flex shadow-[-4px_0_15px_rgba(0,0,0,0.03)] z-10">
-          {/* Candidate Live Proctor Camera Feed (Docked cleanly in sidebar - NEVER overlaps Submit Exam) */}
-          <div className="mb-6 rounded-2xl bg-slate-950 border border-emerald-500/60 overflow-hidden shadow-xs">
-            <div className="relative aspect-4/3 w-full bg-slate-950 flex items-center justify-center overflow-hidden">
-              <video
-                ref={(el) => {
-                  sidebarVideoRef.current = el;
-                  if (el && streamRef.current && el.srcObject !== streamRef.current) {
-                    el.srcObject = streamRef.current;
-                    el.play().catch(() => {});
-                  }
-                }}
-                autoPlay
-                playsInline
-                muted
-                className={cn(
-                  "w-full h-full object-cover transform -scale-x-100",
-                  !cameraActive && "hidden"
-                )}
-              />
-              {!cameraActive && (
-                <div className="flex flex-col items-center justify-center p-4 text-center text-slate-400">
-                  <Camera size={26} className="text-amber-400 mb-2 animate-pulse" />
-                  <span className="text-[12px] font-semibold text-slate-200">
-                    {cameraError ? "Camera Error: " + cameraError : "Connecting Camera..."}
-                  </span>
-                  <span className="text-[10px] text-slate-400 mt-0.5">Invigilator live feed active</span>
-                </div>
-              )}
-              {/* Overlay badges */}
-              <div className="absolute top-2 left-2 flex items-center gap-1.5 bg-black/80 backdrop-blur-xs px-2 py-0.5 rounded-md text-[10px] font-bold text-emerald-400 border border-emerald-500/30">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                LIVE PROCTOR
-              </div>
-              <div className="absolute bottom-1.5 right-2 text-[10px] text-white/95 font-mono bg-black/80 px-2 py-0.5 rounded backdrop-blur-xs border border-white/10 font-bold">
-                {candidateMatric || "STUDENT"}
-              </div>
-            </div>
-            <div className="px-3 py-1.5 bg-slate-900 text-[10px] text-emerald-400 font-semibold flex items-center justify-between border-t border-slate-800">
-              <span className="flex items-center gap-1.5">
-                <ShieldAlert size={12} className="text-emerald-400" /> Proctoring Monitored
-              </span>
-              <span className="text-slate-400 font-mono text-[9px]">ACTIVE</span>
-            </div>
-          </div>
-
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-bold text-[16px] text-gray-900 dark:text-slate-100">Question Palette</h3>
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">
@@ -2039,89 +1813,6 @@ export default function ExamAttemptPage() {
           </div>
         </div>
       )}
-
-      {/* Off-screen Video & Canvas for Periodic Candidate Frame Snapshots */}
-      <video
-        ref={captureVideoRef}
-        autoPlay
-        playsInline
-        muted
-        width={320}
-        height={240}
-        className="fixed -top-[9999px] -left-[9999px] pointer-events-none"
-      />
-      <canvas
-        ref={canvasRef}
-        width={160}
-        height={120}
-        className="fixed -top-[9999px] -left-[9999px] pointer-events-none"
-      />
-
-      {/* Floating Picture-in-Picture Candidate Webcam Preview (Mobile/Tablet only - safe bottom-24 clearance above nav bar, never overlaps Submit Exam) */}
-      <div className="fixed bottom-24 right-4 z-40 flex flex-col items-end pointer-events-auto select-none lg:hidden">
-        {isCamCollapsed ? (
-          <button
-            type="button"
-            onClick={() => setIsCamCollapsed(false)}
-            title="Expand webcam preview"
-            className="flex items-center gap-2 bg-slate-900/95 hover:bg-slate-800 text-white border-2 border-emerald-500/80 rounded-full px-3.5 py-1.5 shadow-2xl backdrop-blur-md transition-all cursor-pointer group hover:scale-105"
-          >
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <Camera size={14} className="text-emerald-400" />
-            <span className="text-xs font-bold text-slate-100">Live Monitored</span>
-            <Maximize2 size={13} className="text-slate-400 group-hover:text-white ml-0.5" />
-          </button>
-        ) : (
-          <div className="relative bg-slate-900 border-2 border-emerald-500/90 rounded-2xl overflow-hidden shadow-2xl w-48 h-36 bg-black flex flex-col group transition-all">
-            <video
-              ref={(el) => {
-                floatingVideoRef.current = el;
-                if (el && streamRef.current && el.srcObject !== streamRef.current) {
-                  el.srcObject = streamRef.current;
-                  el.play().catch(() => {});
-                }
-              }}
-              autoPlay
-              playsInline
-              muted
-              className={cn(
-                "w-full h-full object-cover transform -scale-x-100",
-                !cameraActive && "hidden"
-              )}
-            />
-            {!cameraActive && (
-              <div className="flex-1 flex flex-col items-center justify-center p-3 text-center text-slate-400 bg-slate-950">
-                <Camera size={26} className="text-amber-400 mb-1.5 animate-pulse" />
-                <span className="text-[11px] font-semibold text-slate-200">Starting Camera...</span>
-                <span className="text-[9px] text-slate-400 mt-0.5">Please allow camera access</span>
-              </div>
-            )}
-
-            {/* Overlay badges */}
-            <div className="absolute top-2 left-2 flex items-center gap-1.5 bg-black/80 backdrop-blur-xs px-2 py-0.5 rounded-md text-[10px] font-bold text-emerald-400 border border-emerald-500/30">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              LIVE PROCTOR
-            </div>
-
-            {/* Minimize / Collapse Button */}
-            <button
-              type="button"
-              onClick={() => setIsCamCollapsed(true)}
-              title="Minimize camera preview"
-              className="absolute top-1.5 right-1.5 p-1 rounded-md bg-black/70 hover:bg-black text-slate-300 hover:text-white transition-colors cursor-pointer"
-            >
-              <Minimize2 size={13} />
-            </button>
-
-            <div className="absolute bottom-1.5 right-2 text-[9px] text-white/90 font-mono bg-black/70 px-1.5 py-0.5 rounded backdrop-blur-xs">
-              {candidateMatric || "STUDENT"}
-            </div>
-          </div>
-        )}
-        <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-1 font-semibold flex items-center gap-1">
-          <ShieldAlert size={12} className="text-emerald-500" /> Invigilator live feed active
-        </div>
-      </div>
 
       {/* Multiple Sections Welcome / Instruction Modal */}
       {showMultipleSectionsIntro && (

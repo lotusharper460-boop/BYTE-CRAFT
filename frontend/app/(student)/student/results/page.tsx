@@ -43,10 +43,10 @@ type ResultsPayload = {
     id: string;
     names: string;
     firstName: string;
-    matricNo: string;
+    candidateCode: string;
     level: string;
-    department: { name: string };
-    college: { name: string };
+    module: { name: string };
+    track: { name: string };
   };
   results: ResultCourse[];
   availableSessions?: string[];
@@ -121,10 +121,10 @@ export default function StudentResultsPage() {
     id: user?.me?.id ?? "",
     names: user?.me?.names ?? "Candidate",
     firstName: user?.me?.names ? user.me.names.split(" ")[0] : "Candidate",
-    matricNo: user?.me?.matricNo ?? "—",
+    candidateCode: user?.me?.candidateCode ?? "—",
     level: "Undergraduate",
-    department: { name: "Academic Department" },
-    college: { name: "LASUSTECH" },
+    module: { name: "Academic Module" },
+    track: { name: "Byte Craft" },
   };
   const filteredResults = allResults.filter((r) => {
     const semMatches = selectedSemester === "All" || r.semester.includes(selectedSemester);
@@ -160,7 +160,7 @@ export default function StudentResultsPage() {
             Examination Results
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Official semester assessment records for Lagos State University of Science and Technology
+            Official semester assessment records for Byte Craft Embedded Systems Training
           </p>
         </div>
 
@@ -214,14 +214,14 @@ export default function StudentResultsPage() {
             </h2>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-blue-100 font-medium">
               <span>
-                Matric No: <strong className="text-white font-mono">{student.matricNo}</strong>
+                Candidate Code: <strong className="text-white font-mono">{student.candidateCode}</strong>
               </span>
               <span>•</span>
               <span>
-                {student.department.name} ({student.level})
+                {student.module.name} ({student.level})
               </span>
               <span>•</span>
-              <span>{student.college.name}</span>
+              <span>{student.track.name}</span>
             </div>
           </div>
 
@@ -229,8 +229,8 @@ export default function StudentResultsPage() {
           <div className="shrink-0 flex items-center gap-3.5 bg-white/10 backdrop-blur-md rounded-2xl p-3.5 sm:p-4 border border-white/15">
             <div className="h-12 w-12 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 shadow-xs">
               <Image
-                src="/lasustech-logo.png"
-                alt="LASUSTECH Logo"
+                src="/bytecraft-logo.png"
+                alt="Byte Craft Logo"
                 width={40}
                 height={40}
                 className="h-10 w-10 object-contain"
@@ -238,7 +238,7 @@ export default function StudentResultsPage() {
             </div>
             <div className="text-left">
               <span className="text-xs font-semibold text-blue-200 uppercase tracking-wider block">
-                LASUSTECH CBT
+                Byte Craft CBT
               </span>
               <span className="text-sm font-semibold text-white block mt-0.5">
                 Official Examination Records
@@ -420,9 +420,9 @@ export default function StudentResultsPage() {
         {/* Footer Summary Bar */}
         <div className="p-4 sm:px-6 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600">
           <div className="font-semibold text-slate-700">
-            LASUSTECH Computer Based Testing (CBT) Portal
+            Byte Craft Computer Based Testing (CBT) Portal
           </div>
-          <div className="font-semibold text-slate-800">LASUSTECH Academic Registry</div>
+          <div className="font-semibold text-slate-800">Byte Craft Academic Registry</div>
         </div>
       </div>
 

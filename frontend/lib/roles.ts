@@ -3,7 +3,7 @@
  * plus where each role lands after signing in.
  *
  * The institution has exactly three roles at every layer. Exam-office and
- * invigilation duties are capabilities of ADMIN/LECTURER, not separate
+ * invigilation duties are capabilities of ADMIN, not separate
  * identities.
  *
  * `ROLE_KEYS` is ordered to mirror the API's `ROLE_PRIORITY`, which is what
@@ -11,29 +11,26 @@
  * in step.
  */
 
-export const ROLE_KEYS = ["ADMIN", "LECTURER", "STUDENT"] as const;
+export const ROLE_KEYS = ["ADMIN", "STUDENT"] as const;
 
 export type RoleKey = (typeof ROLE_KEYS)[number];
 
 /** Lowercase role names the sidebar and theme provider are keyed on. */
-export type UiRole = "admin" | "lecturer" | "student";
+export type UiRole = "admin" | "student";
 
 const UI_ROLE: Record<RoleKey, UiRole> = {
   ADMIN: "admin",
-  LECTURER: "lecturer",
   STUDENT: "student",
 };
 
 const HOME: Record<RoleKey, string> = {
   ADMIN: "/admin",
-  LECTURER: "/lecturer",
   STUDENT: "/student",
 };
 
 /** Human labels, matching the `name` on each Role row in the seed. */
 const LABEL: Record<RoleKey, string> = {
   ADMIN: "System Administrator",
-  LECTURER: "Lecturer",
   STUDENT: "Student",
 };
 
@@ -64,16 +61,15 @@ export function toUiRole(role: string | null | undefined): UiRole | null {
  * The three sign-in entrances. `/login?portal=…` sends the portal to the API,
  * which refuses an account that does not hold the matching role.
  */
-export type Portal = "admin" | "lecturer" | "student";
+export type Portal = "admin" | "student";
 
 const PORTAL_ROLE: Record<Portal, RoleKey> = {
   admin: "ADMIN",
-  lecturer: "LECTURER",
   student: "STUDENT",
 };
 
 export function isPortal(value: string | null | undefined): value is Portal {
-  return value === "admin" || value === "lecturer" || value === "student";
+  return value === "admin" || value === "student";
 }
 
 export function roleForPortal(portal: Portal): RoleKey {
@@ -84,11 +80,10 @@ export function roleForPortal(portal: Portal): RoleKey {
  * The roles allowed into each area, for RoleGuard.
  *
  * These mirror what the API actually authorises: adminRouter mounts
- * `requireRole('ADMIN')` and lecturerRouter `requireRole('LECTURER')`. Keep this
+ * `requireRole('ADMIN')` and the content router `requireRole('ADMIN')`. Keep this
  * constant widened only together with the backend routes.
  */
 export const AREA_ROLES = {
   admin: ["ADMIN"],
-  lecturer: ["LECTURER"],
   student: ["STUDENT"],
 } as const;

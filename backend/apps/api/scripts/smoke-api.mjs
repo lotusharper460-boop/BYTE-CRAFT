@@ -30,7 +30,7 @@ const PORT = process.env.PORT ?? '3001';
 const BASE = `http://127.0.0.1:${PORT}`;
 const PASSWORD = process.env.SEED_PASSWORD ?? 'ChangeMe123!';
 
-writeFileSync(LOG, `LASUSTECH CBT — API smoke test — ${new Date().toISOString()}\n\n`, 'utf8');
+writeFileSync(LOG, `Byte Craft CBT — API smoke test — ${new Date().toISOString()}\n\n`, 'utf8');
 const out = (text) => {
   process.stdout.write(text);
   appendFileSync(LOG, text, 'utf8');
@@ -199,9 +199,9 @@ try {
   // screen sends it: a valid account must also hold the role of the entrance it
   // used, or the API answers 403 PORTAL_FORBIDDEN.
   const accounts = [
-    ['admin@lasustech.edu.ng', 'ADMIN', 'admin'],
-    ['bello@lasustech.edu.ng', 'LECTURER', 'lecturer'],
-    ['nifemi@cbt.lasustech.edu.ng', 'STUDENT', 'student'],
+    ['admin@bytecraft.example', 'ADMIN', 'admin'],
+    ['bello@bytecraft.example', 'LECTURER', 'lecturer'],
+    ['nifemi@cbt.bytecraft.example', 'STUDENT', 'student'],
   ];
   const sessions = {};
   for (const [email, role, portal] of accounts) {
@@ -224,7 +224,7 @@ try {
 
   // A correct password is not enough to enter a portal the account has no role
   // for. This is the "three login points" rule, checked on the server.
-  const studentAtAdmin = await login('nifemi@cbt.lasustech.edu.ng', PASSWORD, 'admin');
+  const studentAtAdmin = await login('nifemi@cbt.bytecraft.example', PASSWORD, 'admin');
   check(
     'student credentials are rejected at the admin portal',
     studentAtAdmin.status === 403 &&
@@ -233,21 +233,21 @@ try {
     `status ${studentAtAdmin.status}, code ${studentAtAdmin.json?.error?.code ?? 'none'}`,
   );
 
-  const lecturerAtAdmin = await login('bello@lasustech.edu.ng', PASSWORD, 'admin');
+  const lecturerAtAdmin = await login('bello@bytecraft.example', PASSWORD, 'admin');
   check(
     'lecturer credentials are rejected at the admin portal',
     lecturerAtAdmin.status === 403 && lecturerAtAdmin.json?.error?.code === 'PORTAL_FORBIDDEN',
     String(lecturerAtAdmin.status),
   );
 
-  const adminAtStudent = await login('admin@lasustech.edu.ng', PASSWORD, 'student');
+  const adminAtStudent = await login('admin@bytecraft.example', PASSWORD, 'student');
   check(
     'admin credentials are rejected at the student portal',
     adminAtStudent.status === 403 && adminAtStudent.json?.error?.code === 'PORTAL_FORBIDDEN',
     String(adminAtStudent.status),
   );
 
-  const unknownPortal = await login('admin@lasustech.edu.ng', PASSWORD, 'principal');
+  const unknownPortal = await login('admin@bytecraft.example', PASSWORD, 'principal');
   check(
     'an unknown portal is rejected',
     unknownPortal.status === 400 || unknownPortal.status === 422,
@@ -270,10 +270,10 @@ try {
   });
   check('tampered token is rejected', tampered.status === 401, String(tampered.status));
 
-  const wrongPassword = await login('bello@lasustech.edu.ng', 'not-the-password');
+  const wrongPassword = await login('bello@bytecraft.example', 'not-the-password');
   check('wrong password is rejected', wrongPassword.status === 401, String(wrongPassword.status));
 
-  const unknownUser = await login('nobody@lasustech.edu.ng');
+  const unknownUser = await login('nobody@bytecraft.example');
   check('unknown account is rejected', unknownUser.status === 401, String(unknownUser.status));
 
   const malformed = await request('POST', '/api/v1/auth/login', { body: {} });
@@ -284,7 +284,7 @@ try {
   );
 
   // citext: the same address in a different case must still authenticate.
-  const upperCase = await login('ADMIN@LASUSTECH.EDU.NG');
+  const upperCase = await login('ADMIN@Byte Craft.EDU.NG');
   check('email login is case-insensitive (citext)', upperCase.status === 200 && Boolean(upperCase.token), String(upperCase.status));
 
   // --- RBAC ---------------------------------------------------------------
@@ -346,7 +346,7 @@ try {
   }
 
   const structure = await request('GET', '/api/v1/admin/structure', { token: sessions.ADMIN.token });
-  check('admin structure returns 5 colleges', structure.status === 200 && structure.json?.data?.length === 5, `status ${structure.status}, got ${structure.json?.data?.length}`);
+  check('admin structure returns 5 tracks', structure.status === 200 && structure.json?.data?.length === 5, `status ${structure.status}, got ${structure.json?.data?.length}`);
 
   const sessionsList = await request('GET', '/api/v1/admin/sessions', { token: sessions.ADMIN.token });
   check('admin sessions load', sessionsList.status === 200, String(sessionsList.status));

@@ -107,7 +107,7 @@ test('User Flow: Support Ticket query discriminator prevents PostgreSQL UUID cas
   const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   const validUuid = 'e9c8e1a0-7b23-4c91-9e8a-5b1f0d3a7e4b';
-  const humanRef = 'LASU-SUP-9F2A1C';
+  const humanRef = 'BC-SUP-9F2A1C';
 
   assert.strictEqual(UUID_REGEX.test(validUuid), true, 'Valid UUID must be recognized as UUID');
   assert.strictEqual(UUID_REGEX.test(humanRef), false, 'Ticket reference must NOT be treated as UUID');

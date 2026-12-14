@@ -16,8 +16,8 @@ import { assertLeastPrivilege } from './lib/db-guard';
 import { login, refresh, logout, me, verifyClearanceCode, requestPasswordReset } from './modules/auth/auth.controller';
 import { requireAuth } from './modules/auth/auth.middleware';
 import { adminRouter } from './modules/admin/admin.routes';
-import { lecturerRouter } from './modules/lecturer/lecturer.routes';
-import { getMediaFile } from './modules/lecturer/media.controller';
+import { contentRouter } from './modules/content/content.routes';
+import { getMediaFile } from './modules/content/media.controller';
 import { publicExamRouter } from './modules/public-exams/public-exams.routes';
 import { notificationsRouter } from './modules/notifications/notifications.routes';
 import { studentRouter } from './modules/student/student.routes';
@@ -72,7 +72,7 @@ app.use(
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 
-app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'lasustech-cbt-api', timestamp: new Date().toISOString() }));
+app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'bytecraft-cbt-api', timestamp: new Date().toISOString() }));
 
 const v1 = express.Router();
 v1.get('/health', (_req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
@@ -101,7 +101,7 @@ v1.get('/media/:id', getMediaFile);
 v1.use('/public', publicExamRouter);
 v1.use('/notifications', notificationsRouter);
 v1.use('/admin', adminRouter);
-v1.use('/lecturer', lecturerRouter);
+v1.use('/content', contentRouter);
 v1.use('/student', studentRouter);
 
 // Proxy Socket.io HTTP polling to Realtime service on port 3002
@@ -152,7 +152,7 @@ function queueRedisStatus(): string {
 function prismaClientBuiltAt(): string | null {
   const candidates: string[] = [];
 
-  // The API imports Prisma through @lasustech-cbt/db, so the client is not
+  // The API imports Prisma through @bytecraft/db, so the client is not
   // necessarily resolvable from this package. Try the normal resolver first,
   // then the two layouts this repo actually uses (pnpm workspace, cwd = apps/api).
   try {
@@ -273,7 +273,7 @@ async function start() {
   // Keep-Alive Pulse: Render free instances spin down after 15 minutes of inactivity.
   // Pinging health endpoints every 8 minutes keeps the entire ecosystem warm ("HOT").
   const KEEP_ALIVE_TARGETS = [
-    'https://backend-lasustech.onrender.com/health',
+    'https://backend-bytecraft.onrender.com/health',
     'https://realtime-websockets.onrender.com/health',
     'https://background-worker-9ml0.onrender.com/health',
   ];

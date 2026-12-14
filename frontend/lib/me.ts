@@ -8,7 +8,7 @@ export type Me = {
   identifier: string;
   primaryRole: RoleKey;
   roles: RoleKey[];
-  matricNo?: string | null;
+  candidateCode?: string | null;
   staffId?: string | null;
 };
 

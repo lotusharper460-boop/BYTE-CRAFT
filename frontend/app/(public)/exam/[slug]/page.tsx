@@ -170,8 +170,8 @@ export default function PublicExamLanding() {
           <div className="flex items-center gap-3.5 mb-3">
             <div className="h-12 w-12 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 shadow-xs">
               <Image
-                src="/lasustech-logo.png"
-                alt="LASUSTECH Logo"
+                src="/bytecraft-logo.png"
+                alt="Byte Craft Logo"
                 width={40}
                 height={40}
                 className="h-10 w-10 object-contain"
@@ -179,7 +179,7 @@ export default function PublicExamLanding() {
             </div>
             <div>
               <div className="text-[11px] font-bold uppercase tracking-wider text-blue-200">
-                Lagos State University of Science and Technology
+                Byte Craft Embedded Systems Training
               </div>
               <div className="flex items-center gap-2 text-[12px] uppercase tracking-wider text-blue-100 font-semibold">
                 <Globe size={13} /> Public Examination Portal
@@ -243,7 +243,7 @@ export default function PublicExamLanding() {
                 <div>
                   <p className="font-semibold text-amber-900 dark:text-amber-100">Awaiting Administrator Schedule</p>
                   <p className="mt-0.5 text-[12px] text-amber-700 dark:text-amber-300">
-                    This examination paper has been set and published by the lecturer and is pending timetable scheduling by an Administrator. It will open for candidates as soon as it is scheduled.
+                    This examination paper has been set and published by the Byte Craft assessment team and is pending timetable scheduling by an Administrator. It will open for candidates as soon as it is scheduled.
                   </p>
                 </div>
               </div>

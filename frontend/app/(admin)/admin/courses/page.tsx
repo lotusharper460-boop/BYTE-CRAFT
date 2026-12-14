@@ -32,19 +32,19 @@ import {
   RotateCcw,
 } from "lucide-react";
 
-interface StructureDepartment {
+interface StructureModule {
   id: string;
   code: string;
   name: string;
-  collegeId: string;
+  trackId: string;
   active: boolean;
 }
 
-interface StructureCollege {
+interface StructureTrack {
   id: string;
   code: string;
   name: string;
-  departments: StructureDepartment[];
+  modules: StructureModule[];
 }
 
 interface CourseItem {
@@ -55,13 +55,13 @@ interface CourseItem {
   level: number;
   semester: "FIRST" | "SECOND";
   active: boolean;
-  departmentId: string;
-  department?: { id: string; code: string; name: string } | null;
-  lecturers: { id: string; names: string }[];
+  moduleId: string;
+  module?: { id: string; code: string; name: string } | null;
+  leads: { id: string; names: string }[];
   studentCount?: number;
 }
 
-interface LecturerUser {
+interface LeadUser {
   id: string;
   names: string;
   email?: string | null;
@@ -70,25 +70,25 @@ interface LecturerUser {
 }
 
 type CourseFormData = {
-  departmentId: string;
+  moduleId: string;
   code: string;
   title: string;
   units: number;
   level: number;
   semester: "FIRST" | "SECOND";
   active: boolean;
-  lecturerIds: string[];
+  leadIds: string[];
 };
 
 const DEFAULT_COURSE_FORM: CourseFormData = {
-  departmentId: "",
+  moduleId: "",
   code: "",
   title: "",
   units: 3,
   level: 100,
   semester: "FIRST",
   active: true,
-  lecturerIds: [],
+  leadIds: [],
 };
 
 export default function CourseManagementPage() {
@@ -105,43 +105,43 @@ export default function CourseManagementPage() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingCourse, setEditingCourse] = useState<CourseItem | null>(null);
   const [formData, setFormData] = useState<CourseFormData>(DEFAULT_COURSE_FORM);
-  const [courseLecturerSearch, setCourseLecturerSearch] = useState("");
+  const [courseLeadSearch, setCourseLeadSearch] = useState("");
   const [deletingCourse, setDeletingCourse] = useState<CourseItem | null>(null);
 
   // Data fetching
   const rawCourses = useApi<CourseItem[]>("/admin/courses");
-  const rawColleges = useApi<StructureCollege[]>("/admin/structure");
-  const rawStaff = useApi<LecturerUser[]>("/admin/users?pageSize=200");
+  const rawTracks = useApi<StructureTrack[]>("/admin/structure");
+  const rawStaff = useApi<LeadUser[]>("/admin/users?pageSize=200");
 
   const courses = useMemo(() => Array.isArray(rawCourses.data) ? rawCourses.data : [], [rawCourses.data]);
-  const colleges = useMemo(() => Array.isArray(rawColleges.data) ? rawColleges.data : [], [rawColleges.data]);
+  const tracks = useMemo(() => Array.isArray(rawTracks.data) ? rawTracks.data : [], [rawTracks.data]);
   const staffList = useMemo(() => Array.isArray(rawStaff.data) ? rawStaff.data : [], [rawStaff.data]);
 
   const loadingCourses = rawCourses.loading;
   const reloadCourses = rawCourses.reload;
   const coursesError = rawCourses.error;
 
-  const lecturers = useMemo(() => {
+  const leads = useMemo(() => {
     return staffList.filter(
       (u) =>
-        (Array.isArray(u.roles) && (u.roles.includes("LECTURER") || u.roles.includes("ADMIN"))) ||
+        (Array.isArray(u.roles) && u.roles.includes("ADMIN")) ||
         !!u.staffId ||
         !(Array.isArray(u.roles) && u.roles.includes("STUDENT") && u.roles.length === 1)
     );
   }, [staffList]);
 
-  // Flattened departments with college name for clean select grouping
-  const departments = useMemo(() => {
-    return colleges
+  // Flattened modules with track name for clean select grouping
+  const modules = useMemo(() => {
+    return tracks
       .flatMap((col) =>
-        (Array.isArray(col.departments) ? col.departments : []).map((d) => ({
+        (Array.isArray(col.modules) ? col.modules : []).map((d) => ({
           ...d,
-          collegeName: col.name || "",
-          collegeCode: col.code || "",
+          trackName: col.name || "",
+          trackCode: col.code || "",
         }))
       )
       .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-  }, [colleges]);
+  }, [tracks]);
 
   // Filtered courses
   const filteredCourses = useMemo(() => {
@@ -150,10 +150,10 @@ export default function CourseManagementPage() {
         const q = search.toLowerCase();
         const codeMatches = c.code?.toLowerCase().includes(q);
         const titleMatches = c.title?.toLowerCase().includes(q);
-        const deptMatches = c.department?.name?.toLowerCase().includes(q) || c.department?.code?.toLowerCase().includes(q);
+        const deptMatches = c.module?.name?.toLowerCase().includes(q) || c.module?.code?.toLowerCase().includes(q);
         if (!codeMatches && !titleMatches && !deptMatches) return false;
       }
-      if (selectedDeptId && c.departmentId !== selectedDeptId) {
+      if (selectedDeptId && c.moduleId !== selectedDeptId) {
         return false;
       }
       if (selectedLevel !== "ALL" && c.level !== Number(selectedLevel)) {
@@ -171,8 +171,8 @@ export default function CourseManagementPage() {
   // Statistics
   const totalCourses = courses.length;
   const activeCourses = courses.filter((c) => c.active).length;
-  const uniqueDepartmentsCount = useMemo(() => {
-    return new Set(courses.map((c) => c.departmentId)).size;
+  const uniqueModulesCount = useMemo(() => {
+    return new Set(courses.map((c) => c.moduleId)).size;
   }, [courses]);
   const totalEnrolledStudents = useMemo(() => {
     return courses.reduce((acc, c) => acc + (c.studentCount ?? 0), 0);
@@ -182,49 +182,49 @@ export default function CourseManagementPage() {
   const handleOpenAdd = () => {
     setFormData({
       ...DEFAULT_COURSE_FORM,
-      departmentId: selectedDeptId || (departments[0]?.id ?? ""),
+      moduleId: selectedDeptId || (modules[0]?.id ?? ""),
     });
-    setCourseLecturerSearch("");
+    setCourseLeadSearch("");
     setIsAddModalOpen(true);
   };
 
   const handleOpenEdit = (course: CourseItem) => {
     setEditingCourse(course);
     setFormData({
-      departmentId: course.departmentId,
+      moduleId: course.moduleId,
       code: course.code,
       title: course.title,
       units: course.units,
       level: course.level,
       semester: course.semester,
       active: course.active,
-      lecturerIds: course.lecturers?.map((l) => l.id) || [],
+      leadIds: course.leads?.map((l) => l.id) || [],
     });
-    setCourseLecturerSearch("");
+    setCourseLeadSearch("");
   };
 
   const handleCloseModal = () => {
     setIsAddModalOpen(false);
     setEditingCourse(null);
     setFormData(DEFAULT_COURSE_FORM);
-    setCourseLecturerSearch("");
+    setCourseLeadSearch("");
   };
 
   const handleSubmitCourse = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.departmentId) {
+    if (!formData.moduleId) {
       return;
     }
 
     const payload = {
-      departmentId: formData.departmentId,
+      moduleId: formData.moduleId,
       code: formData.code.trim().toUpperCase(),
       title: formData.title.trim(),
       units: Number(formData.units),
       level: Number(formData.level),
       defaultSemester: formData.semester,
       active: formData.active,
-      lecturerIds: formData.lecturerIds,
+      leadIds: formData.leadIds,
     };
 
     if (editingCourse) {
@@ -278,29 +278,29 @@ export default function CourseManagementPage() {
     const headers = [
       "Code",
       "Title",
-      "Department",
-      "Department Code",
+      "Module",
+      "Module Code",
       "Level",
       "Credit Units",
       "Semester",
       "Status",
-      "Lecturers",
+      "Course Leads",
       "Enrolled Students",
     ];
     const rows = filteredCourses.map((c) => [
       c.code,
       c.title,
-      c.department?.name || "",
-      c.department?.code || "",
+      c.module?.name || "",
+      c.module?.code || "",
       `${c.level}L`,
       c.units,
       c.semester === "FIRST" ? "1st Semester" : "2nd Semester",
       c.active ? "Active" : "Archived",
-      c.lecturers.map((l) => l.names).join("; "),
+      c.leads.map((l) => l.names).join("; "),
       c.studentCount ?? 0,
     ]);
     const csv = toCsv([headers, ...rows]);
-    downloadText(`lasustech-courses-${new Date().toISOString().slice(0, 10)}.csv`, csv);
+    downloadText(`bytecraft-courses-${new Date().toISOString().slice(0, 10)}.csv`, csv);
   };
 
   return (
@@ -317,7 +317,7 @@ export default function CourseManagementPage() {
             </Badge>
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Configure academic courses, credit units, departmental assignments, and designated examiners.
+            Configure courses, credit units, module assignments, and designated examiners.
           </p>
         </div>
 
@@ -365,7 +365,7 @@ export default function CourseManagementPage() {
             <BookOpen size={16} className="text-blue-600 dark:text-blue-400" />
           </div>
           <div className="mt-2 text-2xl font-bold text-gray-900 dark:text-gray-100">{totalCourses}</div>
-          <p className="text-[11px] text-gray-400 mt-0.5">Across all departments</p>
+          <p className="text-[11px] text-gray-400 mt-0.5">Across all modules</p>
         </Card>
 
         <Card className="p-4 bg-white border border-gray-200">
@@ -382,7 +382,7 @@ export default function CourseManagementPage() {
             <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Depts Covered</span>
             <Building2 size={16} className="text-purple-600 dark:text-purple-400" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-purple-600 dark:text-purple-400">{uniqueDepartmentsCount}</div>
+          <div className="mt-2 text-2xl font-bold text-purple-600 dark:text-purple-400">{uniqueModulesCount}</div>
           <p className="text-[11px] text-gray-400 mt-0.5">With configured curricula</p>
         </Card>
 
@@ -403,7 +403,7 @@ export default function CourseManagementPage() {
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <Input
               type="text"
-              placeholder="Search by course code, title, or department..."
+              placeholder="Search by course code, title, or module..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-9 text-xs h-9 bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-700"
@@ -420,14 +420,14 @@ export default function CourseManagementPage() {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {/* Department Filter */}
+            {/* Module Filter */}
             <select
               value={selectedDeptId}
               onChange={(e) => setSelectedDeptId(e.target.value)}
               className="h-9 px-2.5 text-xs rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500"
             >
-              <option value="">All Departments</option>
-              {departments.map((d) => (
+              <option value="">All Modules</option>
+              {modules.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.name} ({d.code})
                 </option>
@@ -518,7 +518,7 @@ export default function CourseManagementPage() {
             <BookOpen size={36} className="mx-auto text-gray-300 dark:text-gray-600" />
             <div className="text-sm font-semibold text-gray-700 dark:text-gray-200">No courses match your filter</div>
             <p className="text-xs text-gray-400 max-w-sm mx-auto">
-              Adjust search terms, change department/level selection, or click "Add Course" to register a new course into the system.
+              Adjust search terms, change module/level selection, or click "Add Course" to register a new course into the system.
             </p>
             {(search || selectedDeptId || selectedLevel !== "ALL" || selectedSemester !== "ALL" || statusFilter !== "ALL") && (
               <Button
@@ -544,11 +544,11 @@ export default function CourseManagementPage() {
                 <tr className="border-b border-gray-200 dark:border-gray-700 bg-gray-50/75 dark:bg-gray-900/50 text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   <th className="py-3 px-4">Code</th>
                   <th className="py-3 px-4">Title</th>
-                  <th className="py-3 px-4">Department</th>
+                  <th className="py-3 px-4">Module</th>
                   <th className="py-3 px-3 text-center">Level</th>
                   <th className="py-3 px-3 text-center">Units</th>
                   <th className="py-3 px-3 text-center">Semester</th>
-                  <th className="py-3 px-4">Lecturers</th>
+                  <th className="py-3 px-4">Course Leads</th>
                   <th className="py-3 px-3 text-center">Students</th>
                   <th className="py-3 px-3 text-center">Status</th>
                   <th className="py-3 px-4 text-right">Actions</th>
@@ -573,13 +573,13 @@ export default function CourseManagementPage() {
                     </td>
 
                     <td className="py-3 px-4 text-gray-600 dark:text-gray-300">
-                      {c.department ? (
+                      {c.module ? (
                         <div>
-                          <div className="font-medium text-gray-800 dark:text-gray-200">{c.department.name}</div>
-                          <span className="text-[10px] text-gray-400 font-mono">({c.department.code})</span>
+                          <div className="font-medium text-gray-800 dark:text-gray-200">{c.module.name}</div>
+                          <span className="text-[10px] text-gray-400 font-mono">({c.module.code})</span>
                         </div>
                       ) : (
-                        <span className="text-gray-400 italic">No department assigned</span>
+                        <span className="text-gray-400 italic">No module assigned</span>
                       )}
                     </td>
 
@@ -600,9 +600,9 @@ export default function CourseManagementPage() {
                     </td>
 
                     <td className="py-3 px-4">
-                      {c.lecturers && c.lecturers.length > 0 ? (
+                      {c.leads && c.leads.length > 0 ? (
                         <div className="flex flex-wrap gap-1 max-w-[220px]">
-                          {c.lecturers.map((l) => (
+                          {c.leads.map((l) => (
                             <span
                               key={l.id}
                               className="inline-flex items-center gap-1 text-[10px] bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-gray-700 dark:text-gray-300"
@@ -698,19 +698,19 @@ export default function CourseManagementPage() {
             </div>
 
             <form onSubmit={handleSubmitCourse} className="p-5 space-y-4 text-xs">
-              {/* Department */}
+              {/* Module */}
               <div>
                 <label className="block text-gray-700 dark:text-gray-300 font-medium mb-1">
-                  Department <span className="text-red-500">*</span>
+                  Module <span className="text-red-500">*</span>
                 </label>
                 <select
                   required
-                  value={formData.departmentId}
-                  onChange={(e) => setFormData({ ...formData, departmentId: e.target.value })}
+                  value={formData.moduleId}
+                  onChange={(e) => setFormData({ ...formData, moduleId: e.target.value })}
                   className="w-full h-9 px-3 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="">Select an Academic Department</option>
-                  {departments.map((d) => (
+                  <option value="">Select an Academic Module</option>
+                  {modules.map((d) => (
                     <option key={d.id} value={d.id} disabled={!d.active}>
                       {d.name} ({d.code}) {d.active ? "" : "— archived"}
                     </option>
@@ -814,15 +814,15 @@ export default function CourseManagementPage() {
                 </label>
               </div>
 
-              {/* Designated Lecturers */}
+              {/* Designated Course Leads */}
               <div className="pt-2 border-t border-gray-100 dark:border-gray-700">
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="font-medium text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
                     <Users size={14} className="text-blue-600" />
-                    Designated Lecturers ({formData.lecturerIds.length})
+                    Designated Course Leads ({formData.leadIds.length})
                   </label>
                   <span className="text-[11px] text-gray-400">
-                    Lecturers will be authorized to author & oversee exams
+                    Course leads will be authorized to author & oversee exams
                   </span>
                 </div>
 
@@ -831,21 +831,21 @@ export default function CourseManagementPage() {
                     <Search size={13} className="absolute left-2.5 top-2.5 text-gray-400" />
                     <input
                       type="text"
-                      placeholder="Search lecturers by name..."
-                      value={courseLecturerSearch}
-                      onChange={(e) => setCourseLecturerSearch(e.target.value)}
+                      placeholder="Search leads by name..."
+                      value={courseLeadSearch}
+                      onChange={(e) => setCourseLeadSearch(e.target.value)}
                       className="w-full h-8 pl-8 pr-3 text-xs rounded border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                   </div>
 
                   <div className="max-h-36 overflow-y-auto space-y-1 pr-1">
-                    {lecturers
+                    {leads
                       .filter((l) => {
-                        if (!courseLecturerSearch.trim()) return true;
-                        return l.names.toLowerCase().includes(courseLecturerSearch.toLowerCase());
+                        if (!courseLeadSearch.trim()) return true;
+                        return l.names.toLowerCase().includes(courseLeadSearch.toLowerCase());
                       })
                       .map((l) => {
-                        const isChecked = formData.lecturerIds.includes(l.id);
+                        const isChecked = formData.leadIds.includes(l.id);
                         return (
                           <label
                             key={l.id}
@@ -862,9 +862,9 @@ export default function CourseManagementPage() {
                                 onChange={() => {
                                   setFormData((prev) => ({
                                     ...prev,
-                                    lecturerIds: isChecked
-                                      ? prev.lecturerIds.filter((id) => id !== l.id)
-                                      : [...prev.lecturerIds, l.id],
+                                    leadIds: isChecked
+                                      ? prev.leadIds.filter((id) => id !== l.id)
+                                      : [...prev.leadIds, l.id],
                                   }));
                                 }}
                                 className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 h-3.5 w-3.5"
@@ -877,9 +877,9 @@ export default function CourseManagementPage() {
                           </label>
                         );
                       })}
-                    {lecturers.length === 0 && (
+                    {leads.length === 0 && (
                       <p className="text-[11px] text-gray-400 text-center py-2">
-                        No lecturers found. Create lecturers in Users & Roles.
+                        No leads found. Create leads in Users & Roles.
                       </p>
                     )}
                   </div>

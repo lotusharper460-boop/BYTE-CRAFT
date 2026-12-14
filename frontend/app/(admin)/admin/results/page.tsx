@@ -19,7 +19,7 @@ interface CandidateScore {
   attemptId: string;
   studentId: string;
   studentName: string;
-  matricNo: string;
+  candidateCode: string;
   rawScore: number;
   maxScore: number;
   percent: number;
@@ -493,7 +493,7 @@ export default function ResultsProcessing() {
             <div className="relative">
               <Search className="absolute left-3 top-2.5 text-gray-400" size={16} />
               <Input
-                placeholder="Search candidates by matric number or name..."
+                placeholder="Search candidates by candidate number or name..."
                 className="pl-9 h-9 text-[13px]"
                 value={candidateFilter}
                 onChange={(e) => setCandidateFilter(e.target.value)}
@@ -515,7 +515,7 @@ export default function ResultsProcessing() {
                 <table className="w-full text-left text-[13px]">
                   <thead className="bg-gray-50 sticky top-0 border-b border-gray-200 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
                     <tr>
-                      <th className="px-3 py-2">Matric No</th>
+                      <th className="px-3 py-2">Candidate Code</th>
                       <th className="px-3 py-2">Student Name</th>
                       <th className="px-3 py-2 text-right">Raw Score</th>
                       <th className="px-3 py-2 text-right">Percent</th>
@@ -530,13 +530,13 @@ export default function ResultsProcessing() {
                       .filter(
                         (c) =>
                           !candidateFilter.trim() ||
-                          c.matricNo.toLowerCase().includes(candidateFilter.toLowerCase()) ||
+                          c.candidateCode.toLowerCase().includes(candidateFilter.toLowerCase()) ||
                           c.studentName.toLowerCase().includes(candidateFilter.toLowerCase())
                       )
                       .map((c) => (
                         <tr key={c.id} className="hover:bg-gray-50">
                           <td className="px-3 py-2 font-mono font-medium text-blue-700">
-                            {c.matricNo}
+                            {c.candidateCode}
                           </td>
                           <td className="px-3 py-2 text-gray-900 font-medium">
                             {c.studentName}

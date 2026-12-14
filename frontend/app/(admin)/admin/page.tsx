@@ -75,7 +75,6 @@ export type ActiveExamItem = {
   startsAt: string | null;
   endsAt: string | null;
   venue: string | null;
-  requireWebcam: boolean;
   accessCode: string | null;
   publicSlug: string | null;
   publicLink: string | null;
@@ -107,7 +106,6 @@ type DashboardData = {
 /** Roles the API accepts on POST /admin/users, with their display labels. */
 const ROLE_OPTIONS = [
   { key: "STUDENT", label: "Student" },
-  { key: "LECTURER", label: "Lecturer" },
   { key: "ADMIN", label: "System Administrator" },
 ] as const;
 
@@ -230,7 +228,7 @@ export default function AdminDashboard() {
         roles: [newUser.role],
         staffId: newUser.staffId || undefined,
         email: newUser.email || undefined,
-        // Omitted for a student, where the API derives one from surname+matric.
+        // Omitted for a student, where the API derives one from surname+candidate.
         password: newUser.password || undefined,
       }),
       success: `${newUser.names} created`,
@@ -746,7 +744,6 @@ export default function AdminDashboard() {
                               startsAt: exam.startsAt,
                               endsAt: exam.endsAt,
                               venue: exam.venue,
-                              requireWebcam: exam.requireWebcam,
                             })
                           }
                         >
@@ -861,7 +858,7 @@ export default function AdminDashboard() {
                 </div>
                 <div>
                   <div className="text-[14px] font-semibold text-gray-900 group-hover:text-blue-700">Add user</div>
-                  <div className="text-[12px] text-gray-500">Student, lecturer or staff</div>
+                  <div className="text-[12px] text-gray-500">Student or staff</div>
                 </div>
               </div>
               <ArrowRight size={16} className="text-gray-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
@@ -924,7 +921,7 @@ export default function AdminDashboard() {
             <span>Administration:</span>
             <div className="flex gap-3">
               <Link href="/admin/structure" className="text-blue-600 hover:underline font-medium">
-                Colleges & Depts &rarr;
+                Tracks & Depts &rarr;
               </Link>
               <Link href="/admin/results" className="text-blue-600 hover:underline font-medium">
                 Results &rarr;
@@ -979,7 +976,7 @@ export default function AdminDashboard() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="text-[13px] font-medium text-gray-700 block mb-1">
-                      Staff / Matric ID <span className="text-red-500">*</span>
+                      Staff / Candidate ID <span className="text-red-500">*</span>
                     </label>
                     <Input
                       required
@@ -1016,7 +1013,7 @@ export default function AdminDashboard() {
                   <Input
                     type="email"
                     required
-                    placeholder="user@lasustech.edu.ng"
+                    placeholder="user@bytecraft.example"
                     value={newUser.email}
                     onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
                   />
@@ -1032,9 +1029,9 @@ export default function AdminDashboard() {
                     onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
                   />
                   <p className="mt-1 text-[12px] text-gray-500">
-                    Students get a default password derived from their name and matric number.
+                    Students get a default password derived from their name and candidate number.
                     Staff passwords are generated and shown once after creation. Assign a
-                    department later from the Users page.
+                    module later from the Users page.
                   </p>
                 </div>
               </form>
@@ -1165,7 +1162,6 @@ export default function AdminDashboard() {
       {selectedExamForParticipation && (
         <CandidateParticipationModal
           exam={selectedExamForParticipation}
-          role="ADMIN"
           onClose={() => setSelectedExamForParticipation(null)}
           onCodeUpdated={(newCode) => {
             if (selectedExamForParticipation) {

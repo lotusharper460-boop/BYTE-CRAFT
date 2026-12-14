@@ -1,4 +1,4 @@
-import { Prisma } from '@lasustech-cbt/db';
+import { Prisma } from '@bytecraft/db';
 import { Errors } from '../../lib/errors';
 import { getGroup } from '../../lib/settings';
 

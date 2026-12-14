@@ -3,9 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { RefreshCw, AlertOctagon, Home } from "lucide-react";
-import { Inter } from "next/font/google";
 
-const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 export default function RootError({
   error,
@@ -28,7 +26,7 @@ export default function RootError({
 
   return (
     <main
-      className={`${inter.className} min-h-dvh relative flex items-center justify-center bg-slate-950 overflow-hidden px-4 py-12 text-center selection:bg-rose-500 selection:text-white`}
+      className={`min-h-dvh relative flex items-center justify-center bg-slate-950 overflow-hidden px-4 py-12 text-center selection:bg-rose-500 selection:text-white`}
     >
       {/* Background glow */}
       <div
@@ -41,7 +39,7 @@ export default function RootError({
         <div className="rounded-3xl border-2 border-slate-700 bg-slate-900/95 p-8 sm:p-10 shadow-[0_20px_50px_rgba(0,0,0,0.7)] backdrop-blur-xl">
           <div className="mb-6 flex items-center justify-center gap-2">
             <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
-              LASUSTECH CBT Portal
+              Byte Craft CBT Portal
             </span>
           </div>
 

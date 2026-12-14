@@ -144,8 +144,8 @@ export function Topbar({
           <div className="flex items-center gap-2.5">
             <div className="h-7 w-7 rounded-md bg-white border border-gray-200/80 p-0.5 flex items-center justify-center shrink-0 sm:hidden">
               <Image
-                src="/lasustech-logo.png"
-                alt="LASUSTECH Logo"
+                src="/bytecraft-logo.png"
+                alt="Byte Craft Logo"
                 width={24}
                 height={24}
                 className="h-6 w-6 object-contain"

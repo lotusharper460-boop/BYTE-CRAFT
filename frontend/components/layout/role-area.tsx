@@ -9,13 +9,12 @@ import { ToastProvider } from "@/components/ui/toast";
 import { AREA_ROLES, type UiRole } from "@/lib/roles";
 
 /**
- * Theme scopes are keyed by the three institution roles. Exam-office and
- * invigilation screens live inside the admin area, so those capabilities share
- * its `admin` scope.
+ * Theme scopes are keyed by the two Byte Craft roles. Exam-office,
+ * invigilation and content-authoring screens all live inside the admin area,
+ * so they share its `admin` scope.
  */
 const THEME_ROLE: Record<UiRole, ThemeRole> = {
   admin: "admin",
-  lecturer: "lecturer",
   student: "student",
 };
 
@@ -41,7 +40,7 @@ function Chrome({
 }) {
   // Non-null: RoleGuard only renders children once it has a user.
   const user = useUser();
-  const uiRole: UiRole = (area === "admin" || area === "lecturer" || area === "student")
+  const uiRole: UiRole = (area === "admin" || area === "student")
     ? area
     : (user?.uiRole ?? "student");
 

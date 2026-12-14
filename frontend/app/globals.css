@@ -10,6 +10,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  /* Self-hosted primary stack (see @fontsource/ibm-plex-sans in layout.tsx). */
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
   /* Map Tailwind's names onto the tokens in styles/tokens.css.
 
      Declaring a name here is what makes Tailwind emit the utility at all:

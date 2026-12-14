@@ -24,16 +24,13 @@ import {
   Info,
   BookOpen,
 } from "lucide-react";
-import { Inter } from "next/font/google";
 import { apiClient, type ApiError } from "@/lib/apiClient";
-import { SCHOOL_NAME } from "@/lib/school";
+import { BRAND_NAME } from "@/lib/brand";
 import { homeForRole, isPortal, type Portal } from "@/lib/roles";
 
-const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 const PORTAL_LABEL: Record<Portal, string> = {
   admin: "Administrator Portal",
-  lecturer: "Lecturer Portal",
   student: "Student Portal",
 };
 
@@ -94,7 +91,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
 
     const cleanIdentifier = identifier.trim();
     if (!cleanIdentifier || !password) {
-      setError({ message: "Please enter both your matric number/email and password." });
+      setError({ message: "Please enter both your candidate number/email and password." });
       return;
     }
 
@@ -119,7 +116,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
 
       const roles = res.data.user.roles?.length ? res.data.user.roles : [res.data.user.primaryRole];
 
-      // If user holds multiple roles (e.g. ADMIN + LECTURER), prompt them to pick which portal they want
+      // If a user holds multiple roles, prompt them to pick which portal they want
       if (roles.length > 1) {
         setUserRoles(roles);
         setUserName(res.data.user.names || "User");
@@ -155,12 +152,12 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
         msg.toLowerCase().includes("wrong")
       ) {
         setError({
-          message: "Incorrect matric number/email or password. Please verify your credentials or view Login Tips.",
+          message: "Incorrect candidate number/email or password. Please verify your credentials or view Login Tips.",
           isLocked: false,
         });
       } else if (msg.toLowerCase().includes("inactive") || msg.toLowerCase().includes("invited")) {
         setError({
-          message: "Account not activated. Please contact your Departmental Course Advisor or ICT Room 104.",
+          message: "Account not activated. Please contact your Byte Craft course advisor.",
           isLocked: false,
         });
       } else if (err.name === "TypeError" || msg.toLowerCase().includes("network") || msg.toLowerCase().includes("fetch")) {
@@ -185,7 +182,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
 
   return (
     <main
-      className={`${inter.className} min-h-screen relative flex flex-col items-center justify-center w-full bg-[#061026] overflow-x-hidden px-4 py-8 selection:bg-blue-600 selection:text-white`}
+      className={`min-h-screen relative flex flex-col items-center justify-center w-full bg-[#061026] overflow-x-hidden px-4 py-8 selection:bg-blue-600 selection:text-white`}
     >
       {/* Top Floating Tips Trigger */}
       <button
@@ -202,8 +199,8 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
         <header className="flex flex-col items-center text-center mb-6 w-full">
           <div className="relative mb-3 flex items-center justify-center">
             <Image
-              src="/lasustech-logo.png"
-              alt={`${SCHOOL_NAME} logo`}
+              src="/bytecraft-logo.png"
+              alt={`${BRAND_NAME} logo`}
               width={88}
               height={88}
               priority
@@ -215,7 +212,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
           </div>
 
           <h1 className="font-extrabold text-white tracking-tight text-xl md:text-2xl leading-tight drop-shadow-xs">
-            {SCHOOL_NAME}
+            {BRAND_NAME}
           </h1>
 
           <p className="text-blue-300 mt-1.5 text-xs md:text-sm font-semibold tracking-wide">
@@ -251,14 +248,14 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
             {/* Identifier */}
             <div className="space-y-1.5">
               <label htmlFor="identifier" className="text-xs font-bold text-white block uppercase tracking-wider">
-                Matric Number or Staff Email <span className="text-red-400 font-bold" aria-hidden="true">*</span>
+                Candidate Code or Staff Email <span className="text-red-400 font-bold" aria-hidden="true">*</span>
               </label>
               <div className="relative">
                 <input
                   id="identifier"
                   name="username"
                   type="text"
-                  placeholder="e.g. LASU/CSC/2023/001 or email"
+                  placeholder="e.g. CAND-0421 or email"
                   required
                   inputMode="text"
                   autoCapitalize="none"
@@ -409,7 +406,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
 
         {/* Footer */}
         <footer className="mt-5 text-center text-xs text-slate-200">
-          <span>Official LASUSTECH CBT System &bull; </span>
+          <span>Official Byte Craft CBT System &bull; </span>
           <Link
             href="/support"
             className="text-sky-300 hover:text-white font-bold underline underline-offset-4 transition-colors ml-0.5"
@@ -468,14 +465,14 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                 </div>
                 <div className="text-xs text-slate-200 space-y-2">
                   <p>
-                    Your <strong>Identifier</strong> is your university Matriculation Number or admission registration number:
+                    Your <strong>Identifier</strong> is your Byte Craft candidate code or staff registration number:
                   </p>
                   <div className="p-2.5 rounded-lg bg-[#04091a] border border-slate-700 font-mono text-[11px] text-blue-200 space-y-1">
-                    <div>Format 1: <strong className="text-white">LASU/CSC/2023/001</strong></div>
+                    <div>Format 1: <strong className="text-white">CAND-0421</strong></div>
                     <div>Format 2: <strong className="text-white">230591001</strong></div>
                   </div>
                   <p className="text-[11px] text-slate-300">
-                    &bull; Letters are not case-sensitive (e.g. lowercase <code className="text-white font-mono">lasu</code> is accepted).
+                    &bull; Identifiers are case-insensitive (e.g. <code className="text-white font-mono">cand-0421</code> is accepted).
                   </p>
                 </div>
               </div>
@@ -515,7 +512,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                   <div>
                     <strong className="text-white">Exam Hall Disconnects:</strong>
                     <p className="text-slate-300 text-[11px] mt-0.5">
-                      If your computer rebooted during an active test, re-enter your matric number and password immediately. The exam timer and your saved answers will resume seamlessly.
+                      If your computer rebooted during an active test, re-enter your candidate number and password immediately. The exam timer and your saved answers will resume seamlessly.
                     </p>
                   </div>
                 </div>
@@ -577,17 +574,10 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
             <div className="space-y-3">
               {userRoles.map((r) => {
                 const isAdmin = r === "ADMIN";
-                const isLecturer = r === "LECTURER";
-                const Icon = isAdmin ? Shield : isLecturer ? GraduationCap : User;
-                const label = isAdmin
-                  ? "Administrator Portal"
-                  : isLecturer
-                  ? "Lecturer Portal"
-                  : "Student Portal";
+                const Icon = isAdmin ? Shield : User;
+                const label = isAdmin ? "Administrator Portal" : "Student Portal";
                 const desc = isAdmin
-                  ? "Schedule exams, live invigilation, manage courses & users"
-                  : isLecturer
-                  ? "Author questions, build exams, and view submissions"
+                  ? "Author questions, schedule exams, invigilate, manage courses & users"
                   : "Sit for scheduled examinations and view test scores";
 
                 return (

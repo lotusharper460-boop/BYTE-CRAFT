@@ -3,7 +3,7 @@ import { Home, LogIn } from "lucide-react";
 import { ErrorPageLayout } from "@/components/public/error-page-layout";
 
 export const metadata: Metadata = {
-  title: "Session Ended | LASUSTECH CBT",
+  title: "Session Ended | Byte Craft CBT",
   robots: { index: false, follow: false },
 };
 

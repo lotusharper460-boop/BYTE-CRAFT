@@ -1,11 +1,11 @@
 {
-  "name": "@lasustech-cbt/worker",
+  "name": "@bytecraft/worker",
   "version": "1.0.0",
   "scripts": {
     "dev": "node -r ../../node_modules/ts-node/register/transpile-only.js src/main.ts"
   },
   "dependencies": {
-    "@lasustech-cbt/db": "workspace:*",
+    "@bytecraft/db": "workspace:*",
     "bullmq": "^6.3.11",
     "dotenv": "^18.0.6",
     "ioredis": "^6.0.0",

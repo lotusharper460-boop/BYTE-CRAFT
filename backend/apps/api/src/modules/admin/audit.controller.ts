@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
-import { Prisma } from '@lasustech-cbt/db';
+import { Prisma } from '@bytecraft/db';
 import { prisma } from '../../lib/prisma';
 import { pageMeta, pageShape, sendCsv, toCsv, blankToUndef, dateOnly } from '../../lib/http';
 import { actorFrom, targetLabel, verifyChain, writeAudit } from '../../lib/audit';
@@ -76,7 +76,7 @@ export const exportAudit = async (req: Request, res: Response) => {
   await prisma.$transaction((tx) => writeAudit(tx, actorFrom(req, res), { action: 'audit.export', targetType: 'AuditLog', targetId: 'bulk', after: { count: rows.length } }));
   sendCsv(
     res,
-    `LASUSTECH_Audit_${new Date().toISOString().slice(0, 10)}.csv`,
+    `Byte Craft_Audit_${new Date().toISOString().slice(0, 10)}.csv`,
     toCsv(
       ['Request ID', 'Time (UTC)', 'User', 'Role', 'Action', 'Target', 'Target ID', 'IP', 'Device'],
       rows.map((r) => [r.requestId, r.at, r.actor.names, r.actorRole, r.action, r.targetType, r.targetId, r.ip, r.userAgent]),

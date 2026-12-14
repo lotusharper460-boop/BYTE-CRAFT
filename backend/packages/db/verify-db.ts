@@ -1,9 +1,9 @@
 /**
- * Database verification harness for LASUSTECH CBT.
+ * Database verification harness for Byte Craft CBT.
  *
  * Run after `prisma migrate deploy && prisma db seed`:
  *
- *   pnpm --filter @lasustech-cbt/db verify
+ *   pnpm --filter @bytecraft/db verify
  *
  * It checks four things:
  *   1. the migration produced every table/column/type the schema expects;
@@ -35,8 +35,8 @@ function section(title: string) {
 
 const EXPECTED_TABLES = [
   'academic_sessions', 'answer_events', 'answers', 'appeals', 'attempt_events',
-  'attempt_questions', 'attempts', 'audit_logs', 'auth_sessions', 'colleges',
-  'course_assignments', 'courses', 'departments', 'enrollments', 'exam_questions',
+  'attempt_questions', 'attempts', 'audit_logs', 'auth_sessions', 'tracks',
+  'course_assignments', 'courses', 'modules', 'enrollments', 'exam_questions',
   'exam_rules', 'exam_sections', 'exams', 'export_jobs', 'feature_flags', 'flags',
   'grade_bands', 'idempotency_keys', 'import_jobs', 'incidents', 'interventions', 'media_assets',
   'mfa_secrets', 'moderation_reviews', 'notifications', 'one_time_tokens',
@@ -97,7 +97,7 @@ async function checkSchema() {
       AND udt_name = 'citext'
       AND table_name IN ('users')`;
   const citextCols = new Set(citext.map((c) => c.column_name));
-  ['matric_no', 'staff_id', 'email'].every((c) => citextCols.has(c))
+  ['candidate_code', 'staff_id', 'email'].every((c) => citextCols.has(c))
     ? pass('users identity columns use citext')
     : fail('users identity columns use citext', `found: ${[...citextCols].join(', ') || '(none)'}`);
 
@@ -218,16 +218,16 @@ async function checkIndexes() {
 async function checkSeed() {
   section('Seed');
 
-  const [colleges, departments, programmes, courses, users, roles, bands, sessions, semesters, sessionsCurrent] =
+  const [tracks, modules, programmes, courses, users, roles, bands, sessions, semesters, sessionsCurrent] =
     await Promise.all([
-      prisma.college.count(), prisma.department.count(), prisma.programme.count(),
+      prisma.track.count(), prisma.module.count(), prisma.programme.count(),
       prisma.course.count(), prisma.user.count(), prisma.role.count(),
       prisma.gradeBand.count(), prisma.academicSession.count(), prisma.semester.count(),
       prisma.academicSession.count({ where: { isCurrent: true } }),
     ]);
 
   const expected: [string, number, number][] = [
-    ['colleges', colleges, 5], ['departments', departments, 38],
+    ['tracks', tracks, 5], ['modules', modules, 38],
     ['programmes', programmes, 39], ['courses', courses, 48],
     ['users', users, 3], ['roles', roles, 3], ['grade bands', bands, 6],
     ['academic sessions', sessions, 2], ['semesters', semesters, 4],
@@ -330,7 +330,7 @@ async function makeSession(tx: any, userId: string): Promise<string> {
 async function checkConstraints() {
   section('Constraint probes');
 
-  const student = await prisma.user.findFirst({ where: { matricNo: { not: null } } });
+  const student = await prisma.user.findFirst({ where: { candidateCode: { not: null } } });
   const admin = await prisma.user.findFirst({ where: { roles: { some: { role: { key: 'ADMIN' } } } } });
   const course = await prisma.course.findFirst();
   const session = await prisma.academicSession.findFirst({ where: { isCurrent: true } });
@@ -621,7 +621,7 @@ async function checkIdentitySecurity() {
   const admin = await prisma.user.findFirstOrThrow({
     where: { roles: { some: { role: { key: 'ADMIN' } } } },
   });
-  const student = await prisma.user.findFirstOrThrow({ where: { matricNo: { not: null } } });
+  const student = await prisma.user.findFirstOrThrow({ where: { candidateCode: { not: null } } });
 
   await expectReject('app_set_roles rejects a non-admin actor', async (tx) => {
     const sid = await makeSession(tx, student.id);
@@ -709,7 +709,7 @@ async function checkIdentitySecurity() {
 // ---------------------------------------------------------------------------
 
 async function main() {
-  console.log('LASUSTECH CBT — database verification');
+  console.log('Byte Craft CBT — database verification');
   await prisma.$queryRaw`SELECT 1`;
 
   await checkSchema();

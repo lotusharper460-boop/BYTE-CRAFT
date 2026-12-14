@@ -69,8 +69,8 @@ export type Settings = { [K in SettingGroup]: z.infer<(typeof settingSchemas)[K]
 
 export const SETTING_DEFAULTS: Settings = {
   general: {
-    platformName: 'LASUSTECH Computer Based Testing (CBT) Portal',
-    institutionShort: 'LASUSTECH',
+    platformName: 'Byte Craft Computer Based Testing (CBT) Portal',
+    institutionShort: 'Byte Craft',
     timezone: 'Africa/Lagos',
     defaultSession: '',
     supportPhone: '',

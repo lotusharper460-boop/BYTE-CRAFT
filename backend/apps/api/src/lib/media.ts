@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import type { PrismaClient } from '@lasustech-cbt/db';
+import type { PrismaClient } from '@bytecraft/db';
 
 /**
  * Question figures are stored once per content hash and served from

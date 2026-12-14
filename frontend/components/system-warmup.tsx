@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 const WARM_ENDPOINTS = [
-  "https://backend-lasustech.onrender.com/health",
+  "https://backend-bytecraft.onrender.com/health",
   "https://realtime-websockets.onrender.com/health",
   "https://background-worker-9ml0.onrender.com/health",
 ];
