@@ -1,6 +1,11 @@
 /**
  * TEMPORARY mock API layer — remove this folder and its hooks when the real
- * backend is connected. Gate: NEXT_PUBLIC_MOCK=1 (see frontend/.env.local).
+ * backend is connected.
+ *
+ * ON BY DEFAULT: any build without an explicit NEXT_PUBLIC_MOCK=0 serves the
+ * mock (local preview AND deployments), so sign-in and every screen work with
+ * no backend configured. Set NEXT_PUBLIC_MOCK=0 once the real API exists,
+ * then delete this folder entirely.
  *
  * When enabled a global fetch interceptor answers every API call from
  * lib/mock/fixtures.ts, so the whole interface (admin + student + public)
@@ -9,7 +14,7 @@
  */
 import * as F from "./fixtures";
 
-export const MOCK_ENABLED = process.env.NEXT_PUBLIC_MOCK === "1";
+export const MOCK_ENABLED = process.env.NEXT_PUBLIC_MOCK !== "0";
 
 const EMPTY_PAGE = { page: 1, pageSize: 20, total: 0, totalPages: 0 };
 

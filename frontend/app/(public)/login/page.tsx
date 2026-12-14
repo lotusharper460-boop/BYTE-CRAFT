@@ -183,6 +183,13 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
     window.location.assign(homeForRole(r));
   };
 
+  /** One-click mock sign-in: straight into a portal, no password, no backend. */
+  const mockSignIn = (role: "ADMIN" | "STUDENT") => {
+    localStorage.setItem("accessToken", "mock-access-token");
+    localStorage.setItem("refreshToken", "mock-refresh-token");
+    window.location.assign(homeForRole(role));
+  };
+
   return (
     <main
       className={`min-h-screen relative flex flex-col items-center justify-center w-full bg-[#061026] overflow-x-hidden px-4 py-8 selection:bg-blue-600 selection:text-white`}
@@ -389,13 +396,33 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
             {/* Submit Button */}
             <div className="pt-2">
               {MOCK_ENABLED && (
-                <p
-                  className="mb-2.5 rounded-lg border border-blue-400/30 bg-blue-500/10 px-3 py-2 text-[11px] font-semibold leading-relaxed text-blue-200"
+                <div
+                  className="mb-2.5 space-y-2.5 rounded-xl border border-blue-400/30 bg-blue-500/10 p-3"
                   data-testid="mock-login-hint"
                 >
-                  ⚡ Mock sign-in — the backend isn&apos;t connected yet. Any password works; pick a
-                  portal after signing in.
-                </p>
+                  <p className="text-[11px] font-semibold leading-relaxed text-blue-200">
+                    ⚡ Mock sign-in — the backend isn&apos;t connected yet. Jump straight in, or use
+                    any password below.
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => mockSignIn("ADMIN")}
+                      className="flex items-center justify-center gap-1.5 h-10 rounded-lg bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-xs font-bold tracking-wide shadow-lg shadow-blue-600/30 transition-all cursor-pointer"
+                    >
+                      <Shield size={15} aria-hidden="true" />
+                      Administrator
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => mockSignIn("STUDENT")}
+                      className="flex items-center justify-center gap-1.5 h-10 rounded-lg bg-cyan-600 hover:bg-cyan-500 active:bg-cyan-700 text-white text-xs font-bold tracking-wide shadow-lg shadow-cyan-600/30 transition-all cursor-pointer"
+                    >
+                      <GraduationCap size={15} aria-hidden="true" />
+                      Student
+                    </button>
+                  </div>
+                </div>
               )}
               <button
                 type="submit"
