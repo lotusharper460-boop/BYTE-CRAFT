@@ -494,7 +494,7 @@ export default function LiveCandidateGrid() {
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         <Kpi label="Registered" value={counts.all} tone="text-gray-900" icon={<UserCheck size={16} className="text-gray-400" />} />
         <Kpi label="Active" value={counts.active} tone="text-blue-700" icon={<Wifi size={16} className="text-blue-600" />} />
-        <Kpi label="Flagged" value={counts.flagged} tone="text-amber-700" icon={<Flag size={16} className="text-amber-600" />} />
+        <Kpi label="Flagged" value={counts.flagged} tone="text-purple-400" icon={<Flag size={16} className="text-purple-400" />} />
         <Kpi label="Offline" value={counts.offline} tone="text-rose-700" icon={<WifiOff size={16} className="text-rose-600" />} />
         <Kpi label="Submitted" value={counts.submitted} tone="text-emerald-700" icon={<CheckCircle2 size={16} className="text-emerald-600" />} />
       </div>
@@ -673,7 +673,7 @@ export default function LiveCandidateGrid() {
                       </td>
                       <td className="py-2.5 px-4">
                         {s.flags > 0 ? (
-                          <span className="inline-flex items-center gap-1 text-amber-700 font-semibold">
+                          <span className="inline-flex items-center gap-1 text-purple-400 font-semibold">
                             <Flag size={13} /> {s.flags}
                           </span>
                         ) : (
