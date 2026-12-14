@@ -192,13 +192,13 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
 
   return (
     <main
-      className={`min-h-screen relative flex flex-col items-center justify-center w-full bg-[#061026] overflow-x-hidden px-4 py-8 selection:bg-blue-600 selection:text-white`}
+      className={`min-h-screen relative flex flex-col items-center justify-center w-full bg-[#07070C] overflow-x-hidden px-4 py-8 selection:bg-blue-600 selection:text-white`}
     >
       {/* Top Floating Tips Trigger */}
       <button
         type="button"
         onClick={() => setTipsOpen(true)}
-        className="fixed top-5 right-5 z-30 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#0a1638] text-slate-100 hover:text-white hover:bg-blue-600 border border-blue-500/30 transition-all cursor-pointer shadow-lg"
+        className="fixed top-5 right-5 z-30 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#14141D] text-slate-100 hover:text-white hover:bg-blue-600 border border-blue-500/30 transition-all cursor-pointer shadow-lg"
       >
         <HelpCircle size={15} className="text-blue-400" />
         <span>Tips for Login</span>
@@ -231,7 +231,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
         </header>
 
         {/* FORM CARD - HIGH CONTRAST SOLID DESIGN */}
-        <div className="w-full rounded-2xl border border-[#1e3b7a] bg-[#0a1638] p-6 sm:p-8 shadow-2xl">
+        <div className="w-full rounded-2xl border border-[#2A2A3A] bg-[#14141D] p-6 sm:p-8 shadow-2xl">
           <div className="flex items-center justify-between gap-2 mb-5">
             {portal ? (
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-600/20 text-blue-200 border border-blue-400/40">
@@ -278,7 +278,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                   }}
                   autoComplete="username"
                   aria-invalid={!!error}
-                  className={`w-full h-11 px-3.5 pl-10 rounded-xl bg-[#071129] border text-white placeholder:text-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all ${
+                  className={`w-full h-11 px-3.5 pl-10 rounded-xl bg-[#0F0F16] border text-white placeholder:text-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all ${
                     error ? "border-rose-500 focus:border-rose-400" : "border-slate-500 focus:border-blue-400"
                   }`}
                 />
@@ -314,7 +314,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                   onBlur={() => setCapsLock(false)}
                   autoComplete="current-password"
                   aria-invalid={!!error}
-                  className={`w-full h-11 px-3.5 pl-10 pr-10 rounded-xl bg-[#071129] border text-white placeholder:text-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all ${
+                  className={`w-full h-11 px-3.5 pl-10 pr-10 rounded-xl bg-[#0F0F16] border text-white placeholder:text-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all ${
                     error ? "border-rose-500 focus:border-rose-400" : "border-slate-500 focus:border-blue-400"
                   }`}
                 />
@@ -378,7 +378,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-400 bg-[#071129] text-blue-600 focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                  className="h-4 w-4 rounded border-slate-400 bg-[#0F0F16] text-blue-600 focus:ring-1 focus:ring-blue-500 cursor-pointer"
                 />
                 <span className="text-xs font-semibold text-slate-100 group-hover:text-white transition-colors">
                   Keep me signed in
@@ -470,7 +470,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
             role="dialog"
             aria-modal="true"
             aria-labelledby="tips-title"
-            className="relative z-10 w-full max-w-md bg-[#0a1638] border-l border-[#1e3b7a] shadow-2xl p-6 sm:p-7 flex flex-col justify-between overflow-y-auto animate-in slide-in-from-right duration-250 text-white"
+            className="relative z-10 w-full max-w-md bg-[#14141D] border-l border-[#2A2A3A] shadow-2xl p-6 sm:p-7 flex flex-col justify-between overflow-y-auto animate-in slide-in-from-right duration-250 text-white"
           >
             <div className="space-y-6">
               {/* Header */}
@@ -497,7 +497,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
               </div>
 
               {/* Student Guide */}
-              <div className="p-4 rounded-xl bg-[#071129] border border-slate-700 space-y-3">
+              <div className="p-4 rounded-xl bg-[#0F0F16] border border-slate-700 space-y-3">
                 <div className="flex items-center gap-2 text-sm font-bold text-blue-200">
                   <GraduationCap size={18} className="text-blue-400" />
                   <span>Student Credentials Format</span>
@@ -517,7 +517,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
               </div>
 
               {/* Password Tips */}
-              <div className="p-4 rounded-xl bg-[#071129] border border-slate-700 space-y-3">
+              <div className="p-4 rounded-xl bg-[#0F0F16] border border-slate-700 space-y-3">
                 <div className="flex items-center gap-2 text-sm font-bold text-amber-300">
                   <KeyRound size={17} className="text-amber-400" />
                   <span>Password Rules & Advice</span>
@@ -536,7 +536,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
               </div>
 
               {/* Troubleshooting */}
-              <div className="p-4 rounded-xl bg-[#071129] border border-slate-700 space-y-3">
+              <div className="p-4 rounded-xl bg-[#0F0F16] border border-slate-700 space-y-3">
                 <div className="flex items-center gap-2 text-sm font-bold text-rose-300">
                   <ShieldAlert size={17} className="text-rose-400" />
                   <span>Troubleshooting Common Errors</span>
@@ -572,7 +572,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                 <Link
                   href="/reset"
                   onClick={() => setTipsOpen(false)}
-                  className="w-full py-2.5 px-4 rounded-xl border border-slate-700 bg-[#071129] hover:bg-slate-800 text-slate-200 text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer"
+                  className="w-full py-2.5 px-4 rounded-xl border border-slate-700 bg-[#0F0F16] hover:bg-slate-800 text-slate-200 text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
                     <KeyRound size={14} /> Request Password Reset
@@ -599,7 +599,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
       {/* Role Selection Modal for accounts with multiple roles */}
       {roleModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="bg-[#0a1329] border border-slate-700/90 rounded-2xl max-w-md w-full p-6 text-white shadow-2xl space-y-5">
+          <div className="bg-[#12121A] border border-slate-700/90 rounded-2xl max-w-md w-full p-6 text-white shadow-2xl space-y-5">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-blue-400">
                 Multiple Roles Detected

@@ -1316,7 +1316,7 @@ export default function ExamAttemptPage() {
               <div className="flex items-center justify-between">
                 <h2 className="text-[20px] sm:text-[22px] font-bold text-gray-900 dark:text-slate-100 flex items-center gap-3">
                   Question {currentQuestion} of {questions.length}
-                  {isFlagged && <Flag size={20} className="text-amber-600 fill-amber-600" />}
+                  {isFlagged && <Flag size={20} className="text-purple-400 fill-purple-400" />}
                 </h2>
                 <span className="text-[14px] sm:text-[15px] font-medium text-gray-500 dark:text-slate-400">
                   {q.marks} {q.marks === 1 ? "mark" : "marks"}
@@ -1393,12 +1393,12 @@ export default function ExamAttemptPage() {
                   className={cn(
                     "px-5 sm:px-6 h-12 rounded-lg font-semibold border transition-colors flex items-center gap-2 cursor-pointer",
                     isFlagged
-                      ? "text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 hover:bg-amber-200"
+                      ? "text-purple-800 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800 hover:bg-purple-100"
                       : "text-gray-700 dark:text-slate-300 bg-white dark:bg-slate-900 border-gray-300 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800"
                   )}
                   onClick={handleToggleFlag}
                 >
-                  <Flag className={cn("shrink-0", isFlagged && "fill-amber-700")} size={18} />
+                  <Flag className={cn("shrink-0", isFlagged && "fill-purple-500")} size={18} />
                   <span className="hidden sm:inline">{isFlagged ? "Flagged" : "Flag for review"}</span>
                 </button>
                 <button
@@ -1481,7 +1481,7 @@ export default function ExamAttemptPage() {
                             {p.num}
                             {p.isFlagged && (
                               <div className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center shadow-xs border border-gray-100 dark:border-slate-700">
-                                <Flag size={9} className="text-amber-600 fill-amber-600" />
+                                <Flag size={9} className="text-purple-400 fill-purple-400" />
                               </div>
                             )}
                           </button>
@@ -1517,7 +1517,7 @@ export default function ExamAttemptPage() {
                     {p.num}
                     {p.isFlagged && (
                       <div className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center shadow-xs border border-gray-100 dark:border-slate-700">
-                        <Flag size={9} className="text-amber-600 fill-amber-600" />
+                        <Flag size={9} className="text-purple-400 fill-purple-400" />
                       </div>
                     )}
                   </button>
@@ -1536,7 +1536,7 @@ export default function ExamAttemptPage() {
               </div>
               <div className="flex items-center gap-2.5">
                 <div className="w-4 h-4 bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded relative">
-                  <Flag size={10} className="absolute -top-1 -right-1 text-amber-600 fill-amber-600" />
+                  <Flag size={10} className="absolute -top-1 -right-1 text-purple-400 fill-purple-400" />
                 </div>{" "}
                 Flagged
               </div>
@@ -1702,7 +1702,7 @@ export default function ExamAttemptPage() {
               </div>
               <div>
                 <span className="text-xs text-slate-500 dark:text-slate-400 block font-medium">Flagged</span>
-                <span className="text-lg font-extrabold text-amber-600 dark:text-amber-400">{flaggedCount}</span>
+                <span className="text-lg font-extrabold text-purple-500 dark:text-purple-400">{flaggedCount}</span>
               </div>
             </div>
 

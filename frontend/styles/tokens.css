@@ -1,14 +1,14 @@
 /* ============================================================================
-   BYTE CRAFT — CYBERPUNK TOKEN SYSTEM
+   BYTE CRAFT — NEON DUALITY TOKEN SYSTEM  (cyberpunk + skeuomorphism)
    ----------------------------------------------------------------------------
    Two depths of the same dark identity:
-     • deep navy  — the default look (:root, and html.navy when toggled)
-     • space black — the deeper variant (html.dark without .navy)
-   Text is white for headings and warm cream for body copy so the dark
-   surfaces stay soft. Status colours are neon-tuned so they glow the way a
-   cyberpunk console does.
+     • carbon — the default look (:root, and html.navy when toggled)
+     • ink    — the deeper variant (html.dark without .navy)
+   Surfaces are neutral ink (never blue-black), text is cool white, and the
+   accent family is electric cyan with magenta for highlights — the canonical
+   cyberpunk pairing. Buttons are bright cyan fills carrying near-black labels.
 
-   The whole app renders dark: role-theme.tsx always puts `.dark` on <html>
+   The whole app renders dark: role-theme.tsx puts `.dark` on the theme scope
    and adds `.navy` for the lighter depth, so Tailwind's `dark:` variant and
    every `.dark` rescue rule in app/globals.css are always in force.
 
@@ -16,110 +16,78 @@
    text rescues in app/globals.css win over these tokens, so both are audited).
    Normal text targets AAA (7:1), UI/icons AA (3:1), button labels AA (4.5:1):
 
-     role                navy            space black
-     headings  #FFFDF7   15.71 AAA       17.71 AAA   (on card)
-     body      #D8D1C0   10.50 AAA       11.84 AAA   (on card)
-     secondary #C3BCAC    8.45 AAA        9.53 AAA   (on card)
-     muted     #A6B6CE    7.76 AAA        8.75 AAA   (on card; 8.83/9.84 on page)
-     icons     #8FA0B8    6.00 AA         6.77 AA
-     white on primary btn 4.64 AA         4.55 AA
-     rail label           10.18 AAA       12.70 AAA
-     status inks on tints 10.91 / 12.39 / 9.02 — all AAA
-     cyan link #7DD3FC    9.58 AAA       10.81 AAA
+     (both depths share card #14141D; pages differ: carbon #0A0A11, ink #07070C)
+
+     role                on card         verdict
+     headings  #FAFAFF   17.59           AAA
+     body      #DEDEE8   13.70           AAA
+     secondary #C7C7D6   10.95           AAA
+     muted     #A8A8B8    7.81           AAA   (on page 8.42 / 8.57)
+     icons     #8A8A9E    5.41           AA (3:1)
+     accent    #22D3EE   10.13           AAA   (text-blue-600 rescue; 10.9/11.1 on page)
+     cyan fill #22D3EE + near-black label #061018  10.61  AAA (button)
+     hover     #67E8F9 + #061018  13.23   AAA · press #06B6D4 + #061018  7.90 AAA
+     rail label #CFFAFE on rail #082B33  13.36  AAA
+     status inks on tints: success #34D399 9.54 · warning #FBBF24 9.24 · danger #FB7185 7.16 — AAA
+     magenta highlight #E879F9 on card  7.44  AAA
    ============================================================================ */
 
 :root {
   color-scheme: dark;
 
-  --theme-white: #101f49;
+  --theme-white: #14141D;
 
-  --color-blue-50: #0c1b40;
-  --color-blue-100: #cfe4ff;
-  --color-blue-200: #a5c9ff;
-  --color-blue-300: #7fb0ff;
-  --color-blue-500: #4c8dff;
-  --color-blue-600: #2c6bf5;
-  --color-blue-700: #1f55d6;
-  --color-blue-800: #17409f;
-  --color-blue-900: #0f2b6e;
-  --color-blue-950: #0a1d4e;
+  /* Blue ramp → electric cyan. Names stay `blue-*` so every utility in the
+     app (bg-blue-600 buttons, ring-blue-500 focus, border-blue-200, text-blue-*)
+     flips to cyan without touching a single component. 100/200 stay light:
+     they are rail text on the permanently dark rail. */
+  --color-blue-50: #04141A;
+  --color-blue-100: #CFFAFE;
+  --color-blue-200: #A5F3FC;
+  --color-blue-300: #8AEFFB;
+  --color-blue-400: #4FDFF4;
+  --color-blue-500: #67E8F9;
+  --color-blue-600: #22D3EE;
+  --color-blue-700: #06B6D4;
+  --color-blue-800: #0E7490;
+  --color-blue-900: #082B33;
+  --color-blue-950: #05181D;
 
-  --color-gray-50: #0a1430;
-  --color-gray-100: #0e1b3e;
-  --color-gray-200: #1e3160;
-  --color-gray-300: #2c4479;
-  --color-gray-400: #8fa3c9;
-  --color-gray-500: #a6b6ce;
-  --color-gray-600: #c3bcac;
-  --color-gray-700: #e8e1d0;
-  --color-gray-800: #f3eee1;
-  --color-gray-900: #fffdf7;
-
-  --color-slate-50: #0e1b3e;
-  --color-slate-100: #152449;
-  --color-slate-200: #1b2c57;
-  --color-slate-300: #2c4479;
-  --color-slate-400: #93a7ce;
-  --color-slate-500: #afc0e0;
-  --color-slate-600: #9fb0c9;
-  --color-slate-700: #1c2c52;
-  --color-slate-800: #16234a;
-  --color-slate-900: #0a1430;
-
-  --color-success: #4ade80;
-  --color-success-tint: #0f2a1e;
-  --color-success-ink: #86efac;
-  --color-warning: #fbbf24;
-  --color-warning-tint: #2e230a;
-  --color-warning-ink: #fde68a;
-  --color-danger: #f87171;
-  --color-danger-tint: #2e1414;
-  --color-danger-ink: #fca5a5;
-
-  --shadow-float: 0 10px 30px rgba(2, 6, 18, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.1);
-
-  /* ── Deep navy palette (default) ─────────────────────────────────────── */
-  --theme-white: #101f49; /* card / panel surface */
-
-  /* Blue ramp → electric azure. blue-100/200 stay light on purpose: they are
-     sidebar text on the permanently dark rail. */
-  --color-blue-50: #0c1b40;
-  --color-blue-100: #cfe4ff;
-  --color-blue-200: #a5c9ff;
-  --color-blue-300: #7fb0ff;
-  --color-blue-500: #4c8dff;
-  --color-blue-600: #2c6bf5;
-  --color-blue-700: #1f55d6;
-  --color-blue-800: #17409f;
-  --color-blue-900: #0f2b6e;
-  --color-blue-950: #0a1d4e;
-
-  /* Gray ramp doubles as the text ramp: headings white, body cream,
-     muted cool-blue. 400/600/800 must live here (see note in git history:
+  /* Gray ramp doubles as the text ramp: cool white headings, neutral body,
+     muted #A8A8B8. 400/600/800 must live here (see note in git history:
      bare self-references inside @theme are invalid at computed-value time). */
-  --color-gray-50: #0a1430; /* page */
-  --color-gray-100: #0e1b3e; /* subtle fill */
-  --color-gray-200: #1e3160; /* borders */
-  --color-gray-300: #2c4479; /* strong borders */
-  --color-gray-400: #8fa3c9; /* icons */
-  --color-gray-500: #a6b6ce; /* muted text */
-  --color-gray-600: #c3bcac; /* secondary — cream */
-  --color-gray-700: #e8e1d0; /* body — cream */
-  --color-gray-800: #f3eee1;
-  --color-gray-900: #fffdf7; /* headings — warm white */
+  --color-gray-50: #0A0A11; /* page */
+  --color-gray-100: #12121A; /* subtle fill */
+  --color-gray-200: #20202C; /* borders */
+  --color-gray-300: #2C2C3C; /* strong borders */
+  --color-gray-400: #8A8A9E; /* icons */
+  --color-gray-500: #A8A8B8; /* muted text */
+  --color-gray-600: #C7C7D6; /* secondary */
+  --color-gray-700: #DEDEE8; /* body */
+  --color-gray-800: #EFEFF6;
+  --color-gray-900: #FAFAFF; /* headings */
 
-  /* Status: neon-tuned, dark tints, glowing inks. */
-  --color-success: #4ade80;
-  --color-success-tint: #0f2a1e;
-  --color-success-ink: #86efac;
+  --color-slate-50: #0F0F16;
+  --color-slate-100: #14141D;
+  --color-slate-200: #1A1A24;
+  --color-slate-300: #242432;
+  --color-slate-400: #9A9AAE;
+  --color-slate-500: #AFB0C2;
+  --color-slate-600: #A8A8B8;
+  --color-slate-700: #171722;
+  --color-slate-800: #12121A;
+  --color-slate-900: #0A0A11;
 
-  --color-warning: #fbbf24;
-  --color-warning-tint: #2e230a;
-  --color-warning-ink: #fde68a;
-
-  --color-danger: #f87171;
-  --color-danger-tint: #2e1414;
-  --color-danger-ink: #fca5a5;
+  /* Status: neon-tuned, dark tints, glowing inks (Neon Duality). */
+  --color-success: #34D399;
+  --color-success-tint: #06180F;
+  --color-success-ink: #34D399;
+  --color-warning: #FBBF24;
+  --color-warning-tint: #2E230A;
+  --color-warning-ink: #FBBF24;
+  --color-danger: #FB7185;
+  --color-danger-tint: #190A0C;
+  --color-danger-ink: #FDA4AF;
 
   /* Border Radius */
   --radius-sm: 6px;
@@ -127,7 +95,7 @@
   --radius-lg: 12px;
 
   /* Box Shadow — deep lift with a faint cyan rim (neon spill). */
-  --shadow-float: 0 10px 30px rgba(2, 6, 18, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.1);
+  --shadow-float: 0 10px 30px rgba(3, 6, 12, 0.55), 0 0 0 1px rgba(34, 211, 238, 0.14);
 }
 
 /* ============================================================================
@@ -138,167 +106,175 @@
    every `bg-gray-50` / `text-gray-900` / `border-blue-200` in the app compiles
    to `var(--color-*)` and resolves *here*.
 
-   role-theme.tsx always places `.dark` on <html> (and on the scope wrapper);
-   `.navy` is added for the lighter depth. `.dark.navy` therefore outranks
-   `.dark` wherever both match.
+   role-theme.tsx always places `.dark` on the theme scope; `.navy` is added
+   for the lighter depth. `.dark.navy` therefore outranks `.dark` wherever both
+   match.
    ============================================================================ */
 
 /* ----------------------------------------------------------------------------
-   Deep navy — identical values to :root, re-declared so they outrank `.dark`
+   Carbon — identical values to :root, re-declared so they outrank `.dark`
    when both classes sit on the same element.
    ---------------------------------------------------------------------------- */
 .dark.navy {
-  --theme-white: #101f49;
+  --theme-white: #14141D;
 
-  --color-blue-50: #0c1b40;
-  --color-blue-100: #cfe4ff;
-  --color-blue-200: #a5c9ff;
-  --color-blue-300: #7fb0ff;
-  --color-blue-500: #4c8dff;
-  --color-blue-600: #2c6bf5;
-  --color-blue-700: #1f55d6;
-  --color-blue-800: #17409f;
-  --color-blue-900: #0f2b6e;
-  --color-blue-950: #0a1d4e;
+  --color-blue-50: #04141A;
+  --color-blue-100: #CFFAFE;
+  --color-blue-200: #A5F3FC;
+  --color-blue-300: #8AEFFB;
+  --color-blue-400: #4FDFF4;
+  --color-blue-500: #67E8F9;
+  --color-blue-600: #22D3EE;
+  --color-blue-700: #06B6D4;
+  --color-blue-800: #0E7490;
+  --color-blue-900: #082B33;
+  --color-blue-950: #05181D;
 
-  --color-gray-50: #0a1430;
-  --color-gray-100: #0e1b3e;
-  --color-gray-200: #1e3160;
-  --color-gray-300: #2c4479;
-  --color-gray-400: #8fa3c9;
-  --color-gray-500: #a6b6ce;
-  --color-gray-600: #c3bcac;
-  --color-gray-700: #e8e1d0;
-  --color-gray-800: #f3eee1;
-  --color-gray-900: #fffdf7;
+  --color-gray-50: #0A0A11;
+  --color-gray-100: #12121A;
+  --color-gray-200: #20202C;
+  --color-gray-300: #2C2C3C;
+  --color-gray-400: #8A8A9E;
+  --color-gray-500: #A8A8B8;
+  --color-gray-600: #C7C7D6;
+  --color-gray-700: #DEDEE8;
+  --color-gray-800: #EFEFF6;
+  --color-gray-900: #FAFAFF;
 
-  --color-slate-50: #0e1b3e;
-  --color-slate-100: #152449;
-  --color-slate-200: #1b2c57;
-  --color-slate-300: #2c4479;
-  --color-slate-400: #93a7ce;
-  --color-slate-500: #afc0e0;
-  --color-slate-600: #9fb0c9;
-  --color-slate-700: #1c2c52;
-  --color-slate-800: #16234a;
-  --color-slate-900: #0a1430;
+  --color-slate-50: #0F0F16;
+  --color-slate-100: #14141D;
+  --color-slate-200: #1A1A24;
+  --color-slate-300: #242432;
+  --color-slate-400: #9A9AAE;
+  --color-slate-500: #AFB0C2;
+  --color-slate-600: #A8A8B8;
+  --color-slate-700: #171722;
+  --color-slate-800: #12121A;
+  --color-slate-900: #0A0A11;
 
-  --color-success: #4ade80;
-  --color-success-tint: #0f2a1e;
-  --color-success-ink: #86efac;
-  --color-warning: #fbbf24;
-  --color-warning-tint: #2e230a;
-  --color-warning-ink: #fde68a;
-  --color-danger: #f87171;
-  --color-danger-tint: #2e1414;
-  --color-danger-ink: #fca5a5;
+  --color-success: #34D399;
+  --color-success-tint: #06180F;
+  --color-success-ink: #34D399;
+  --color-warning: #FBBF24;
+  --color-warning-tint: #2E230A;
+  --color-warning-ink: #FBBF24;
+  --color-danger: #FB7185;
+  --color-danger-tint: #190A0C;
+  --color-danger-ink: #FDA4AF;
 
-  --shadow-float: 0 10px 30px rgba(2, 6, 18, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.1);
+  --shadow-float: 0 10px 30px rgba(3, 6, 12, 0.55), 0 0 0 1px rgba(34, 211, 238, 0.14);
 }
 
 /* ----------------------------------------------------------------------------
-   Space black — the deep variant.
-   Same architecture as the navy scope: blue-tinted near-black page, navy
-   cards, cream body text, neon status. Contrast targets stay AAA for the
-   text ramp (white/cream on #04060D is >15:1).
+   Ink — the deep variant.
+   Same cyan ramp; the depth comes from the surfaces: page drops to #07070C,
+   fills to #0D0D14, cards stay the #14141D panel from the direction spec.
    ---------------------------------------------------------------------------- */
 .dark {
   color-scheme: dark;
 
-  --theme-white: #0c1530; /* card surface */
+  --theme-white: #14141D; /* card / panel surface */
 
-  /* Blue ramp → cyan-forward. 100/200 stay light for rail text. */
-  --color-blue-50: #081428;
-  --color-blue-100: #cff4ff;
-  --color-blue-200: #a5e5ff;
-  --color-blue-300: #6fd3ff;
-  --color-blue-500: #38bdf8;
-  --color-blue-600: #1a72e8;
-  --color-blue-700: #1560d8;
-  --color-blue-800: #123056;
-  --color-blue-900: #0c1e40;
-  --color-blue-950: #07142c;
+  --color-blue-50: #04141A;
+  --color-blue-100: #CFFAFE;
+  --color-blue-200: #A5F3FC;
+  --color-blue-300: #8AEFFB;
+  --color-blue-400: #4FDFF4;
+  --color-blue-500: #67E8F9;
+  --color-blue-600: #22D3EE;
+  --color-blue-700: #06B6D4;
+  --color-blue-800: #0E7490;
+  --color-blue-900: #082B33;
+  --color-blue-950: #05181D;
 
-  /* Gray/text ramp: white headings, cream body. */
-  --color-gray-50: #04060d; /* page — space black */
-  --color-gray-100: #0a1122;
-  --color-gray-200: #182648;
-  --color-gray-300: #243a6b;
-  --color-gray-400: #7e90b4;
-  --color-gray-500: #98a9c8;
-  --color-gray-600: #c5beae;
-  --color-gray-700: #eae3d3;
-  --color-gray-800: #f4efe3;
-  --color-gray-900: #fffdf7;
+  /* Gray/text ramp: cool white headings, neutral body. */
+  --color-gray-50: #07070C; /* page — ink */
+  --color-gray-100: #0D0D14;
+  --color-gray-200: #1B1B26;
+  --color-gray-300: #262633;
+  --color-gray-400: #8A8A9E;
+  --color-gray-500: #A8A8B8;
+  --color-gray-600: #C7C7D6;
+  --color-gray-700: #DEDEE8;
+  --color-gray-800: #EFEFF6;
+  --color-gray-900: #FAFAFF;
 
-  /* slate: card/table/pill ramp adopted by the themed pages. 600–800 stay
-     near-stock — they only appear on panels that are already dark. */
-  --color-slate-50: #0a1122;
-  --color-slate-100: #101a33;
-  --color-slate-200: #16223f;
-  --color-slate-300: #243a6b;
-  --color-slate-400: #8a9cbf;
-  --color-slate-500: #a3b2d0;
-  --color-slate-600: #9cadcb;
-  --color-slate-700: #1a2949;
-  --color-slate-800: #141f3c;
-  --color-slate-900: #070c1a;
+  /* slate: card/table/pill ramp adopted by the themed pages. */
+  --color-slate-50: #0D0D14;
+  --color-slate-100: #12121A;
+  --color-slate-200: #171722;
+  --color-slate-300: #21212E;
+  --color-slate-400: #9A9AAE;
+  --color-slate-500: #AFB0C2;
+  --color-slate-600: #A8A8B8;
+  --color-slate-700: #141420;
+  --color-slate-800: #101018;
+  --color-slate-900: #07070C;
 
-  --color-indigo-50: #141b3d;
-  --color-indigo-100: #1c244c;
-  --color-indigo-200: #2a3468;
-  --color-indigo-800: #c7d2fe;
-  --color-emerald-400: #4ade80;
+  --color-indigo-50: #26102A;
+  --color-indigo-100: #34163A;
+  --color-indigo-200: #4A214F;
+  --color-indigo-800: #F5D0FE;
+  --color-emerald-400: #34D399;
 
-  --color-sky-50: #0a1e38;
-  --color-sky-100: #0f2a4c;
-  --color-sky-200: #163a6b;
-  --color-sky-300: #1f4f91;
+  --color-sky-50: #07222B;
+  --color-sky-100: #0A303C;
+  --color-sky-200: #0F414F;
+  --color-sky-300: #14505F;
 
-  --color-violet-50: #1d1636;
-  --color-violet-100: #291e4a;
-  --color-violet-200: #3a2b64;
+  --color-violet-50: #26102A;
+  --color-violet-100: #34163A;
+  --color-violet-200: #4A214F;
+  --color-violet-400: #E879F9;
+  --color-violet-500: #D946EF;
 
   /* Status family fills (red/rose/amber/orange/green/emerald/purple). Only
      fill/border shades live here; matching ink shades are lifted by the
      class-name rules in app/globals.css. */
-  --color-red-50: #2a1416;
-  --color-red-200: #4e2226;
+  --color-red-50: #2A1416;
+  --color-red-200: #4E2226;
   --color-red-300: #602528;
 
-  --color-rose-50: #2c1420;
-  --color-rose-100: #3a1b2a;
+  --color-rose-50: #2C1420;
+  --color-rose-100: #3A1B2A;
   --color-rose-200: #522438;
-  --color-rose-300: #6b2844;
+  --color-rose-300: #6B2844;
 
-  --color-amber-50: #2a2210;
-  --color-amber-100: #382d14;
-  --color-amber-300: #4a3814;
-  --color-orange-100: #3a2413;
+  --color-amber-50: #2A2210;
+  --color-amber-100: #382D14;
+  --color-amber-300: #4A3814;
+  --color-orange-100: #3A2413;
 
-  --color-green-50: #12291b;
-  --color-green-100: #16361f;
-  --color-green-200: #1f4a2e;
+  --color-green-50: #12291B;
+  --color-green-100: #16361F;
+  --color-green-200: #1F4A2E;
 
-  --color-emerald-50: #0f2a1e;
-  --color-emerald-100: #153826;
-  --color-emerald-200: #1e4a32;
-  --color-emerald-300: #1e4d34;
+  --color-emerald-50: #06180F;
+  --color-emerald-100: #0A2418;
+  --color-emerald-200: #103424;
+  --color-emerald-300: #14402C;
 
-  --color-purple-50: #241a38;
-  --color-purple-200: #3a2a57;
+  /* Purple family → magenta (highlights, flags, stat accents). */
+  --color-purple-50: #2A0F2B;
+  --color-purple-100: #3A1640;
+  --color-purple-200: #4A1B4F;
+  --color-purple-300: #F0ABFC;
+  --color-purple-400: #E879F9;
+  --color-purple-500: #D946EF;
+  --color-purple-700: #C026D3;
+  --color-purple-800: #5B1F56;
+  --color-purple-900: #3A1038;
+  --color-purple-950: #1F0B23;
 
-  --color-success: #4ade80;
-  --color-success-tint: #0f2a1e;
-  --color-success-ink: #86efac;
+  --color-success: #34D399;
+  --color-success-tint: #06180F;
+  --color-success-ink: #34D399;
+  --color-warning: #FBBF24;
+  --color-warning-tint: #2E230A;
+  --color-warning-ink: #FBBF24;
+  --color-danger: #FB7185;
+  --color-danger-tint: #190A0C;
+  --color-danger-ink: #FDA4AF;
 
-  --color-warning: #fbbf24;
-  --color-warning-tint: #2e230a;
-  --color-warning-ink: #fde68a;
-
-  --color-danger: #f87171;
-  --color-danger-tint: #2e1414;
-  --color-danger-ink: #fca5a5;
-
-  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(56, 189, 248, 0.08);
+  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(34, 211, 238, 0.12);
 }
