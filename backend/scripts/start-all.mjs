@@ -1,5 +1,5 @@
 /**
- * Unified Production Entrypoint for LASUSTECH CBT
+ * Unified Production Entrypoint for Byte Craft CBT
  * 
  * Runs the REST API, Realtime WebSocket Server, and Background Worker
  * together inside a SINGLE service/container to prevent server overload,

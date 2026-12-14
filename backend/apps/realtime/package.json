@@ -1,5 +1,5 @@
 {
-  "name": "@lasustech-cbt/realtime",
+  "name": "@bytecraft/realtime",
   "version": "1.0.0",
   "scripts": {
     "dev": "node -r ../../node_modules/ts-node/register/transpile-only.js src/main.ts"

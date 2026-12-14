@@ -8,13 +8,37 @@ const REALTIME_URL =
 
 let socketInstance: Socket | null = null;
 
+/**
+ * The realtime gateway fails closed: it rejects any connection without a
+ * valid HS256 JWT. Signed-in admins/students carry `accessToken` in
+ * localStorage; public-exam candidates carry a `PUBLIC_ATTEMPT` token in
+ * sessionStorage under a `public-exam:*` key (see lib/publicExamClient).
+ */
+function resolveSocketToken(): string | null {
+  const session = localStorage.getItem("accessToken");
+  if (session) return session;
+  try {
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const key = sessionStorage.key(i);
+      if (!key || !key.startsWith("public-exam:")) continue;
+      const raw = sessionStorage.getItem(key);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw) as { token?: unknown };
+      if (typeof parsed?.token === "string" && parsed.token) return parsed.token;
+    }
+  } catch {
+    // Malformed entries are ignored; connection fails closed as before.
+  }
+  return null;
+}
+
 export function getRealtimeSocket(): Socket {
   if (typeof window === "undefined") {
     return null as unknown as Socket;
   }
 
   if (!socketInstance) {
-    const token = localStorage.getItem("accessToken");
+    const token = resolveSocketToken();
 
     socketInstance = io(REALTIME_URL, {
       auth: { token },
@@ -40,8 +64,8 @@ export function getRealtimeSocket(): Socket {
     });
   }
 
-  // Update auth token if it changed
-  const currentToken = localStorage.getItem("accessToken");
+  // Update auth token if it changed (session login or attempt token minted)
+  const currentToken = resolveSocketToken();
   if (socketInstance.auth && typeof socketInstance.auth === "object") {
     (socketInstance.auth as any).token = currentToken;
   }

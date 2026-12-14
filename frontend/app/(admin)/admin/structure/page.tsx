@@ -36,25 +36,25 @@ interface Programme {
   active: boolean;
 }
 
-interface Department {
+interface Module {
   id: string;
   code: string;
   name: string;
-  headName: string | null;
-  collegeId: string;
+  leadName: string | null;
+  trackId: string;
   courseCount: number;
   userCount: number;
   programmes: Programme[];
   active: boolean;
 }
 
-interface College {
+interface Track {
   id: string;
   code: string;
   name: string;
-  dean: string | null;
+  lead: string | null;
   active: boolean;
-  departments: Department[];
+  modules: Module[];
 }
 
 interface Course {
@@ -65,16 +65,16 @@ interface Course {
   level: number;
   semester: "FIRST" | "SECOND";
   active: boolean;
-  departmentId: string;
-  lecturers: { id: string; names: string }[];
+  moduleId: string;
+  leads: { id: string; names: string }[];
 }
 
-interface LecturerUser {
+interface LeadUser {
   id: string;
   names: string;
 }
 
-type DeptForm = { name: string; code: string; headName: string };
+type DeptForm = { name: string; code: string; leadName: string };
 type ProgForm = { name: string; code: string; award: string; durationYears: string };
 type CourseForm = {
   code: string;
@@ -83,10 +83,10 @@ type CourseForm = {
   level: string;
   semester: "FIRST" | "SECOND";
   active: boolean;
-  lecturerIds: string[];
+  leadIds: string[];
 };
 
-const emptyDept: DeptForm = { name: "", code: "", headName: "" };
+const emptyDept: DeptForm = { name: "", code: "", leadName: "" };
 const emptyProg: ProgForm = { name: "", code: "", award: "B.Sc.", durationYears: "4" };
 const emptyCourse: CourseForm = {
   code: "",
@@ -95,7 +95,7 @@ const emptyCourse: CourseForm = {
   level: "100",
   semester: "FIRST",
   active: true,
-  lecturerIds: [],
+  leadIds: [],
 };
 
 const semLabel = (s: Course["semester"]) => (s === "FIRST" ? "1st" : "2nd");
@@ -103,62 +103,62 @@ const semLabel = (s: Course["semester"]) => (s === "FIRST" ? "1st" : "2nd");
 export default function AcademicStructure() {
   const action = useAction();
 
-  const { data: structure = [], loading, error, reload } = useApi<College[]>("/admin/structure");
+  const { data: structure = [], loading, error, reload } = useApi<Track[]>("/admin/structure");
 
-  const [selectedCollegeId, setSelectedCollegeId] = useState<string>("");
+  const [selectedTrackId, setSelectedTrackId] = useState<string>("");
   const [selectedDeptId, setSelectedDeptId] = useState<string>("");
   const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
   const [showArchived, setShowArchived] = useState(false);
 
-  const currentCollege =
-    structure.find((c) => c.id === selectedCollegeId) ??
+  const currentTrack =
+    structure.find((c) => c.id === selectedTrackId) ??
     structure.find((c) => c.active) ??
     structure[0];
   const currentDept =
-    currentCollege?.departments.find((d) => d.id === selectedDeptId) ??
-    currentCollege?.departments.find((d) => d.active) ??
-    currentCollege?.departments[0];
+    currentTrack?.modules.find((d) => d.id === selectedDeptId) ??
+    currentTrack?.modules.find((d) => d.active) ??
+    currentTrack?.modules[0];
 
   // Pick sensible defaults once data arrives (or after a delete changes the tree).
   useEffect(() => {
     if (!structure.length) return;
-    if (!structure.some((c) => c.id === selectedCollegeId)) {
+    if (!structure.some((c) => c.id === selectedTrackId)) {
       const first = structure.find((c) => c.active) ?? structure[0];
-      setSelectedCollegeId(first.id);
+      setSelectedTrackId(first.id);
       setSelectedDeptId(
-        first.departments.find((d) => d.active)?.id ?? first.departments[0]?.id ?? "",
+        first.modules.find((d) => d.active)?.id ?? first.modules[0]?.id ?? "",
       );
     }
-  }, [structure, selectedCollegeId]);
+  }, [structure, selectedTrackId]);
 
   useEffect(() => {
-    if (!currentCollege) return;
-    if (selectedDeptId && !currentCollege.departments.some((d) => d.id === selectedDeptId)) {
+    if (!currentTrack) return;
+    if (selectedDeptId && !currentTrack.modules.some((d) => d.id === selectedDeptId)) {
       const first =
-        currentCollege.departments.find((d) => d.active) ?? currentCollege.departments[0];
+        currentTrack.modules.find((d) => d.active) ?? currentTrack.modules[0];
       setSelectedDeptId(first?.id ?? "");
     }
-  }, [currentCollege, selectedDeptId]);
+  }, [currentTrack, selectedDeptId]);
 
   // Hiding archived rows must not leave the right pane looking at one, since
   // its restore control lives in the tree.
   useEffect(() => {
     if (showArchived) return;
-    if (currentCollege && !currentCollege.active) {
-      setSelectedCollegeId("");
+    if (currentTrack && !currentTrack.active) {
+      setSelectedTrackId("");
       setSelectedDeptId("");
       setSelectedLevel(null);
     } else if (currentDept && !currentDept.active) {
       setSelectedDeptId("");
       setSelectedLevel(null);
     }
-  }, [showArchived, currentCollege, currentDept]);
+  }, [showArchived, currentTrack, currentDept]);
 
-  // Courses for the selected department, filtered by level.
+  // Courses for the selected module, filtered by level.
   const courseQuery = currentDept
-    ? `/admin/courses?departmentId=${currentDept.id}${selectedLevel ? `&level=${selectedLevel}` : ""}`
+    ? `/admin/courses?moduleId=${currentDept.id}${selectedLevel ? `&level=${selectedLevel}` : ""}`
     : null;
   const {
     data: courses = [],
@@ -167,9 +167,9 @@ export default function AcademicStructure() {
     reload: reloadCourses,
   } = useApi<Course[]>(courseQuery);
 
-  // Active lecturers, for the course assignment control.
-  const { data: lecturerUsers = [] } = useApi<LecturerUser[]>(
-    "/admin/users?role=LECTURER&pageSize=200",
+  // Active leads, for the course assignment control.
+  const { data: leadUsers = [] } = useApi<LeadUser[]>(
+    "/admin/users?role=ADMIN&pageSize=200",
   );
 
   const reloadAll = async () => {
@@ -177,18 +177,18 @@ export default function AcademicStructure() {
   };
 
   // Modals.
-  const [collegeOpen, setCollegeOpen] = useState(false);
+  const [trackOpen, setTrackOpen] = useState(false);
   const [deptModal, setDeptModal] = useState<"add" | "edit" | null>(null);
   const [progOpen, setProgOpen] = useState(false);
   const [courseModal, setCourseModal] = useState<"add" | "edit" | null>(null);
   const [activeCourse, setActiveCourse] = useState<Course | null>(null);
   const [activeProgramme, setActiveProgramme] = useState<Programme | null>(null);
-  const [activeCollege, setActiveCollege] = useState<College | null>(null);
+  const [activeTrack, setActiveTrack] = useState<Track | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<
-    "course" | "department" | "programme" | "college" | null
+    "course" | "module" | "programme" | "track" | null
   >(null);
 
-  const [collegeForm, setCollegeForm] = useState({ name: "", code: "", dean: "" });
+  const [trackForm, setTrackForm] = useState({ name: "", code: "", lead: "" });
   const [deptForm, setDeptForm] = useState<DeptForm>(emptyDept);
   const [progForm, setProgForm] = useState<ProgForm>(emptyProg);
   const [courseForm, setCourseForm] = useState<CourseForm>(emptyCourse);
@@ -206,7 +206,7 @@ export default function AcademicStructure() {
     let count = 0;
     for (const c of structure) {
       if (!c.active) count++;
-      for (const d of c.departments) {
+      for (const d of c.modules) {
         if (!d.active) count++;
         for (const p of d.programmes) if (!p.active) count++;
       }
@@ -214,13 +214,13 @@ export default function AcademicStructure() {
     return count;
   }, [structure]);
 
-  const visibleColleges = useMemo(() => {
+  const visibleTracks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const matches = (c: College) =>
+    const matches = (c: Track) =>
       !q ||
       c.name.toLowerCase().includes(q) ||
       c.code.toLowerCase().includes(q) ||
-      c.departments.some(
+      c.modules.some(
         (d) =>
           d.name.toLowerCase().includes(q) ||
           d.code.toLowerCase().includes(q) ||
@@ -231,7 +231,7 @@ export default function AcademicStructure() {
       .filter((c) => (showArchived || c.active) && matches(c))
       .map((c) => ({
         ...c,
-        departments: c.departments
+        modules: c.modules
           .filter((d) => showArchived || d.active)
           .map((d) => ({
             ...d,
@@ -240,28 +240,28 @@ export default function AcademicStructure() {
       }));
   }, [structure, searchQuery, showArchived]);
 
-  // ---------- college ----------
-  const handleCreateCollege = async (e: React.FormEvent) => {
+  // ---------- track ----------
+  const handleCreateTrack = async (e: React.FormEvent) => {
     e.preventDefault();
-    await action.run<College>("/admin/colleges", {
+    await action.run<Track>("/admin/tracks", {
       method: "POST",
       body: JSON.stringify({
-        code: collegeForm.code,
-        name: collegeForm.name,
-        dean: collegeForm.dean || null,
+        code: trackForm.code,
+        name: trackForm.name,
+        lead: trackForm.lead || null,
       }),
-      success: `College ${collegeForm.name} created`,
+      success: `Track ${trackForm.name} created`,
       onSuccess: () => {
-        setCollegeOpen(false);
-        setCollegeForm({ name: "", code: "", dean: "" });
+        setTrackOpen(false);
+        setTrackForm({ name: "", code: "", lead: "" });
         void reload();
       },
     });
   };
 
-  // ---------- department ----------
+  // ---------- module ----------
   const openAddDept = () => {
-    if (!currentCollege || !currentCollege.active) return;
+    if (!currentTrack || !currentTrack.active) return;
     setDeptForm(emptyDept);
     setDeptModal("add");
   };
@@ -271,26 +271,26 @@ export default function AcademicStructure() {
     setDeptForm({
       name: currentDept.name,
       code: currentDept.code,
-      headName: currentDept.headName ?? "",
+      leadName: currentDept.leadName ?? "",
     });
     setDeptModal("edit");
   };
 
   const handleSaveDept = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentCollege) return;
-    if (deptModal === "add" && !currentCollege.active) return;
+    if (!currentTrack) return;
+    if (deptModal === "add" && !currentTrack.active) return;
     const body = {
-      collegeId: currentCollege.id,
+      trackId: currentTrack.id,
       code: deptForm.code,
       name: deptForm.name,
-      headName: deptForm.headName || null,
+      leadName: deptForm.leadName || null,
     };
-    const path = deptModal === "edit" && currentDept ? `/admin/departments/${currentDept.id}` : "/admin/departments";
-    await action.run<Department>(path, {
+    const path = deptModal === "edit" && currentDept ? `/admin/modules/${currentDept.id}` : "/admin/modules";
+    await action.run<Module>(path, {
       method: deptModal === "edit" ? "PATCH" : "POST",
-      body: JSON.stringify(deptModal === "edit" ? { code: body.code, name: body.name, headName: body.headName } : body),
-      success: deptModal === "edit" ? `Department ${deptForm.name} updated` : `Department ${deptForm.name} created`,
+      body: JSON.stringify(deptModal === "edit" ? { code: body.code, name: body.name, leadName: body.leadName } : body),
+      success: deptModal === "edit" ? `Module ${deptForm.name} updated` : `Module ${deptForm.name} created`,
       onSuccess: () => {
         setDeptModal(null);
         setDeptForm(emptyDept);
@@ -306,7 +306,7 @@ export default function AcademicStructure() {
     await action.run<Programme>("/admin/programmes", {
       method: "POST",
       body: JSON.stringify({
-        departmentId: currentDept.id,
+        moduleId: currentDept.id,
         code: progForm.code,
         name: progForm.name,
         award: progForm.award,
@@ -338,7 +338,7 @@ export default function AcademicStructure() {
       level: String(course.level),
       semester: course.semester,
       active: course.active,
-      lecturerIds: course.lecturers.map((l) => l.id),
+      leadIds: course.leads.map((l) => l.id),
     });
     setCourseModal("edit");
   };
@@ -348,14 +348,14 @@ export default function AcademicStructure() {
     if (!currentDept) return;
     if (courseModal === "add" && !currentDept.active) return;
     const body = {
-      departmentId: currentDept.id,
+      moduleId: currentDept.id,
       code: courseForm.code,
       title: courseForm.title,
       units: Number(courseForm.units),
       level: Number(courseForm.level),
       defaultSemester: courseForm.semester,
       active: courseForm.active,
-      lecturerIds: courseForm.lecturerIds,
+      leadIds: courseForm.leadIds,
     };
     const editing = courseModal === "edit" && activeCourse;
     await action.run<Course>(editing ? `/admin/courses/${activeCourse.id}` : "/admin/courses", {
@@ -373,16 +373,16 @@ export default function AcademicStructure() {
 
   // ---------- archive / restore ----------
   // Archiving is reversible and non-cascading: it only hides the record, so a
-  // discontinued college/department/programme keeps its history and can come
+  // discontinued track/module/programme keeps its history and can come
   // back exactly as it was.
-  const setCollegeActive = async (college: College, active: boolean) => {
-    await action.run<College>(`/admin/colleges/${college.id}`, {
+  const setTrackActive = async (track: Track, active: boolean) => {
+    await action.run<Track>(`/admin/tracks/${track.id}`, {
       method: "PATCH",
       body: JSON.stringify({ active }),
-      success: `College ${college.name} ${active ? "restored" : "archived"}`,
+      success: `Track ${track.name} ${active ? "restored" : "archived"}`,
       onSuccess: () => {
-        if (!active && (selectedCollegeId === college.id || !selectedCollegeId)) {
-          setSelectedCollegeId("");
+        if (!active && (selectedTrackId === track.id || !selectedTrackId)) {
+          setSelectedTrackId("");
           setSelectedDeptId("");
           setSelectedLevel(null);
         }
@@ -391,11 +391,11 @@ export default function AcademicStructure() {
     });
   };
 
-  const setDeptActive = async (dept: Department, active: boolean) => {
-    await action.run<Department>(`/admin/departments/${dept.id}`, {
+  const setDeptActive = async (dept: Module, active: boolean) => {
+    await action.run<Module>(`/admin/modules/${dept.id}`, {
       method: "PATCH",
       body: JSON.stringify({ active }),
-      success: `Department ${dept.name} ${active ? "restored" : "archived"}`,
+      success: `Module ${dept.name} ${active ? "restored" : "archived"}`,
       onSuccess: () => {
         if (!active && (selectedDeptId === dept.id || currentDept?.id === dept.id)) {
           setSelectedDeptId("");
@@ -437,10 +437,10 @@ export default function AcademicStructure() {
           void reloadAll();
         },
       });
-    } else if (confirmDelete === "department" && currentDept) {
-      await action.run<null>(`/admin/departments/${currentDept.id}`, {
+    } else if (confirmDelete === "module" && currentDept) {
+      await action.run<null>(`/admin/modules/${currentDept.id}`, {
         method: "DELETE",
-        success: `Department ${currentDept.name} deleted`,
+        success: `Module ${currentDept.name} deleted`,
         onSuccess: () => {
           setConfirmDelete(null);
           setDeptModal(null);
@@ -457,14 +457,14 @@ export default function AcademicStructure() {
           void reload();
         },
       });
-    } else if (confirmDelete === "college" && activeCollege) {
-      await action.run<null>(`/admin/colleges/${activeCollege.id}`, {
+    } else if (confirmDelete === "track" && activeTrack) {
+      await action.run<null>(`/admin/tracks/${activeTrack.id}`, {
         method: "DELETE",
-        success: `College ${activeCollege.name} deleted`,
+        success: `Track ${activeTrack.name} deleted`,
         onSuccess: () => {
           setConfirmDelete(null);
-          setActiveCollege(null);
-          setSelectedCollegeId("");
+          setActiveTrack(null);
+          setSelectedTrackId("");
           setSelectedDeptId("");
           setSelectedLevel(null);
           void reload();
@@ -477,12 +477,12 @@ export default function AcademicStructure() {
     switch (confirmDelete) {
       case "course":
         return `Delete course ${activeCourse?.code}? Courses with exams, questions or enrolments cannot be deleted — archive them instead.`;
-      case "department":
-        return `Delete department ${currentDept?.name}? It must be empty of programmes, courses and members. If it is no longer offered, archive it instead.`;
+      case "module":
+        return `Delete module ${currentDept?.name}? It must be empty of programmes, courses and members. If it is no longer offered, archive it instead.`;
       case "programme":
         return `Delete programme ${activeProgramme?.name}? Students enrolled in it must be moved first. If it is no longer offered, archive it instead.`;
-      case "college":
-        return `Delete college ${activeCollege?.name}? Remove or move its departments first. If the school no longer runs it, archive it instead.`;
+      case "track":
+        return `Delete track ${activeTrack?.name}? Remove or move its modules first. If the organisation no longer runs it, archive it instead.`;
       default:
         return "";
     }
@@ -494,7 +494,7 @@ export default function AcademicStructure() {
       <div>
         <h2 className="text-[24px] font-semibold text-gray-900 tracking-tight">Academic structure</h2>
         <p className="text-[14px] text-gray-500">
-          LASUSTECH colleges, departments, programmes and course catalogues.
+          Byte Craft tracks, modules, programmes and course catalogues.
         </p>
       </div>
 
@@ -515,7 +515,7 @@ export default function AcademicStructure() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
               <Input
-                placeholder="Search colleges and departments..."
+                placeholder="Search tracks and modules..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9 h-9 text-[13px] bg-white"
@@ -536,18 +536,18 @@ export default function AcademicStructure() {
             {loading && structure.length === 0 && (
               <p className="p-3 text-[13px] text-gray-500"><Loader2 size={14} className="inline animate-spin mr-2" /> Loading structure…</p>
             )}
-            {!loading && visibleColleges.length === 0 && (
-              <p className="p-3 text-[13px] text-gray-500">No colleges found.</p>
+            {!loading && visibleTracks.length === 0 && (
+              <p className="p-3 text-[13px] text-gray-500">No tracks found.</p>
             )}
-            {visibleColleges.map((col) => {
+            {visibleTracks.map((col) => {
               const isColExpanded = expandedNodes.has(col.id) || !!searchQuery;
-              const isColSelected = currentCollege?.id === col.id && !selectedDeptId;
+              const isColSelected = currentTrack?.id === col.id && !selectedDeptId;
 
               return (
                 <div key={col.id} className="space-y-1">
                   <div
                     onClick={() => {
-                      setSelectedCollegeId(col.id);
+                      setSelectedTrackId(col.id);
                       setSelectedDeptId("");
                       setSelectedLevel(null);
                       toggleExpand(col.id);
@@ -562,12 +562,12 @@ export default function AcademicStructure() {
                     {!col.active && (
                       <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded shrink-0">Archived</span>
                     )}
-                    <span className="text-[11px] font-mono text-slate-400 bg-slate-100 px-1.5 py-0.2 rounded">{col.departments.length}</span>
+                    <span className="text-[11px] font-mono text-slate-400 bg-slate-100 px-1.5 py-0.2 rounded">{col.modules.length}</span>
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        void setCollegeActive(col, !col.active);
+                        void setTrackActive(col, !col.active);
                       }}
                       title={col.active ? `Archive ${col.name}` : `Restore ${col.name}`}
                       aria-label={col.active ? `Archive ${col.name}` : `Restore ${col.name}`}
@@ -579,8 +579,8 @@ export default function AcademicStructure() {
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setActiveCollege(col);
-                        setConfirmDelete("college");
+                        setActiveTrack(col);
+                        setConfirmDelete("track");
                       }}
                       title={`Delete ${col.name}`}
                       aria-label={`Delete ${col.name}`}
@@ -592,15 +592,15 @@ export default function AcademicStructure() {
 
                   {isColExpanded && (
                     <div className="pl-5 space-y-1">
-                      {col.departments.map((dept) => {
+                      {col.modules.map((dept) => {
                         const isDeptExpanded = expandedNodes.has(dept.id) || !!searchQuery;
-                        const isDeptSelected = currentCollege?.id === col.id && currentDept?.id === dept.id;
+                        const isDeptSelected = currentTrack?.id === col.id && currentDept?.id === dept.id;
 
                         return (
                           <div key={dept.id} className="space-y-1">
                             <div
                               onClick={() => {
-                                setSelectedCollegeId(col.id);
+                                setSelectedTrackId(col.id);
                                 setSelectedDeptId(dept.id);
                                 setSelectedLevel(null);
                                 toggleExpand(dept.id);
@@ -637,7 +637,7 @@ export default function AcademicStructure() {
                                   return (
                                     <div key={prog.id} className="space-y-1">
                                       <div
-                                        onClick={() => { setSelectedCollegeId(col.id); setSelectedDeptId(dept.id); toggleExpand(prog.id); }}
+                                        onClick={() => { setSelectedTrackId(col.id); setSelectedDeptId(dept.id); toggleExpand(prog.id); }}
                                         className={`group flex items-center gap-2 px-2 py-1 rounded-md cursor-pointer transition-colors hover:bg-gray-100 text-gray-600 ${prog.active ? "" : "opacity-60"}`}
                                       >
                                         <button type="button" onClick={(e) => { e.stopPropagation(); toggleExpand(prog.id); }} className="p-0.5 text-gray-400 hover:text-gray-600 rounded">
@@ -683,7 +683,7 @@ export default function AcademicStructure() {
                                               <div
                                                 key={lvl}
                                                 onClick={() => {
-                                                  setSelectedCollegeId(col.id);
+                                                  setSelectedTrackId(col.id);
                                                   setSelectedDeptId(dept.id);
                                                   setSelectedLevel(selectedLevel === lvl ? null : lvl);
                                                 }}
@@ -713,26 +713,26 @@ export default function AcademicStructure() {
           </div>
 
           <div className="p-3 border-t border-gray-100 bg-gray-50 flex gap-2">
-            <Button type="button" variant="tertiary" onClick={() => setCollegeOpen(true)} className="flex-1 text-blue-700 hover:bg-blue-50 hover:text-blue-800 h-9 font-medium">
-              <Plus size={16} className="mr-2" /> Add college
+            <Button type="button" variant="tertiary" onClick={() => setTrackOpen(true)} className="flex-1 text-blue-700 hover:bg-blue-50 hover:text-blue-800 h-9 font-medium">
+              <Plus size={16} className="mr-2" /> Add track
             </Button>
-            <Button type="button" variant="tertiary" onClick={openAddDept} disabled={!currentCollege || !currentCollege.active} title={currentCollege && !currentCollege.active ? "Restore this college first" : undefined} className="flex-1 text-blue-700 hover:bg-blue-50 hover:text-blue-800 h-9 font-medium">
-              <Plus size={16} className="mr-2" /> Add department
+            <Button type="button" variant="tertiary" onClick={openAddDept} disabled={!currentTrack || !currentTrack.active} title={currentTrack && !currentTrack.active ? "Restore this track first" : undefined} className="flex-1 text-blue-700 hover:bg-blue-50 hover:text-blue-800 h-9 font-medium">
+              <Plus size={16} className="mr-2" /> Add module
             </Button>
           </div>
         </Card>
 
-        {/* Right: department details & courses */}
+        {/* Right: module details & courses */}
         <Card className="flex-1 flex flex-col h-[640px] overflow-hidden">
           <div className="p-6 border-b border-gray-100 bg-white">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="text-[13px] text-gray-500 font-medium mb-1.5 flex items-center gap-2 flex-wrap">
                   <span onClick={() => { setSelectedDeptId(""); setSelectedLevel(null); }} className="hover:text-blue-700 cursor-pointer">
-                    {currentCollege?.name ?? "Select a college"}
+                    {currentTrack?.name ?? "Select a track"}
                   </span>
                   <ChevronRight size={12} className="text-gray-400" />
-                  <span className="text-blue-700 font-semibold">{currentDept?.name ?? "Select a department"}</span>
+                  <span className="text-blue-700 font-semibold">{currentDept?.name ?? "Select a module"}</span>
                   {selectedLevel && (
                     <>
                       <ChevronRight size={12} className="text-gray-400" />
@@ -742,18 +742,18 @@ export default function AcademicStructure() {
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-[20px] font-bold text-gray-900 tracking-tight">{currentDept?.name ?? "Department"}</h3>
-                  {currentCollege && !currentCollege.active && (
-                    <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">College archived</span>
+                  <h3 className="text-[20px] font-bold text-gray-900 tracking-tight">{currentDept?.name ?? "Module"}</h3>
+                  {currentTrack && !currentTrack.active && (
+                    <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">Track archived</span>
                   )}
                   {currentDept && !currentDept.active && (
-                    <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">Archived department</span>
+                    <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">Archived module</span>
                   )}
                 </div>
                 <p className="text-[14px] text-gray-500 mt-1">
                   Code: <strong className="text-gray-700">{currentDept?.code ?? "—"}</strong> •{" "}
-                  Head: <strong className="text-gray-700">{currentDept?.headName ?? "Unassigned"}</strong> •{" "}
-                  Dean: <strong className="text-gray-700">{currentCollege?.dean ?? "Unassigned"}</strong> •{" "}
+                  Head: <strong className="text-gray-700">{currentDept?.leadName ?? "Unassigned"}</strong> •{" "}
+                  Lead: <strong className="text-gray-700">{currentTrack?.lead ?? "Unassigned"}</strong> •{" "}
                   {currentDept?.programmes.length ?? 0} programmes • {currentDept?.userCount ?? 0} members
                 </p>
               </div>
@@ -772,11 +772,11 @@ export default function AcademicStructure() {
                   >
                     {currentDept.active ? (
                       <>
-                        <Archive size={15} className="mr-2" /> Archive Department
+                        <Archive size={15} className="mr-2" /> Archive Module
                       </>
                     ) : (
                       <>
-                        <ArchiveRestore size={15} className="mr-2" /> Restore Department
+                        <ArchiveRestore size={15} className="mr-2" /> Restore Module
                       </>
                     )}
                   </Button>
@@ -784,7 +784,7 @@ export default function AcademicStructure() {
                 <Button type="button" variant="secondary" onClick={openEditDept} disabled={!currentDept} className="h-10 hover:border-blue-300 hover:text-blue-700">
                   <Edit2 size={15} className="mr-2 text-gray-500" /> Edit
                 </Button>
-                <Button type="button" onClick={() => setProgOpen(true)} disabled={!currentDept || !currentDept.active} title={currentDept && !currentDept.active ? "Restore this department first" : undefined} className="h-10 bg-blue-600 hover:bg-blue-700 shadow-xs">
+                <Button type="button" onClick={() => setProgOpen(true)} disabled={!currentDept || !currentDept.active} title={currentDept && !currentDept.active ? "Restore this module first" : undefined} className="h-10 bg-blue-600 hover:bg-blue-700 shadow-xs">
                   <Plus size={16} className="mr-2" /> Add programme
                 </Button>
               </div>
@@ -796,7 +796,7 @@ export default function AcademicStructure() {
               <div className="bg-amber-50 border-b border-amber-200 px-6 py-2.5 flex items-center justify-between text-xs text-amber-900 shrink-0">
                 <div className="flex items-center gap-2">
                   <Archive size={15} className="text-amber-700" />
-                  <span>This department is currently archived.</span>
+                  <span>This module is currently archived.</span>
                 </div>
                 <Button
                   size="sm"
@@ -804,13 +804,13 @@ export default function AcademicStructure() {
                   onClick={() => void setDeptActive(currentDept, true)}
                   className="h-7 text-xs font-semibold bg-white border border-amber-300 text-amber-900 hover:bg-amber-100"
                 >
-                  <ArchiveRestore size={13} className="mr-1" /> Restore Department
+                  <ArchiveRestore size={13} className="mr-1" /> Restore Module
                 </Button>
               </div>
             )}
             <div className="p-4 border-b border-gray-100 bg-gray-50/70 flex justify-between items-center shrink-0">
               <div className="flex items-center gap-3">
-                <h4 className="font-semibold text-gray-900 text-[15px]">Department courses</h4>
+                <h4 className="font-semibold text-gray-900 text-[15px]">Module courses</h4>
                 {selectedLevel && (
                   <button type="button" onClick={() => setSelectedLevel(null)} className="text-[12px] text-blue-600 hover:underline flex items-center gap-1 font-medium">
                     Clear filter &times;
@@ -819,7 +819,7 @@ export default function AcademicStructure() {
                 <span className="text-[12px] bg-gray-200 text-gray-700 font-semibold px-2 py-0.5 rounded-full">{courses.length}</span>
               </div>
 
-              <Button type="button" variant="secondary" size="sm" onClick={openAddCourse} disabled={!currentDept || !currentDept.active} title={currentDept && !currentDept.active ? "Restore this department first" : undefined} className="hover:border-blue-500 hover:text-blue-700 font-medium">
+              <Button type="button" variant="secondary" size="sm" onClick={openAddCourse} disabled={!currentDept || !currentDept.active} title={currentDept && !currentDept.active ? "Restore this module first" : undefined} className="hover:border-blue-500 hover:text-blue-700 font-medium">
                 <Plus size={14} className="mr-1.5" /> Add course
               </Button>
             </div>
@@ -835,7 +835,7 @@ export default function AcademicStructure() {
                   <th className="px-6 py-3 text-[13px] font-semibold text-gray-900">Title</th>
                   <th className="px-6 py-3 text-[13px] font-semibold text-gray-900">Level</th>
                   <th className="px-6 py-3 text-[13px] font-semibold text-gray-900">Sem</th>
-                  <th className="px-6 py-3 text-[13px] font-semibold text-gray-900">Lecturers</th>
+                  <th className="px-6 py-3 text-[13px] font-semibold text-gray-900">Course Leads</th>
                   <th className="px-6 py-3 text-[13px] font-semibold text-gray-900">Status</th>
                   <th className="px-6 py-3 text-[13px] font-semibold text-gray-900 text-right">Actions</th>
                 </tr>
@@ -844,9 +844,9 @@ export default function AcademicStructure() {
                 {coursesLoading ? (
                   <tr><td colSpan={7} className="px-6 py-12 text-center text-gray-500"><Loader2 size={16} className="inline animate-spin mr-2" /> Loading courses…</td></tr>
                 ) : !currentDept ? (
-                  <tr><td colSpan={7} className="px-6 py-12 text-center text-gray-400">Select a department to see its courses.</td></tr>
+                  <tr><td colSpan={7} className="px-6 py-12 text-center text-gray-400">Select a module to see its courses.</td></tr>
                 ) : courses.length === 0 ? (
-                  <tr><td colSpan={7} className="px-6 py-12 text-center text-gray-400">No courses found in this department. Click &quot;Add course&quot; to create one.</td></tr>
+                  <tr><td colSpan={7} className="px-6 py-12 text-center text-gray-400">No courses found in this module. Click &quot;Add course&quot; to create one.</td></tr>
                 ) : (
                   courses.map((c) => (
                     <tr key={c.id} onClick={() => openEditCourse(c)} className="hover:bg-blue-50/50 transition-colors cursor-pointer group">
@@ -855,7 +855,7 @@ export default function AcademicStructure() {
                       <td className="px-6 py-3.5 text-gray-600">{c.level} level</td>
                       <td className="px-6 py-3.5 text-gray-600">{semLabel(c.semester)}</td>
                       <td className="px-6 py-3.5 text-gray-600">
-                        {c.lecturers.length ? c.lecturers.map((l) => l.names).join(", ") : <span className="text-gray-400 italic">None</span>}
+                        {c.leads.length ? c.leads.map((l) => l.names).join(", ") : <span className="text-gray-400 italic">None</span>}
                       </td>
                       <td className="px-6 py-3.5">
                         <Badge variant={c.active ? "success-solid" : "gray-solid"} className="font-medium">{c.active ? "Active" : "Archived"}</Badge>
@@ -882,43 +882,43 @@ export default function AcademicStructure() {
         </Card>
       </div>
 
-      {/* MODAL: Add College */}
-      {collegeOpen && (
-        <Modal title="Add new college" onClose={() => setCollegeOpen(false)}>
-          <form onSubmit={handleCreateCollege} className="p-5 space-y-4">
-            <Field label="College name *">
-              <Input required placeholder="e.g. College of Basic Sciences" value={collegeForm.name} onChange={(e) => setCollegeForm({ ...collegeForm, name: e.target.value })} />
+      {/* MODAL: Add Track */}
+      {trackOpen && (
+        <Modal title="Add new track" onClose={() => setTrackOpen(false)}>
+          <form onSubmit={handleCreateTrack} className="p-5 space-y-4">
+            <Field label="Track name *">
+              <Input required placeholder="e.g. Track of Basic Sciences" value={trackForm.name} onChange={(e) => setTrackForm({ ...trackForm, name: e.target.value })} />
               {action.fieldErrors.name && <FieldError msg={action.fieldErrors.name} />}
             </Field>
-            <Field label="College code *">
-              <Input required placeholder="e.g. CBS" value={collegeForm.code} onChange={(e) => setCollegeForm({ ...collegeForm, code: e.target.value })} />
+            <Field label="Track code *">
+              <Input required placeholder="e.g. CBS" value={trackForm.code} onChange={(e) => setTrackForm({ ...trackForm, code: e.target.value })} />
               {action.fieldErrors.code && <FieldError msg={action.fieldErrors.code} />}
             </Field>
-            <Field label="Dean of college">
-              <Input placeholder="e.g. Prof. O. Adebayo" value={collegeForm.dean} onChange={(e) => setCollegeForm({ ...collegeForm, dean: e.target.value })} />
+            <Field label="Lead of track">
+              <Input placeholder="e.g. Prof. O. Adebayo" value={trackForm.lead} onChange={(e) => setTrackForm({ ...trackForm, lead: e.target.value })} />
             </Field>
-            <Footer onCancel={() => setCollegeOpen(false)} submit="Save college" pending={action.pending} />
+            <Footer onCancel={() => setTrackOpen(false)} submit="Save track" pending={action.pending} />
           </form>
         </Modal>
       )}
 
-      {/* MODAL: Add / Edit Department */}
+      {/* MODAL: Add / Edit Module */}
       {deptModal && (
-        <Modal title={deptModal === "add" ? "Add department" : "Edit department"} onClose={() => setDeptModal(null)}>
+        <Modal title={deptModal === "add" ? "Add module" : "Edit module"} onClose={() => setDeptModal(null)}>
           <form onSubmit={handleSaveDept} className="p-5 space-y-4">
             {deptModal === "add" && (
-              <p className="text-[12px] text-gray-500">Under <strong className="text-gray-800">{currentCollege?.name}</strong></p>
+              <p className="text-[12px] text-gray-500">Under <strong className="text-gray-800">{currentTrack?.name}</strong></p>
             )}
-            <Field label="Department name *">
+            <Field label="Module name *">
               <Input required value={deptForm.name} onChange={(e) => setDeptForm({ ...deptForm, name: e.target.value })} />
               {action.fieldErrors.name && <FieldError msg={action.fieldErrors.name} />}
             </Field>
-            <Field label="Department code *">
+            <Field label="Module code *">
               <Input required value={deptForm.code} onChange={(e) => setDeptForm({ ...deptForm, code: e.target.value })} />
               {action.fieldErrors.code && <FieldError msg={action.fieldErrors.code} />}
             </Field>
-            <Field label="Head of department (HOD)">
-              <Input value={deptForm.headName} onChange={(e) => setDeptForm({ ...deptForm, headName: e.target.value })} />
+            <Field label="Head of module (HOD)">
+              <Input value={deptForm.leadName} onChange={(e) => setDeptForm({ ...deptForm, leadName: e.target.value })} />
             </Field>
             <div className="flex items-center justify-between pt-2">
               {deptModal === "edit" && currentDept ? (
@@ -943,7 +943,7 @@ export default function AcademicStructure() {
                       </>
                     )}
                   </Button>
-                  <Button type="button" variant="tertiary" onClick={() => setConfirmDelete("department")} className="text-red-600 hover:bg-red-50">
+                  <Button type="button" variant="tertiary" onClick={() => setConfirmDelete("module")} className="text-red-600 hover:bg-red-50">
                     <Trash2 size={15} className="mr-1.5" /> Delete
                   </Button>
                 </div>
@@ -1032,13 +1032,13 @@ export default function AcademicStructure() {
               </Field>
             </div>
 
-            <Field label="Assigned lecturers">
-              {lecturerUsers.length === 0 ? (
-                <p className="text-[12px] text-gray-500">No active lecturers found. Create lecturers from the Users page first.</p>
+            <Field label="Assigned leads">
+              {leadUsers.length === 0 ? (
+                <p className="text-[12px] text-gray-500">No active leads found. Create leads from the Users page first.</p>
               ) : (
                 <div className="max-h-40 overflow-y-auto border border-gray-200 rounded-md divide-y divide-gray-100">
-                  {lecturerUsers.map((l) => {
-                    const checked = courseForm.lecturerIds.includes(l.id);
+                  {leadUsers.map((l) => {
+                    const checked = courseForm.leadIds.includes(l.id);
                     return (
                       <label key={l.id} className="flex items-center gap-2 px-3 py-2 text-[13px] cursor-pointer hover:bg-gray-50">
                         <input
@@ -1047,9 +1047,9 @@ export default function AcademicStructure() {
                           onChange={() =>
                             setCourseForm({
                               ...courseForm,
-                              lecturerIds: checked
-                                ? courseForm.lecturerIds.filter((id) => id !== l.id)
-                                : [...courseForm.lecturerIds, l.id],
+                              leadIds: checked
+                                ? courseForm.leadIds.filter((id) => id !== l.id)
+                                : [...courseForm.leadIds, l.id],
                             })
                           }
                           className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
@@ -1061,7 +1061,7 @@ export default function AcademicStructure() {
                 </div>
               )}
               <p className="mt-1 text-[11px] text-gray-500">Assignments apply to the current academic session.</p>
-              {action.fieldErrors.lecturerIds && <FieldError msg={action.fieldErrors.lecturerIds} />}
+              {action.fieldErrors.leadIds && <FieldError msg={action.fieldErrors.leadIds} />}
             </Field>
 
             <div className="flex items-center justify-between pt-3 border-t border-gray-100">

@@ -48,7 +48,7 @@ export default function RulesPage() {
   const faqs = [
     {
       q: "What happens if NEPA takes light or my computer turns off suddenly?",
-      a: "Don't panic! The LASUSTECH CBT engine automatically saves your selected answer every 3 seconds to our server. If the power blinks or your computer restarts, simply raise your hand. The invigilator will log you back in on the same workstation (or move you to a standby machine), and your exam and timer will resume exactly where you stopped."
+      a: "Don't panic! The Byte Craft CBT engine automatically saves your selected answer every 3 seconds to our server. If the power blinks or your computer restarts, simply raise your hand. The invigilator will log you back in on the same workstation (or move you to a standby machine), and your exam and timer will resume exactly where you stopped."
     },
     {
       q: "Can I review or change my answers before final submission?",
@@ -74,15 +74,15 @@ export default function RulesPage() {
       <header className="h-[60px] bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-6 sticky top-0 z-20 print:hidden">
         <div className="flex items-center gap-3">
           <Image
-            src="/lasustech-logo.png"
-            alt="LASUSTECH Logo"
+            src="/bytecraft-logo.png"
+            alt="Byte Craft Logo"
             width={36}
             height={36}
             className="h-9 w-9 object-contain"
           />
           <div>
             <span className="font-bold text-blue-950 dark:text-blue-300 tracking-tight text-[16px] block leading-tight">
-              LASUSTECH CBT
+              Byte Craft CBT
             </span>
             <span className="text-[11px] text-slate-500 dark:text-slate-400 block leading-tight">
               Academic Examination Portal
@@ -130,7 +130,7 @@ export default function RulesPage() {
               <Sparkles size={14} /> Official Examination Protocol • 2026/2027
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2">
-              LASUSTECH CBT Student Guide & Hall Rules
+              Byte Craft CBT Student Guide & Hall Rules
             </h1>
             <p className="text-blue-100 text-[14.5px] leading-relaxed">
               Everything you need to know before sitting for your computer-based tests at the Ikorodu campus CBT Centres. 
@@ -206,7 +206,7 @@ export default function RulesPage() {
                     <FileText size={16} className="text-blue-600 dark:text-blue-400" /> Hold Your Student ID & Docket
                   </span>
                   <p className="text-slate-600 dark:text-slate-300 leading-relaxed text-[13px]">
-                    Your physical LASUSTECH Student Identity Card (or verified exam docket) is strictly required for biometric hall clearance. Digital phone screenshots will not be accepted.
+                    Your physical Byte Craft Student Identity Card (or verified exam docket) is strictly required for biometric hall clearance. Digital phone screenshots will not be accepted.
                   </p>
                 </div>
 
@@ -397,7 +397,7 @@ export default function RulesPage() {
               </div>
               <div>
                 <h2 className="text-[17px] font-bold text-slate-900 dark:text-slate-100">
-                  5. Frequently Asked Questions by LASUSTECH Students
+                  5. Frequently Asked Questions by Byte Craft Students
                 </h2>
                 <p className="text-[12.5px] text-slate-500 dark:text-slate-400">Quick answers to common exam concerns</p>
               </div>
@@ -448,12 +448,12 @@ export default function RulesPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13.5px]">
               {[
-                { id: "c1", label: "LASUSTECH Student ID Card / Verified Exam Docket in hand" },
+                { id: "c1", label: "Byte Craft Student ID Card / Verified Exam Docket in hand" },
                 { id: "c2", label: "2 working blue or black ballpoint pens for rough work" },
                 { id: "c3", label: "Confirmed CBT Hall assignment (Hall 1, 2, or 3) and batch time" },
                 { id: "c4", label: "Phone powered OFF before stepping into the verification queue" },
                 { id: "c5", label: "Arrived at least 25 minutes prior to scheduled start" },
-                { id: "c6", label: "Memorized your student Matriculation Number" },
+                { id: "c6", label: "Memorized your candidate code" },
               ].map((item) => (
                 <label
                   key={item.id}

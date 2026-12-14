@@ -10,17 +10,17 @@ import { useApi } from "@/lib/useApi";
 import { fmtDateTime } from "@/lib/format";
 import { ErrorBanner, errMessage, useToast } from "@/components/admin/ui";
 
-interface Department {
+interface Module {
   id: string;
   code: string;
   name: string;
 }
 
-interface College {
+interface Track {
   id: string;
   code: string;
   name: string;
-  departments: Department[];
+  modules: Module[];
 }
 
 interface Course {
@@ -28,7 +28,7 @@ interface Course {
   code: string;
   title: string;
   level: number;
-  departmentId: string;
+  moduleId: string;
 }
 
 interface LogEntry {
@@ -39,7 +39,7 @@ interface LogEntry {
   title: string;
   detail: string;
   studentName: string | null;
-  matricNo: string | null;
+  candidateCode: string | null;
   courseCode: string | null;
   examTitle: string | null;
   actorName: string | null;
@@ -52,17 +52,17 @@ export default function ExamReports() {
   const [isLiveLogOpen, setIsLiveLogOpen] = React.useState(false);
   const [downloading, setDownloading] = React.useState<string | null>(null);
 
-  const [departmentId, setDepartmentId] = React.useState("");
+  const [moduleId, setModuleId] = React.useState("");
   const [level, setLevel] = React.useState("300");
   const [courseId, setCourseId] = React.useState("");
 
-  const structure = useApi<College[]>("/admin/structure");
+  const structure = useApi<Track[]>("/admin/structure");
   const courses = useApi<Course[]>("/admin/courses");
-  const departments = (structure.data ?? []).flatMap((c) => c.departments);
+  const modules = (structure.data ?? []).flatMap((c) => c.modules);
 
   React.useEffect(() => {
-    if (!departmentId && departments.length) setDepartmentId(departments[0].id);
-  }, [departmentId, departments]);
+    if (!moduleId && modules.length) setModuleId(modules[0].id);
+  }, [moduleId, modules]);
 
   React.useEffect(() => {
     if (!courseId && courses.data?.length) setCourseId(courses.data[0].id);
@@ -84,7 +84,7 @@ export default function ExamReports() {
     }
   };
 
-  const department = departments.find((d) => d.id === departmentId);
+  const module = modules.find((d) => d.id === moduleId);
   const course = courses.data?.find((c) => c.id === courseId);
 
   return (
@@ -95,8 +95,8 @@ export default function ExamReports() {
           <div className="flex items-center gap-3.5">
             <div className="h-12 w-12 rounded-xl bg-white border border-gray-200 shadow-xs p-1 flex items-center justify-center shrink-0">
               <Image
-                src="/lasustech-logo.png"
-                alt="LASUSTECH Logo"
+                src="/bytecraft-logo.png"
+                alt="Byte Craft Logo"
                 width={40}
                 height={40}
                 className="h-10 w-10 object-contain"
@@ -104,7 +104,7 @@ export default function ExamReports() {
             </div>
             <div>
               <div className="text-[11px] font-bold tracking-wider text-blue-900 uppercase">
-                Lagos State University of Science and Technology
+                Byte Craft Embedded Systems Training
               </div>
               <h2 className="text-[24px] font-semibold text-gray-900 tracking-tight">Reports &amp; Broadsheets</h2>
               <p className="text-[13px] text-gray-500">
@@ -141,15 +141,15 @@ export default function ExamReports() {
 
             <div className="space-y-4 mt-auto border-t border-gray-100 pt-4">
               <div>
-                <label className="text-[12px] font-semibold text-gray-900 block mb-1">Select Department</label>
+                <label className="text-[12px] font-semibold text-gray-900 block mb-1">Select Module</label>
                 <select
                   className="w-full h-9 rounded-[6px] border border-gray-300 bg-white px-3 text-[13px] text-gray-700"
-                  value={departmentId}
-                  onChange={(e) => setDepartmentId(e.target.value)}
+                  value={moduleId}
+                  onChange={(e) => setModuleId(e.target.value)}
                   disabled={structure.loading}
                 >
-                  <option value="">{structure.loading ? "Loading departments..." : "Select a department"}</option>
-                  {departments.map((d) => (
+                  <option value="">{structure.loading ? "Loading modules..." : "Select a module"}</option>
+                  {modules.map((d) => (
                     <option key={d.id} value={d.id}>
                       {d.name} ({d.code})
                     </option>
@@ -173,12 +173,12 @@ export default function ExamReports() {
               <Button
                 className="w-full"
                 isLoading={downloading === "senate"}
-                disabled={!departmentId}
+                disabled={!moduleId}
                 onClick={() =>
                   download(
                     "senate",
-                    `/admin/reports/broadsheet?departmentId=${departmentId}&level=${level}`,
-                    `Broadsheet_${department?.code ?? "dept"}_${level}L.csv`,
+                    `/admin/reports/broadsheet?moduleId=${moduleId}&level=${level}`,
+                    `Broadsheet_${module?.code ?? "dept"}_${level}L.csv`,
                   )
                 }
               >
@@ -329,7 +329,7 @@ export default function ExamReports() {
                           {entry.kind}
                         </span>
                         : {entry.courseCode ? `${entry.courseCode} · ` : ""}
-                        {entry.matricNo ? `${entry.matricNo} · ` : ""}
+                        {entry.candidateCode ? `${entry.candidateCode} · ` : ""}
                         {entry.title} — {entry.detail}
                         {entry.actorName ? ` (${entry.actorName})` : ""}
                       </div>

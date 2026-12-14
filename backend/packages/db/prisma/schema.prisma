@@ -1,4 +1,4 @@
-// LASUSTECH CBT — database schema
+// Byte Craft CBT — database schema
 //
 // Conventions
 //   * uuid primary keys (@db.Uuid), snake_case tables/columns via @@map/@map
@@ -57,7 +57,7 @@ enum ExamStatus {
   ARCHIVED
 }
 
-// Values must cover every write site: apps/api/src/modules/lecturer/exams.controller.ts
+// Values must cover every write site: apps/api/src/modules/content/exams.controller.ts
 // writes MID_SEMESTER as the default kind.
 // CUSTOM covers schools, entrance exams and professional bodies; the free-text
 // `kindLabel` on Exam lets the UI say "First Term Test" without a migration.
@@ -78,7 +78,7 @@ enum ExamAudience {
 
 enum AnswerSource {
   SOURCE
-  LECTURER
+  AUTHOR
   AI_SUGGESTED
   AI_GENERATED
 }
@@ -120,7 +120,7 @@ enum TimerMode {
 
 enum ResultStatus {
   SCORED
-  LECTURER_SUBMITTED
+  ADMIN_SUBMITTED
   APPROVED
   RELEASED
   AMENDED
@@ -178,7 +178,7 @@ enum ScopeType {
 }
 
 enum CourseAssignmentRole {
-  LECTURER
+  AUTHOR
   COORDINATOR
 }
 
@@ -268,7 +268,7 @@ enum IncidentStatus {
   RESOLVED
 }
 
-// Values must cover every write site: apps/api/src/modules/lecturer/import.controller.ts
+// Values must cover every write site: apps/api/src/modules/content/import.controller.ts
 // writes QUESTION_BULK_IMPORT.
 enum JobType {
   USER_BULK_IMPORT
@@ -305,48 +305,48 @@ enum NotificationType {
 // ==========================================
 // STRUCTURE
 // ==========================================
-model College {
+model Track {
   id        String   @id @default(uuid()) @db.Uuid
   code      String   @unique
   name      String
-  dean      String?
+  lead      String?
   active    Boolean  @default(true)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  departments Department[]
+  modules Module[]
 
-  @@map("colleges")
+  @@map("tracks")
 }
 
-model Department {
+model Module {
   id         String   @id @default(uuid()) @db.Uuid
-  collegeId  String   @map("college_id") @db.Uuid
+  trackId  String   @map("track_id") @db.Uuid
   code       String
   name       String
-  headName   String?  @map("head_name")
-  hodUserId  String?  @map("hod_user_id") @db.Uuid
-  // Retired departments are archived rather than deleted so their programmes,
+  leadName   String?  @map("lead_name")
+  leadUserId  String?  @map("lead_user_id") @db.Uuid
+  // Retired modules are archived rather than deleted so their programmes,
   // courses and member assignments stay intact for historical records.
   active     Boolean  @default(true)
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  college    College     @relation(fields: [collegeId], references: [id])
+  track    Track     @relation(fields: [trackId], references: [id])
   programmes Programme[]
   courses    Course[]
   // Two distinct links to User: who belongs here, and who heads it.
-  members    User[]      @relation("DepartmentMembers")
-  head       User?       @relation("DepartmentHead", fields: [hodUserId], references: [id], onDelete: SetNull)
+  members    User[]      @relation("ModuleMembers")
+  head       User?       @relation("ModuleLead", fields: [leadUserId], references: [id], onDelete: SetNull)
 
-  @@unique([collegeId, code])
-  @@index([collegeId])
-  @@map("departments")
+  @@unique([trackId, code])
+  @@index([trackId])
+  @@map("modules")
 }
 
 model Programme {
   id            String   @id @default(uuid()) @db.Uuid
-  departmentId  String   @map("department_id") @db.Uuid
+  moduleId  String   @map("module_id") @db.Uuid
   code          String
   name          String
   award         String
@@ -357,17 +357,17 @@ model Programme {
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  department       Department         @relation(fields: [departmentId], references: [id])
+  module       Module         @relation(fields: [moduleId], references: [id])
   programmeCourses ProgrammeCourse[]
   studentProfiles  StudentProfile[]
 
-  @@unique([departmentId, code])
+  @@unique([moduleId, code])
   @@map("programmes")
 }
 
 model Course {
   id              String       @id @default(uuid()) @db.Uuid
-  departmentId    String       @map("department_id") @db.Uuid
+  moduleId    String       @map("module_id") @db.Uuid
   code            String       // e.g. CSC 301
   title           String
   units           Int
@@ -377,7 +377,7 @@ model Course {
   createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  department       Department         @relation(fields: [departmentId], references: [id])
+  module       Module         @relation(fields: [moduleId], references: [id])
   programmeCourses ProgrammeCourse[]
   assignments      CourseAssignment[]
   enrollments      Enrollment[]
@@ -385,9 +385,9 @@ model Course {
   exams            Exam[]
   topics           Topic[]
 
-  @@unique([departmentId, code])
+  @@unique([moduleId, code])
   @@index([level])
-  @@index([departmentId, active])
+  @@index([moduleId, active])
   @@map("courses")
 }
 
@@ -478,7 +478,7 @@ model User {
   // citext: auth.service.ts looks accounts up by any of these with
   // mode: 'insensitive'. Storing them case-insensitively makes the lookup
   // genuinely indexed instead of a sequential scan.
-  matricNo         String?    @unique @map("matric_no") @db.Citext
+  candidateCode         String?    @unique @map("candidate_code") @db.Citext
   staffId          String?    @unique @map("staff_id") @db.Citext
   email            String?    @unique @db.Citext
   phone            String?
@@ -488,7 +488,7 @@ model User {
   // Anonymous public-exam candidates become real User rows so Attempt/Result
   // keep every existing foreign key. They never sign in and hold no roles.
   isGuest          Boolean    @default(false) @map("is_guest")
-  departmentId     String?    @map("department_id") @db.Uuid
+  moduleId     String?    @map("module_id") @db.Uuid
   failedLoginCount Int        @default(0) @map("failed_login_count")
   lockedUntil      DateTime?  @map("locked_until") @db.Timestamptz(3)
   lastLoginAt      DateTime?  @map("last_login_at") @db.Timestamptz(3)
@@ -496,7 +496,7 @@ model User {
   createdAt        DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  department Department? @relation("DepartmentMembers", fields: [departmentId], references: [id])
+  module Module? @relation("ModuleMembers", fields: [moduleId], references: [id])
 
   enrollments       Enrollment[]
   assignments       CourseAssignment[]
@@ -525,7 +525,7 @@ model User {
   uploadedMedia     MediaAsset[]      @relation("MediaUploader")
 
   // Administrative links
-  departmentsHeaded  Department[]      @relation("DepartmentHead")
+  modulesHeaded  Module[]      @relation("ModuleLead")
   permissionsGranted UserPermission[]  @relation("PermissionGrantedBy")
   interventions      Intervention[]
   flagsReviewed      Flag[]
@@ -542,7 +542,7 @@ model User {
   settingsUpdated    Setting[]
   featureFlagsUpdated FeatureFlag[]
 
-  @@index([departmentId, status])
+  @@index([moduleId, status])
   @@index([status, names])
   @@map("users")
 }
@@ -717,15 +717,15 @@ model Notification {
 // QUESTION BANK
 // ==========================================
 /// Generic academic container for anything that is not a university course.
-/// A lecturer owns their subjects, so a school teacher or an external exam
-/// creator never needs a department, college, programme or session row.
+/// Subjects are shared across administrators; createdBy records the creator.
+/// creator never needs a module, track, programme or session row.
 model Subject {
   id          String   @id @default(uuid()) @db.Uuid
   createdBy   String   @map("created_by") @db.Uuid
   name        String
   code        String?
   level       String? // "JSS 3", "SS 2", "Year 1"
-  institution String? // "LASUSTECH", "Ikeja Grammar School"
+  institution String? // "Byte Craft", "Ikeja Grammar School"
   category    String? // UNIVERSITY | SECONDARY | PRIMARY | PROFESSIONAL | ENTRANCE | OTHER
   active      Boolean  @default(true)
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -1047,7 +1047,6 @@ model Sitting {
   // never appears in the admin timetable and never blocks another sitting.
   isPublic          Boolean       @default(false) @map("is_public")
   deliveryMode      DeliveryMode  @map("delivery_mode")
-  requireWebcam     Boolean       @map("require_webcam")
   requireSeb        Boolean       @map("require_seb")
   accessCodeHash    String        @map("access_code_hash")
   status            SittingStatus @default(SCHEDULED)
@@ -1382,7 +1381,7 @@ model Incident {
   severity          IncidentSeverity
   status            IncidentStatus   @default(UNDER_REVIEW)
   candidateName     String?          @map("candidate_name")
-  matricNo          String?          @map("matric_no")
+  candidateCode          String?          @map("candidate_code")
   seatLabel         String?          @map("seat_label")
   hall              String?
   description       String

@@ -1,4 +1,4 @@
-import { PrismaClient } from '@lasustech-cbt/db';
+import { PrismaClient } from '@bytecraft/db';
 
 function getOptimizedDatabaseUrl(): string | undefined {
   const url = process.env.DATABASE_URL;

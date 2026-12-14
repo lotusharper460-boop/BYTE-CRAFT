@@ -92,7 +92,7 @@ export default function SupportPage() {
       );
       setMyTickets(updated);
       try {
-        localStorage.setItem("lasustech_cbt_support_tickets", JSON.stringify(updated));
+        localStorage.setItem("bytecraft_cbt_support_tickets", JSON.stringify(updated));
       } catch {}
     } finally {
       setIsSyncingTickets(false);
@@ -102,7 +102,7 @@ export default function SupportPage() {
   // Load ticket history from localStorage and sync live status
   React.useEffect(() => {
     try {
-      const stored = localStorage.getItem("lasustech_cbt_support_tickets");
+      const stored = localStorage.getItem("bytecraft_cbt_support_tickets");
       if (stored) {
         const parsed: SavedTicket[] = JSON.parse(stored);
         setMyTickets(parsed);
@@ -129,7 +129,7 @@ export default function SupportPage() {
         throw new Error(data.message || data.error?.message || "Failed to submit ticket.");
       }
 
-      const ref = data.data?.referenceNo || "LASU-SUP-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+      const ref = data.data?.referenceNo || "BC-SUP-" + Math.random().toString(36).substring(2, 7).toUpperCase();
       const newTicket: SavedTicket = {
         ...form,
         ref,
@@ -138,7 +138,7 @@ export default function SupportPage() {
       const updated = [newTicket, ...myTickets];
       setMyTickets(updated);
       try {
-        localStorage.setItem("lasustech_cbt_support_tickets", JSON.stringify(updated));
+        localStorage.setItem("bytecraft_cbt_support_tickets", JSON.stringify(updated));
       } catch {}
 
       setTicketRef(ref);
@@ -157,8 +157,8 @@ export default function SupportPage() {
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 rounded-lg bg-[#0B2A5B] dark:bg-blue-800 flex items-center justify-center p-1.5 shadow-sm">
               <Image
-                src="/lasustech-logo.png"
-                alt="LASUSTECH Logo"
+                src="/bytecraft-logo.png"
+                alt="Byte Craft Logo"
                 width={28}
                 height={28}
                 className="object-contain"
@@ -167,7 +167,7 @@ export default function SupportPage() {
             </div>
             <div>
               <span className="font-bold text-sm text-[#0B2A5B] dark:text-blue-300 block leading-tight">
-                LASUSTECH CBT
+                Byte Craft CBT
               </span>
               <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                 Examination Support & Helpdesk
@@ -208,7 +208,7 @@ export default function SupportPage() {
               Official Examination Helpdesk & Technical Support
             </h1>
             <p className="text-sm text-blue-100 leading-relaxed">
-              Responsible for the administration, security, timetable scheduling, and candidate assistance for all Computer Based Tests at Lagos State University of Science and Technology.
+              Responsible for the administration, security, timetable scheduling, and candidate assistance for all Computer Based Tests at Byte Craft Embedded Systems Training.
             </p>
           </div>
         </div>
@@ -238,7 +238,7 @@ export default function SupportPage() {
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Direct Helplines</h2>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-                Helpline: <strong>+234 1 800 LASU-CBT</strong><br />
+                Helpline: <strong>+234 1 800 BYTECRAFT</strong><br />
                 WhatsApp Desk: <strong>+234 802 345 6789</strong>
               </p>
               <span className="inline-block mt-2 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded">
@@ -254,8 +254,8 @@ export default function SupportPage() {
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Email & Registry</h2>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-                Email: <strong>cbt-support@lasustech.edu.ng</strong><br />
-                Registry: <strong>academic.registry@lasustech.edu.ng</strong>
+                Email: <strong>cbt-support@bytecraft.example</strong><br />
+                Registry: <strong>academic.registry@bytecraft.example</strong>
               </p>
               <span className="inline-block mt-2 text-[11px] font-semibold text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-950/50 px-2 py-0.5 rounded">
                 Average reply time &lt; 2 hours
@@ -275,7 +275,7 @@ export default function SupportPage() {
                   Support Desk &amp; Incident Logging
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Assigned directly to the CBT Technical Desk and Department Advisors.
+                  Assigned directly to the CBT Technical Desk and Module Advisors.
                 </p>
               </div>
 
@@ -345,7 +345,7 @@ export default function SupportPage() {
                         onClick={() => {
                           setMyTickets([]);
                           try {
-                            localStorage.removeItem("lasustech_cbt_support_tickets");
+                            localStorage.removeItem("bytecraft_cbt_support_tickets");
                           } catch {}
                         }}
                         className="text-rose-600 dark:text-rose-400 hover:underline flex items-center gap-1 cursor-pointer"
@@ -512,12 +512,12 @@ export default function SupportPage() {
 
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      Matric No / Staff ID <span className="text-rose-500">*</span>
+                      Candidate Code / Staff ID <span className="text-rose-500">*</span>
                     </label>
                     <input
                       type="text"
                       required
-                      placeholder="e.g. LASU/CSC/2023/001"
+                      placeholder="e.g. CAND-0421"
                       value={form.identifier}
                       onChange={(e) => setForm({ ...form, identifier: e.target.value.toUpperCase() })}
                       className="w-full h-11 px-3.5 text-sm font-mono rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/70 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 text-slate-900 dark:text-slate-100"
@@ -532,7 +532,7 @@ export default function SupportPage() {
                     </label>
                     <input
                       type="email"
-                      placeholder="student@lasustech.edu.ng"
+                      placeholder="student@bytecraft.example"
                       value={form.email}
                       onChange={(e) => setForm({ ...form, email: e.target.value })}
                       className="w-full h-11 px-3.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/70 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 text-slate-900 dark:text-slate-100"
@@ -638,7 +638,7 @@ export default function SupportPage() {
                     Who assigns courses to students?
                   </h3>
                   <p className="text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-                    Course enrollment is managed by your <strong>Department Course Advisor</strong> and the <strong>Academic Registry</strong>. Once registered on the university portal, courses are synced into CBT so you can take scheduled exams.
+                    Course enrollment is managed by your <strong>Module Course Advisor</strong> and the <strong>Academic Registry</strong>. Once registered on the university portal, courses are synced into CBT so you can take scheduled exams.
                   </p>
                 </div>
 
@@ -660,7 +660,7 @@ export default function SupportPage() {
                     Can a staff member hold multiple roles?
                   </h3>
                   <p className="text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-                    Yes. The System Administrator can assign multiple roles (e.g., Lecturer + Admin). When signing in, a role switcher modal will appear allowing you to select your active workspace.
+                    Byte Craft has two roles: Administrator and Student. Administrators author questions, schedule exams and invigilate; students sit exams and view results.
                   </p>
                 </div>
 
@@ -684,7 +684,7 @@ export default function SupportPage() {
       {/* Footer */}
       <footer className="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-6">
         <div className="max-w-6xl mx-auto px-4 text-center text-xs text-slate-500 dark:text-slate-400">
-          LASUSTECH CBT Support Desk &copy; {new Date().getFullYear()} Lagos State University of Science and Technology. All rights reserved.
+          Byte Craft CBT Support Desk &copy; {new Date().getFullYear()} Byte Craft Embedded Systems Training. All rights reserved.
         </div>
       </footer>
     </div>

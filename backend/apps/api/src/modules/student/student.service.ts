@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import { Prisma } from '@lasustech-cbt/db';
+import { Prisma } from '@bytecraft/db';
 import { prisma } from '../../lib/prisma';
 import { Errors } from '../../lib/errors';
 import { mediaUrl, mediaView } from '../../lib/media';
@@ -83,7 +83,7 @@ export async function syncSittingStatuses() {
 
       void publishRealtimeEvent({
         event: 'sitting.status',
-        target: { roles: ['ADMIN', 'LECTURER', 'STUDENT'] },
+        target: { roles: ['ADMIN', 'STUDENT'] },
         data: {
           sittingId: sitting.id,
           status: 'OPEN',
@@ -129,7 +129,7 @@ export async function syncSittingStatuses() {
       for (const id of expiredIds) {
         void publishRealtimeEvent({
           event: 'sitting.status',
-          target: { roles: ['ADMIN', 'LECTURER', 'STUDENT'] },
+          target: { roles: ['ADMIN', 'STUDENT'] },
           data: { sittingId: id, status: 'CLOSED' },
         });
       }
@@ -169,20 +169,20 @@ export async function getStudentProfile(userId: string) {
       id: true,
       names: true,
       email: true,
-      matricNo: true,
-      departmentId: true,
-      department: {
+      candidateCode: true,
+      moduleId: true,
+      module: {
         include: {
-          college: true,
+          track: true,
         },
       },
       profile: {
         include: {
           programme: {
             include: {
-              department: {
+              module: {
                 include: {
-                  college: true,
+                  track: true,
                 },
               },
             },
@@ -198,26 +198,26 @@ export async function getStudentProfile(userId: string) {
   const firstName = namesParts[0] || 'Student';
   const profile = user.profile;
   const programme = profile?.programme;
-  const department = programme?.department || user.department;
-  const college = department?.college || user.department?.college;
+  const module = programme?.module || user.module;
+  const track = module?.track || user.module?.track;
 
   return {
     id: user.id,
     names: user.names,
     firstName,
     email: user.email,
-    matricNo: user.matricNo || 'CSC/2022/305',
+    candidateCode: user.candidateCode || 'CSC/2022/305',
     level: profile?.level ? `${profile.level} Level` : '100 Level',
     admissionYear: profile?.admissionYear || 2022,
     programme: programme
       ? { id: programme.id, code: programme.code, name: programme.name }
-      : { id: '', code: department?.code || 'CSC', name: department?.name || 'Computer Science' },
-    department: department
-      ? { id: department.id, code: department.code, name: department.name }
+      : { id: '', code: module?.code || 'CSC', name: module?.name || 'Computer Science' },
+    module: module
+      ? { id: module.id, code: module.code, name: module.name }
       : { id: '', code: 'CSC', name: 'Computer Science' },
-    college: college
-      ? { id: college.id, code: college.code, name: college.name }
-      : { id: '', code: 'CBAS', name: 'College of Basic Sciences' },
+    track: track
+      ? { id: track.id, code: track.code, name: track.name }
+      : { id: '', code: 'CBAS', name: 'Track of Basic Sciences' },
   };
 }
 
@@ -250,7 +250,7 @@ export async function getStudentDashboard(userId: string) {
       OR: [
         { students: { some: { studentId: userId } } },
         ...(courseIds.length ? [{ exam: { courseId: { in: courseIds } } }] : []),
-        ...(student.department?.id ? [{ exam: { course: { departmentId: student.department.id } } }] : []),
+        ...(student.module?.id ? [{ exam: { course: { moduleId: student.module.id } } }] : []),
         { exam: { audience: 'INSTITUTIONAL' as const } },
       ],
     },
@@ -296,17 +296,17 @@ export async function getStudentDashboard(userId: string) {
       if (!isEnrolled && !isExplicitlySeated) {
         continue;
       }
-      if (exam.course?.departmentId && student.department?.id && exam.course.departmentId !== student.department.id && !isExplicitlySeated) {
+      if (exam.course?.moduleId && student.module?.id && exam.course.moduleId !== student.module.id && !isExplicitlySeated) {
         continue;
       }
-    } else if (exam.course?.departmentId && student.department?.id && exam.course.departmentId !== student.department.id && !s.students.length) {
+    } else if (exam.course?.moduleId && student.module?.id && exam.course.moduleId !== student.module.id && !s.students.length) {
       continue;
     }
 
     const courseCode = exam.course?.code || exam.title;
     const courseTitle = exam.course?.title || exam.title;
     const unit = exam.course?.units || 3;
-    const venueLabel = s.venueRef?.name || s.venue || 'LASUSTECH CBT Centre';
+    const venueLabel = s.venueRef?.name || s.venue || 'Byte Craft CBT Centre';
     const seat = s.students[0]?.seatLabel || 'Seat Assigned';
     const latestAttempt = s.attempts[0];
 
@@ -486,9 +486,9 @@ export async function getSittingDetails(userId: string, sittingId: string) {
         include: {
           course: {
             include: {
-              department: {
+              module: {
                 include: {
-                  college: true,
+                  track: true,
                 },
               },
             },
@@ -610,8 +610,8 @@ export async function getSittingDetails(userId: string, sittingId: string) {
       courseCode: course?.code || exam.title,
       courseTitle: course?.title || exam.title,
       courseLevel: course?.level ? `${course.level} Level` : '300 Level',
-      departmentName: course?.department?.name || 'Computer Science',
-      collegeName: course?.department?.college?.name || 'College of Basic Sciences',
+      moduleName: course?.module?.name || 'Computer Science',
+      trackName: course?.module?.track?.name || 'Track of Basic Sciences',
       sessionName: session?.name || '2026/2027 Academic Session',
       durationMin: sitting.durationMin,
       questionCount: totalQuestions || 40,
@@ -638,9 +638,9 @@ export async function getSittingDetails(userId: string, sittingId: string) {
     candidate: {
       id: student.id,
       names: student.names,
-      matricNo: student.matricNo,
-      department: student.department.name,
-      college: student.college.name,
+      candidateCode: student.candidateCode,
+      module: student.module.name,
+      track: student.track.name,
       verified: true,
     },
     attempt: latestAttempt
@@ -1081,7 +1081,7 @@ async function formatAttemptPaper(attempt: any, defaultDurationMin: number) {
   if (!studentInfo && attempt.studentId) {
     studentInfo = await prisma.user.findUnique({
       where: { id: attempt.studentId },
-      select: { id: true, matricNo: true, names: true },
+      select: { id: true, candidateCode: true, names: true },
     }).catch(() => null);
   }
 
@@ -1089,7 +1089,7 @@ async function formatAttemptPaper(attempt: any, defaultDurationMin: number) {
     attemptId: attempt.id,
     sittingId: attempt.sittingId,
     studentId: attempt.studentId || studentInfo?.id || null,
-    matricNo: studentInfo?.matricNo || null,
+    candidateCode: studentInfo?.candidateCode || null,
     studentName: studentInfo?.names || null,
     status: attempt.status,
     startedAt: attempt.startedAt,
@@ -1237,7 +1237,7 @@ export async function submitAttempt(
 
   if (!attempt) throw Errors.notFound('Attempt');
 
-  const refCode = `LASU-${attempt.id.slice(0, 4).toUpperCase()}-${attempt.id.slice(-4).toUpperCase()}`;
+  const refCode = `BC-${attempt.id.slice(0, 4).toUpperCase()}-${attempt.id.slice(-4).toUpperCase()}`;
   const courseCode = attempt.sitting.exam.course?.code || attempt.sitting.exam.title;
   const courseTitle = attempt.sitting.exam.course?.title || attempt.sitting.exam.title;
 
@@ -1270,7 +1270,7 @@ export async function submitAttempt(
     attemptId: attempt.id,
     sittingId: attempt.sittingId,
     studentName: attempt.student.names,
-    matricNo: attempt.student.matricNo || 'N/A',
+    candidateCode: attempt.student.candidateCode || 'N/A',
     courseCode,
     courseTitle,
     submittedAt: new Date().toISOString(),

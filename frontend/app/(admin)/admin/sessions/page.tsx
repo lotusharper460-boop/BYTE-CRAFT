@@ -236,7 +236,7 @@ export default function SessionsAndSemesters() {
   const downloadArchive = () => {
     if (!archiveTarget || !archive) return;
     downloadText(
-      `LASUSTECH_${archiveTarget.name.replace(/\W+/g, "_")}_Archive.csv`,
+      `Byte Craft_${archiveTarget.name.replace(/\W+/g, "_")}_Archive.csv`,
       toCsv([
         ["Session", "Starts", "Ends", "Exams", "Sittings", "Attempts", "Results", "Average %"],
         [

@@ -6,10 +6,10 @@
  *
  * Steps:
  *   1. starts Postgres if needed and waits for it;
- *   2. terminates connections to `lasustech_cbt` (the API must not be running);
- *   3. renames it to `lasustech_cbt_legacy_<date>` — the old data stays fully
+ *   2. terminates connections to `bytecraft_cbt` (the API must not be running);
+ *   3. renames it to `bytecraft_cbt_legacy_<date>` — the old data stays fully
  *      queryable in that database;
- *   4. creates a new empty `lasustech_cbt`;
+ *   4. creates a new empty `bytecraft_cbt`;
  *   5. applies every migration (0_init, 1_integrity, 2_identity_hardening),
  *      seeds it, and runs verify-db.ts;
  *   6. gives the least-privilege runtime role cbt_app a password and points
@@ -28,13 +28,13 @@ import { fileURLToPath } from 'node:url';
 const dbRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = resolve(dbRoot, '../..');
 const CONTAINER = 'infra-postgres-1';
-const LIVE_DB = 'lasustech_cbt';
+const LIVE_DB = 'bytecraft_cbt';
 const PRISMA = resolve(dbRoot, 'node_modules/prisma/build/index.js');
 const SCHEMA = resolve(dbRoot, 'prisma/schema.prisma');
 const TS_NODE_REGISTER = resolve(repoRoot, 'node_modules/ts-node/register/transpile-only.js');
 const LOG = resolve(dbRoot, 'archive-rebuild.log');
 
-writeFileSync(LOG, `LASUSTECH CBT — archive-and-rebuild-dev — ${new Date().toISOString()}\n`, 'utf8');
+writeFileSync(LOG, `Byte Craft CBT — archive-and-rebuild-dev — ${new Date().toISOString()}\n`, 'utf8');
 const out = (text) => {
   process.stdout.write(text);
   appendFileSync(LOG, text, 'utf8');

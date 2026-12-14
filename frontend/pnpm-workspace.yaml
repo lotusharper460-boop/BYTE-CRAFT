@@ -1,0 +1,5 @@
+# Standalone package root (not part of the backend workspace).
+# pnpm ≥10 requires an explicit allowlist before running dependency build scripts.
+allowBuilds:
+  core-js: true
+  unrs-resolver: true

@@ -3,30 +3,28 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-export type ThemeRole = "admin" | "student" | "lecturer";
+export type ThemeRole = "admin" | "student";
 export type RoleTheme = "light" | "dark";
 
 /**
  * A *scope* is who shares a preference, which is not the same question as who is
  * looking at the screen. The admin's choice governs the student portal too — one
- * institution-wide look — while the lecturer keeps a private one that the admin
+ * institution-wide look — while the student keeps a private one that the admin
  * cannot reach.
  */
-export type ThemeScope = "site" | "student" | "lecturer";
+export type ThemeScope = "site" | "student";
 
 const ROLE_SCOPE: Record<ThemeRole, ThemeScope> = {
   admin: "site",
   student: "student",
-  lecturer: "lecturer",
 };
 
 /** Namespaced so it cannot collide with the `accessToken` key in lib/apiClient.ts. */
-const STORAGE_PREFIX = "lasustech-theme:";
+const STORAGE_PREFIX = "bytecraft-theme:";
 
 const STORAGE_KEYS: Record<ThemeScope, string[]> = {
   site: [STORAGE_PREFIX + "site", STORAGE_PREFIX + "admin"],
   student: [STORAGE_PREFIX + "student", STORAGE_PREFIX + "site", STORAGE_PREFIX + "admin"],
-  lecturer: [STORAGE_PREFIX + "lecturer"],
 };
 
 /**
@@ -89,7 +87,7 @@ export function useRoleTheme() {
  *
  * The theme class lands on the wrapper element rather than `<html>`, which is
  * what keeps a dark admin dashboard from bleeding onto the public login page and
- * what lets the lecturer sit on a private preference while the rest of the
+ * what lets the student sit on a private preference while the rest of the
  * portals share the admin's.
  */
 export function RoleThemeProvider({

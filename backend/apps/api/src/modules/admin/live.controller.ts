@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
-import { Prisma } from '@lasustech-cbt/db';
+import { Prisma } from '@bytecraft/db';
 import { prisma } from '../../lib/prisma';
 import { Errors } from '../../lib/errors';
 import { actorFrom, writeAudit } from '../../lib/audit';
@@ -228,7 +228,7 @@ const detailInclude = {
       studentId: true,
       seatLabel: true,
       extraMinutes: true,
-      student: { select: { id: true, names: true, matricNo: true } },
+      student: { select: { id: true, names: true, candidateCode: true } },
     },
   },
   incidents: {
@@ -242,7 +242,7 @@ type StudentRow = {
   attemptId: string | null;
   studentId: string;
   name: string;
-  matricNo: string | null;
+  candidateCode: string | null;
   seat: string | null;
   status: string;
   progress: number;
@@ -357,7 +357,7 @@ export const getLiveSitting = async (req: Request, res: Response) => {
     if (seen.has(attempt.studentId)) continue;
     const user = await prisma.user.findUnique({
       where: { id: attempt.studentId },
-      select: { id: true, names: true, matricNo: true },
+      select: { id: true, names: true, candidateCode: true },
     });
     if (user) students.push(toStudent(user, null, 0, attempt, answered, lastSeen, now));
   }
@@ -377,7 +377,6 @@ export const getLiveSitting = async (req: Request, res: Response) => {
         venueId: sitting.venueId,
         venueCapacity: sitting.venueRef?.capacity ?? null,
         status: sitting.status,
-        requireWebcam: sitting.requireWebcam,
         requireSeb: sitting.requireSeb,
       },
       invigilators: sitting.invigilators.map((i) => i.user),
@@ -401,7 +400,7 @@ export const getLiveSitting = async (req: Request, res: Response) => {
 type AttemptForRow = Prisma.AttemptGetPayload<{ include: { flags: true } }>;
 
 function toStudent(
-  user: { id: string; names: string; matricNo: string | null },
+  user: { id: string; names: string; candidateCode: string | null },
   seat: string | null,
   extraMinutes: number,
   attempt: AttemptForRow | undefined,
@@ -409,13 +408,13 @@ function toStudent(
   lastSeen: Map<string, { last_seen: Date | null; last_type: string | null }>,
   now: number,
 ): StudentRow {
-  const displayMatric = user.matricNo || (attempt?.id ? `EXT-${attempt.id.slice(0, 6).toUpperCase()}` : null);
+  const displayCandidate = user.candidateCode || (attempt?.id ? `EXT-${attempt.id.slice(0, 6).toUpperCase()}` : null);
   if (!attempt) {
     return {
       attemptId: null,
       studentId: user.id,
       name: user.names,
-      matricNo: displayMatric,
+      candidateCode: displayCandidate,
       seat,
       status: 'NOT_STARTED',
       progress: 0,
@@ -454,7 +453,7 @@ function toStudent(
     attemptId: attempt.id,
     studentId: user.id,
     name: user.names,
-    matricNo: displayMatric,
+    candidateCode: displayCandidate,
     seat,
     status: attempt.status,
     progress: questionCount ? Math.round((answeredCount / questionCount) * 100) : 0,
@@ -920,7 +919,7 @@ export const exportProctorLog = async (req: Request, res: Response) => {
       startsAt: true,
       exam: { select: { title: true, course: { select: { code: true } } } },
       students: {
-        select: { studentId: true, seatLabel: true, student: { select: { names: true, matricNo: true } } },
+        select: { studentId: true, seatLabel: true, student: { select: { names: true, candidateCode: true } } },
       },
       attempts: {
         select: {
@@ -939,14 +938,14 @@ export const exportProctorLog = async (req: Request, res: Response) => {
   if (!sitting) throw Errors.notFound('Sitting');
 
   const header = [
-    'Seat', 'Matric No', 'Candidate', 'Status', 'Flags', 'Interventions',
+    'Seat', 'Candidate Code', 'Candidate', 'Status', 'Flags', 'Interventions',
     'Started At', 'Submitted At', 'Extra Minutes',
   ];
   const rows = sitting.students.map((s) => {
     const attempt = sitting.attempts.find((a) => a.studentId === s.studentId);
     return [
       s.seatLabel ?? '',
-      s.student.matricNo ?? '',
+      s.student.candidateCode ?? '',
       s.student.names,
       attempt?.status ?? 'NOT_STARTED',
       attempt?.flags.length ?? 0,

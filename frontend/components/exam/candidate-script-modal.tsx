@@ -28,9 +28,9 @@ export interface AttemptScriptPayload {
   student: {
     id: string;
     names: string;
-    matricNo: string;
+    candidateCode: string;
     email: string;
-    department: string;
+    module: string;
   };
   exam: {
     id: string;
@@ -94,7 +94,7 @@ export interface AttemptScriptPayload {
 
 interface CandidateScriptModalProps {
   attemptId: string;
-  role: "ADMIN" | "LECTURER" | "STUDENT";
+  role: "ADMIN" | "STUDENT";
   onClose: () => void;
   onScoreUpdated?: () => void;
 }
@@ -127,8 +127,6 @@ export function CandidateScriptModal({
       const endpoint =
         role === "ADMIN"
           ? `/admin/results/attempts/${attemptId}/script`
-          : role === "LECTURER"
-          ? `/lecturer/results/attempts/${attemptId}/script`
           : `/student/attempts/${attemptId}/script`;
 
       const res = await apiClient<{ data: AttemptScriptPayload }>(endpoint);
@@ -211,7 +209,7 @@ export function CandidateScriptModal({
         }
         subtitle={
           data
-            ? `Matric No: ${data.student.matricNo} · ${data.student.department} · Exam: ${data.exam.title}`
+            ? `Candidate Code: ${data.student.candidateCode} · ${data.student.module} · Exam: ${data.exam.title}`
             : "Review question-by-question responses and grading breakdown."
         }
         onClose={onClose}
@@ -238,15 +236,15 @@ export function CandidateScriptModal({
               <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3">
                 <div className="flex items-center gap-3 pb-3 border-b border-gray-200">
                   <Image
-                    src="/lasustech-logo.png"
-                    alt="LASUSTECH Logo"
+                    src="/bytecraft-logo.png"
+                    alt="Byte Craft Logo"
                     width={40}
                     height={40}
                     className="h-10 w-10 object-contain shrink-0"
                   />
                   <div>
                     <div className="text-[11px] font-bold tracking-wider text-blue-900 uppercase">
-                      Lagos State University of Science and Technology
+                      Byte Craft Embedded Systems Training
                     </div>
                     <div className="text-[13px] font-semibold text-gray-900">
                       Official Candidate Examination Script &amp; Grading Breakdown
@@ -259,7 +257,7 @@ export function CandidateScriptModal({
                       <User size={15} className="text-gray-400" />
                       <span className="font-semibold">{data.student.names}</span>
                       <span className="font-mono text-gray-500">
-                        ({data.student.matricNo})
+                        ({data.student.candidateCode})
                       </span>
                     </div>
                     <span className="text-gray-300">|</span>
@@ -331,18 +329,7 @@ export function CandidateScriptModal({
                 </div>
 
                 {/* Role Specific Guidance Banner */}
-                {role === "LECTURER" ? (
-                  <div className="rounded-lg bg-blue-50/70 border border-blue-200 p-2.5 text-[12px] text-blue-900 flex items-start gap-2">
-                    <ShieldCheck size={16} className="text-blue-600 shrink-0 mt-0.5" />
-                    <div>
-                      <strong>Read-Only Academic Slip Review:</strong> Lecturers can inspect
-                      the candidate&apos;s submitted choices against the answer key. To comply
-                      with university examination integrity regulations, direct score overrides
-                      are restricted to CBT Examination Administrators. If an
-                      error in keying was found, submit an adjustment request to the admin.
-                    </div>
-                  </div>
-                ) : role === "STUDENT" ? (
+                {role === "STUDENT" ? (
                   <div className="rounded-lg bg-indigo-50/70 border border-indigo-200 p-2.5 text-[12px] text-indigo-900 flex items-start gap-2">
                     <BookOpen size={16} className="text-indigo-600 shrink-0 mt-0.5" />
                     <div>
@@ -591,7 +578,7 @@ export function CandidateScriptModal({
       {isOverrideOpen && data?.result && (
         <Modal
           title="Adjust Candidate Score"
-          subtitle={`Manually override result score for ${data.student.names} (${data.student.matricNo}).`}
+          subtitle={`Manually override result score for ${data.student.names} (${data.student.candidateCode}).`}
           onClose={() => {
             if (!isSubmittingOverride) setIsOverrideOpen(false);
           }}

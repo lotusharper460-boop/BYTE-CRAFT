@@ -125,7 +125,7 @@ export default function AuditLogs() {
     try {
       await apiDownload(
         `/admin/audit/export?${query}`,
-        `LASUSTECH_Audit_${new Date().toISOString().slice(0, 10)}.csv`,
+        `Byte Craft_Audit_${new Date().toISOString().slice(0, 10)}.csv`,
       );
       toast({ title: "Audit log exported", variant: "success" });
     } catch {
@@ -216,7 +216,6 @@ export default function AuditLogs() {
           >
             <option value="">All roles</option>
             <option value="ADMIN">Admin</option>
-            <option value="LECTURER">Lecturer</option>
             <option value="STUDENT">Student</option>
           </select>
 

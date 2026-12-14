@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const LOG = resolve(here, '../inspect-db.log');
 
-writeFileSync(LOG, `LASUSTECH CBT — database inspection — ${new Date().toISOString()}\n`, 'utf8');
+writeFileSync(LOG, `Byte Craft CBT — database inspection — ${new Date().toISOString()}\n`, 'utf8');
 const say = (text) => {
   process.stdout.write(text);
   appendFileSync(LOG, text, 'utf8');
@@ -41,7 +41,7 @@ const names = tables.map((t) => t.table_name);
 const has = (name) => names.includes(name);
 
 say(`Tables: ${names.length}\n`);
-say(`  colleges present: ${has('colleges')}\n`);
+say(`  tracks present: ${has('tracks')}\n`);
 say(`  faculties present (old shape): ${has('faculties')}\n`);
 say(`  venues present: ${has('venues')}\n`);
 say(`  grade_bands present: ${has('grade_bands')}\n`);
@@ -77,7 +77,7 @@ if (has('_prisma_migrations')) {
 // Row counts for tables that signal real work. A fresh seed has users/courses
 // but no exams, attempts, questions or results.
 const COUNT_TABLES = [
-  'users', 'colleges', 'faculties', 'departments', 'programmes', 'courses',
+  'users', 'tracks', 'faculties', 'modules', 'programmes', 'courses',
   'enrollments', 'course_assignments', 'roles', 'user_roles',
   'academic_sessions', 'semesters', 'grade_bands',
   'exams', 'exam_sections', 'exam_questions', 'questions', 'question_versions',

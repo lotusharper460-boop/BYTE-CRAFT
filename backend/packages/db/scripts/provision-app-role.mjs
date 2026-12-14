@@ -66,7 +66,7 @@ const mask = (url) => {
 };
 
 async function main() {
-  writeFileSync(LOG, `LASUSTECH CBT — provision-app-role — ${new Date().toISOString()}\n\n`, 'utf8');
+  writeFileSync(LOG, `Byte Craft CBT — provision-app-role — ${new Date().toISOString()}\n\n`, 'utf8');
 
   const admin = ownerUrl();
   if (!admin) {

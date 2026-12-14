@@ -1,14 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import "katex/dist/katex.min.css";
+// Self-hosted IBM Plex Sans (no runtime dependency on Google Fonts).
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/ibm-plex-sans/700.css";
 import { SystemWarmup } from "@/components/system-warmup";
-
-const ibmPlexSans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-sans",
-});
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -22,8 +20,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "LASUSTECH CBT",
-  description: "Digital Exam Platform for LASUSTECH",
+  title: "Byte Craft CBT",
+  description: "Digital Exam Platform for Byte Craft",
   formatDetection: {
     telephone: false,
     date: false,
@@ -33,7 +31,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "LASUSTECH CBT",
+    title: "Byte Craft CBT",
   },
 };
 
@@ -41,9 +39,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   // No root theme provider: each layout opens a theme *scope* via
   // <RoleThemeProvider> (components/role-theme.tsx), so the class lands on a
   // wrapper element instead of <html>. Admin and student share the `site` scope;
-  // the lecturer has its own. Public pages get neither and stay light.
+  // content authors share the admin scope. Public pages get neither and stay light.
   return (
-    <html lang="en" suppressHydrationWarning className={`h-full antialiased ${ibmPlexSans.variable}`}>
+    <html lang="en" suppressHydrationWarning className="h-full antialiased">
       <body suppressHydrationWarning className="min-h-full flex flex-col transition-colors duration-300 font-sans">
         <SystemWarmup />
         {children}

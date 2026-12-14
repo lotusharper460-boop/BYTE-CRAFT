@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { z } from 'zod';
-import { Prisma } from '@lasustech-cbt/db';
+import { Prisma } from '@bytecraft/db';
 import { prisma } from '../../lib/prisma';
 import { AppError, Errors } from '../../lib/errors';
 import { actorFrom, writeAudit, Tx } from '../../lib/audit';
@@ -13,7 +13,7 @@ import { blankToNull, blankToUndef, pageMeta, pageShape, sendCsv, toCsv, uuidPar
 // Exactly the three institution roles. The database enforces the same list in
 // app_set_roles(); this constant only keeps the API's validation message close
 // to the form. See apps/api/src/modules/auth/tokens.ts.
-const ROLES = ['ADMIN', 'LECTURER', 'STUDENT'] as const;
+const ROLES = ['ADMIN', 'STUDENT'] as const;
 const STATUSES = ['INVITED', 'ACTIVE', 'LOCKED', 'DEACTIVATED'] as const;
 const USER_ROUNDS = 12; // passwords chosen by a human (or surname pattern)
 const TEMP_ROUNDS = 10; // random 12-char passwords: high entropy, cheaper hashing is fine
@@ -24,17 +24,17 @@ const tempPassword = (len = 12) =>
   Array.from({ length: len }, () => ALPHABET[crypto.randomInt(ALPHABET.length)]).join('');
 
 /**
- * Student default password: first name + last digits of matric number (in lowercase).
+ * Student default password: first name + last digits of candidate number (in lowercase).
  * Nigerian roster naming convention: [Surname] [FirstName] [MiddleName]
  * Example: "daniel joseph oluwafemi" + "csc/2022/098" → "joseph098"
  * Pads to 8 chars if still short (API min length).
  */
-export function studentPassword(names: string, matricNo?: string | null): string {
+export function studentPassword(names: string, candidateCode?: string | null): string {
   const parts = names.trim().split(/\s+/).filter(Boolean);
   // Nigerian roster format: parts[0] is surname, parts[1] is first name, parts[2] is middle name
   const rawFirstName = parts.length > 1 ? parts[1]! : parts[0] ?? 'student';
   const firstName = rawFirstName.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const digits = (matricNo ?? '').replace(/\D/g, '');
+  const digits = (candidateCode ?? '').replace(/\D/g, '');
   const lastDigits = (digits.slice(-3) || '000').padStart(3, '0');
   const pw = `${firstName}${lastDigits}`;
   return pw.length >= 8 ? pw : pw.padEnd(8, '0');
@@ -52,15 +52,15 @@ const nullUuid = z.preprocess(blankToNull, z.uuid().nullable().optional());
 const userSelect = {
   id: true,
   names: true,
-  matricNo: true,
+  candidateCode: true,
   staffId: true,
   email: true,
   phone: true,
   status: true,
-  departmentId: true,
+  moduleId: true,
   lastLoginAt: true,
   createdAt: true,
-  department: { select: { id: true, name: true, code: true } },
+  module: { select: { id: true, name: true, code: true } },
   roles: { select: { scopeType: true, role: { select: { key: true } } } },
   profile: { select: { level: true, programmeId: true, admissionYear: true } },
 } satisfies Prisma.UserSelect;
@@ -72,21 +72,21 @@ const rolesOf = (u: UserRow): RoleKey[] => [
     u.roles.filter((r) => r.scopeType === 'GLOBAL').map((r) => r.role.key as RoleKey),
   ),
 ];
-const identifierOf = (u: { matricNo: string | null; staffId: string | null; email: string | null }) =>
-  u.matricNo ?? u.staffId ?? u.email ?? '';
+const identifierOf = (u: { candidateCode: string | null; staffId: string | null; email: string | null }) =>
+  u.candidateCode ?? u.staffId ?? u.email ?? '';
 
 const present = (u: UserRow) => {
   const roles = rolesOf(u);
   return {
     id: u.id,
     names: u.names,
-    matricNo: u.matricNo,
+    candidateCode: u.candidateCode,
     staffId: u.staffId,
     email: u.email,
     phone: u.phone,
     status: u.status,
-    departmentId: u.departmentId,
-    department: u.department,
+    moduleId: u.moduleId,
+    module: u.module,
     level: u.profile?.level ?? null,
     roles,
     primaryRole: ROLE_PRIORITY.find((r) => roles.includes(r)) ?? null,
@@ -96,17 +96,17 @@ const present = (u: UserRow) => {
 };
 const auditView = (u: UserRow) => ({
   names: u.names,
-  matricNo: u.matricNo,
+  candidateCode: u.candidateCode,
   staffId: u.staffId,
   email: u.email,
   status: u.status,
-  departmentId: u.departmentId,
+  moduleId: u.moduleId,
   roles: rolesOf(u),
 });
 
 type Ident = {
   roles: readonly string[];
-  matricNo?: string | null;
+  candidateCode?: string | null;
   staffId?: string | null;
   email?: string | null;
 };
@@ -115,8 +115,8 @@ function identityIssue(v: Ident): { field: string; message: string } | null {
   if (student && v.roles.length > 1) {
     return { field: 'roles', message: 'A student account cannot also hold staff roles.' };
   }
-  if (student && !v.matricNo && !v.email) {
-    return { field: 'matricNo', message: 'Students need a matric number or email address.' };
+  if (student && !v.candidateCode && !v.email) {
+    return { field: 'candidateCode', message: 'Students need a candidate number or email address.' };
   }
   if (!student && !v.staffId && !v.email) {
     return { field: 'staffId', message: 'Staff need a staff ID or an email address.' };
@@ -125,23 +125,23 @@ function identityIssue(v: Ident): { field: string; message: string } | null {
 }
 
 async function assertUnique(
-  v: { matricNo?: string | null; staffId?: string | null; email?: string | null },
+  v: { candidateCode?: string | null; staffId?: string | null; email?: string | null },
   excludeId?: string,
 ) {
   const or: Prisma.UserWhereInput[] = [];
-  if (v.matricNo) or.push({ matricNo: { equals: v.matricNo, mode: 'insensitive' } });
+  if (v.candidateCode) or.push({ candidateCode: { equals: v.candidateCode, mode: 'insensitive' } });
   if (v.staffId) or.push({ staffId: { equals: v.staffId, mode: 'insensitive' } });
   if (v.email) or.push({ email: { equals: v.email, mode: 'insensitive' } });
   if (!or.length) return;
   const hit = await prisma.user.findFirst({
     where: { OR: or, ...(excludeId ? { id: { not: excludeId } } : {}) },
-    select: { matricNo: true, staffId: true, email: true },
+    select: { candidateCode: true, staffId: true, email: true },
   });
   if (!hit) return;
   const eq = (a?: string | null, b?: string | null) =>
     !!a && !!b && a.toLowerCase() === b.toLowerCase();
-  const field = eq(hit.matricNo, v.matricNo)
-    ? 'matric number'
+  const field = eq(hit.candidateCode, v.candidateCode)
+    ? 'candidate number'
     : eq(hit.staffId, v.staffId)
       ? 'staff ID'
       : 'email';
@@ -206,14 +206,14 @@ async function hardDelete(tx: Tx, id: string) {
 
 /**
  * Resolve initial password for create / import.
- * - Student + no password → surname + last 3 of matric
+ * - Student + no password → surname + last 3 of candidate
  * - Staff + no password → error (admin must set it), unless allowGenerateStaff (import fallback)
  * - Explicit password → used as-is (min 8 already validated by schema when present)
  */
 function resolvePassword(opts: {
   roles: readonly string[];
   names: string;
-  matricNo?: string | null;
+  candidateCode?: string | null;
   password?: string | null;
   /** Import only: generate random for staff if no password column */
   allowGenerateStaff?: boolean;
@@ -227,7 +227,7 @@ function resolvePassword(opts: {
 
   if (isStudent) {
     return {
-      password: studentPassword(opts.names, opts.matricNo),
+      password: studentPassword(opts.names, opts.candidateCode),
       generated: false,
       derivedStudent: true,
     };
@@ -249,18 +249,18 @@ const listQuery = z.object({
   search: optStr(100),
   role: z.preprocess(blankToUndef, z.enum(ROLES).optional()),
   status: z.preprocess(blankToUndef, z.enum(STATUSES).optional()),
-  departmentId: optUuid,
+  moduleId: optUuid,
 });
 
 function whereFrom(q: z.infer<typeof listQuery>): Prisma.UserWhereInput {
   const and: Prisma.UserWhereInput[] = [];
   if (q.search) {
     const c = { contains: q.search, mode: 'insensitive' as const };
-    and.push({ OR: [{ names: c }, { matricNo: c }, { staffId: c }, { email: c }] });
+    and.push({ OR: [{ names: c }, { candidateCode: c }, { staffId: c }, { email: c }] });
   }
   if (q.role) and.push({ roles: { some: { role: { key: q.role } } } });
   if (q.status) and.push({ status: q.status });
-  if (q.departmentId) and.push({ departmentId: q.departmentId });
+  if (q.moduleId) and.push({ moduleId: q.moduleId });
   return and.length ? { AND: and } : {};
 }
 
@@ -298,16 +298,16 @@ export const exportUsers = async (req: Request, res: Response) => {
   );
   sendCsv(
     res,
-    `LASUSTECH_Users_${new Date().toISOString().slice(0, 10)}.csv`,
+    `Byte Craft_Users_${new Date().toISOString().slice(0, 10)}.csv`,
     toCsv(
-      ['Name', 'Matric No', 'Staff ID', 'Email', 'Roles', 'Department', 'Status', 'Last login'],
+      ['Name', 'Candidate Code', 'Staff ID', 'Email', 'Roles', 'Module', 'Status', 'Last login'],
       rows.map((u) => [
         u.names,
-        u.matricNo,
+        u.candidateCode,
         u.staffId,
         u.email,
         rolesOf(u).join('; '),
-        u.department?.name,
+        u.module?.name,
         u.status,
         u.lastLoginAt,
       ]),
@@ -320,14 +320,14 @@ const createSchema = z
   .object({
     names: z.string().trim().min(2).max(120),
     roles: z.array(z.enum(ROLES)).min(1).max(3),
-    matricNo: optUpper(40),
+    candidateCode: optUpper(40),
     staffId: optUpper(40),
     email: optEmail,
     phone: optStr(30),
-    departmentId: optUuid,
+    moduleId: optUuid,
     level: z.coerce.number().int().min(100).max(900).optional(),
     status: z.enum(['ACTIVE', 'INVITED']).default('ACTIVE'),
-    /** Optional for students (auto surname+matric). Required for staff/admin. */
+    /** Optional for students (auto surname+candidate). Required for staff/admin. */
     password: z.preprocess(blankToUndef, z.string().min(8).max(100).optional()),
   })
   .superRefine((v, ctx) => {
@@ -342,7 +342,7 @@ export const createUser = async (req: Request, res: Response) => {
   const { password, generated, derivedStudent } = resolvePassword({
     roles: body.roles,
     names: body.names,
-    matricNo: body.matricNo,
+    candidateCode: body.candidateCode,
     password: body.password,
   });
 
@@ -358,11 +358,11 @@ export const createUser = async (req: Request, res: Response) => {
     const created = await tx.user.create({
       data: {
         names: body.names,
-        matricNo: body.matricNo,
+        candidateCode: body.candidateCode,
         staffId: body.staffId,
         email: body.email,
         phone: body.phone,
-        departmentId: body.departmentId,
+        moduleId: body.moduleId,
         passwordHash,
         status: body.status,
       },
@@ -371,19 +371,19 @@ export const createUser = async (req: Request, res: Response) => {
     // Roles are written only through the database gatekeeper (see lib/identity).
     await setUserRoles(tx, req.auth!.sessionId, created.id, body.roles, String(res.locals.requestId));
     if (body.roles.includes('STUDENT')) {
-      let deptId = body.departmentId;
+      let deptId = body.moduleId;
       if (!deptId) {
-        const fallbackDept = await tx.department.findFirst({ where: { active: true }, select: { id: true } });
+        const fallbackDept = await tx.module.findFirst({ where: { active: true }, select: { id: true } });
         deptId = fallbackDept?.id;
         if (deptId) {
-          await tx.user.update({ where: { id: created.id }, data: { departmentId: deptId } });
+          await tx.user.update({ where: { id: created.id }, data: { moduleId: deptId } });
         }
       }
       if (deptId) {
-        const prog = await tx.programme.findFirst({ where: { departmentId: deptId, active: true }, select: { id: true } });
+        const prog = await tx.programme.findFirst({ where: { moduleId: deptId, active: true }, select: { id: true } });
         const studentLevel = body.level ? Number(body.level) : 100;
         if (prog) {
-          const yearMatch = body.matricNo?.match(/\b(20\d{2})\b/);
+          const yearMatch = body.candidateCode?.match(/\b(20\d{2})\b/);
           const admissionYear = yearMatch ? parseInt(yearMatch[1], 10) : new Date().getFullYear();
           await tx.studentProfile.upsert({
             where: { userId: created.id },
@@ -400,10 +400,10 @@ export const createUser = async (req: Request, res: Response) => {
           });
         }
 
-        // Auto-enroll student into active courses for their department and level
+        // Auto-enroll student into active courses for their module and level
         let deptCourses = await tx.course.findMany({
           where: {
-            departmentId: deptId,
+            moduleId: deptId,
             active: true,
             ...(studentLevel ? { level: studentLevel } : {}),
           },
@@ -411,7 +411,7 @@ export const createUser = async (req: Request, res: Response) => {
         });
         if (deptCourses.length === 0) {
           deptCourses = await tx.course.findMany({
-            where: { departmentId: deptId, active: true },
+            where: { moduleId: deptId, active: true },
             select: { id: true },
           });
         }
@@ -479,11 +479,11 @@ export const createUser = async (req: Request, res: Response) => {
 const updateSchema = z.object({
   names: z.string().trim().min(2).max(120).optional(),
   roles: z.array(z.enum(ROLES)).min(1).max(3).optional(),
-  matricNo: nullUpper(40),
+  candidateCode: nullUpper(40),
   staffId: nullUpper(40),
   email: nullEmail,
   phone: nullStr(30),
-  departmentId: nullUuid,
+  moduleId: nullUuid,
   level: z.coerce.number().int().min(100).max(900).optional(),
   status: z.enum(STATUSES).optional(),
   password: z.preprocess(blankToUndef, z.string().min(8).max(100).optional()),
@@ -518,7 +518,7 @@ export const updateUser = async (req: Request, res: Response) => {
 
   const merged = {
     roles: nextRoles,
-    matricNo: body.matricNo === undefined ? existing.matricNo : body.matricNo,
+    candidateCode: body.candidateCode === undefined ? existing.candidateCode : body.candidateCode,
     staffId: body.staffId === undefined ? existing.staffId : body.staffId,
     email: body.email === undefined ? existing.email : body.email,
   };
@@ -542,11 +542,11 @@ export const updateUser = async (req: Request, res: Response) => {
 
     const data: Prisma.UserUncheckedUpdateInput = {
       names: body.names,
-      matricNo: body.matricNo,
+      candidateCode: body.candidateCode,
       staffId: body.staffId,
       email: body.email,
       phone: body.phone,
-      departmentId: body.departmentId,
+      moduleId: body.moduleId,
       status: body.status,
     };
     if (passwordHash) {
@@ -570,11 +570,11 @@ export const updateUser = async (req: Request, res: Response) => {
       // covers status changes only.
     }
     const studentLevel = body.level ? Number(body.level) : undefined;
-    if (nextRoles.includes('STUDENT') && (body.departmentId || studentLevel !== undefined)) {
-      const targetDeptId = body.departmentId !== undefined ? body.departmentId : existing.departmentId;
+    if (nextRoles.includes('STUDENT') && (body.moduleId || studentLevel !== undefined)) {
+      const targetDeptId = body.moduleId !== undefined ? body.moduleId : existing.moduleId;
       if (targetDeptId) {
         const prog = await tx.programme.findFirst({
-          where: { departmentId: targetDeptId, active: true },
+          where: { moduleId: targetDeptId, active: true },
           select: { id: true },
         });
         if (prog) {
@@ -593,11 +593,11 @@ export const updateUser = async (req: Request, res: Response) => {
           });
         }
 
-        // Auto-enroll updated student into department courses if department or level changed
+        // Auto-enroll updated student into module courses if module or level changed
         const activeLevel = studentLevel ?? existing.profile?.level;
         let deptCourses = await tx.course.findMany({
           where: {
-            departmentId: targetDeptId,
+            moduleId: targetDeptId,
             active: true,
             ...(activeLevel ? { level: activeLevel } : {}),
           },
@@ -605,7 +605,7 @@ export const updateUser = async (req: Request, res: Response) => {
         });
         if (deptCourses.length === 0) {
           deptCourses = await tx.course.findMany({
-            where: { departmentId: targetDeptId, active: true },
+            where: { moduleId: targetDeptId, active: true },
             select: { id: true },
           });
         }
@@ -679,7 +679,7 @@ export const resetPassword = async (req: Request, res: Response) => {
     select: {
       id: true,
       names: true,
-      matricNo: true,
+      candidateCode: true,
       roles: { select: { scopeType: true, role: { select: { key: true } } } },
     },
   });
@@ -716,7 +716,7 @@ export const resetPassword = async (req: Request, res: Response) => {
         !generated && isStudent
           ? undefined
           : isStudent
-            ? studentPassword(target.names, target.matricNo)
+            ? studentPassword(target.names, target.candidateCode)
             : undefined,
     },
   });
@@ -798,12 +798,12 @@ export const bulkUsers = async (req: Request, res: Response) => {
   if (body.action === 'SET_ROLE') {
     const role = body.role!;
     const eligible = targets.filter((u) => {
-      const ok = role === 'STUDENT' ? !!u.matricNo : !!(u.staffId || u.email);
+      const ok = role === 'STUDENT' ? !!u.candidateCode : !!(u.staffId || u.email);
       if (!ok) {
         skipped.push({
           id: u.id,
           name: u.names,
-          reason: role === 'STUDENT' ? 'No matric number' : 'No staff ID or email',
+          reason: role === 'STUDENT' ? 'No candidate number' : 'No staff ID or email',
         });
       }
       return ok;
@@ -931,7 +931,7 @@ export const bulkUsers = async (req: Request, res: Response) => {
 const importBody = z.object({
   rows: z.array(z.record(z.string(), z.unknown())).min(1).max(2000),
   dryRun: z.boolean().default(false),
-  defaultDepartmentId: z.preprocess(blankToUndef, z.string().uuid().optional()),
+  defaultModuleId: z.preprocess(blankToUndef, z.string().uuid().optional()),
   defaultLevel: z.preprocess(blankToUndef, z.coerce.number().int().min(100).max(900).optional()),
 });
 
@@ -947,22 +947,22 @@ const importRow = z.object({
       .pipe(z.enum(ROLES))
       .optional(),
   ),
-  matricNo: optUpper(40),
+  candidateCode: optUpper(40),
   staffId: optUpper(40),
   email: optEmail,
   phone: optStr(30),
-  department: optStr(120),
+  module: optStr(120),
   level: z.preprocess(
     (v) => (v === undefined || v === null || String(v).trim() === '' ? undefined : v),
     z.coerce.number().int().min(100).max(900).optional(),
   ),
-  /** Optional. Students ignore this and use surname+matric unless you want to override. */
+  /** Optional. Students ignore this and use surname+candidate unless you want to override. */
   password: z.preprocess(blankToUndef, z.string().min(8).max(100).optional()),
 });
 
 export const importUsers = async (req: Request, res: Response) => {
   const body = importBody.parse(req.body);
-  const depts = await prisma.department.findMany({
+  const depts = await prisma.module.findMany({
     select: { id: true, code: true, name: true },
   });
   const deptFor = (s?: string) => {
@@ -986,9 +986,9 @@ export const importUsers = async (req: Request, res: Response) => {
   };
 
   const failed: { row: number; reason: string }[] = [];
-  const valid: { row: number; v: z.infer<typeof importRow> & { role: RoleKey }; departmentId?: string }[] = [];
+  const valid: { row: number; v: z.infer<typeof importRow> & { role: RoleKey }; moduleId?: string }[] = [];
   const seen = {
-    matric: new Set<string>(),
+    candidate: new Set<string>(),
     staff: new Set<string>(),
     email: new Set<string>(),
   };
@@ -1005,25 +1005,25 @@ export const importUsers = async (req: Request, res: Response) => {
     }
     const rawV = p.data;
     // Determine effective role
-    const effectiveRole: RoleKey = rawV.role ?? (rawV.matricNo ? 'STUDENT' : rawV.staffId ? 'LECTURER' : 'STUDENT');
+    const effectiveRole: RoleKey = rawV.role ?? (rawV.candidateCode ? 'STUDENT' : rawV.staffId ? 'ADMIN' : 'STUDENT');
     const v = { ...rawV, role: effectiveRole };
 
     const issue = identityIssue({
       roles: [v.role],
-      matricNo: v.matricNo,
+      candidateCode: v.candidateCode,
       staffId: v.staffId,
       email: v.email,
     });
     if (issue) return void failed.push({ row, reason: issue.message });
 
-    let dept = deptFor(v.department);
-    let deptId = dept?.id || body.defaultDepartmentId;
-    if (v.department && !dept && !body.defaultDepartmentId) {
-      return void failed.push({ row, reason: `Unknown department "${v.department}"` });
+    let dept = deptFor(v.module);
+    let deptId = dept?.id || body.defaultModuleId;
+    if (v.module && !dept && !body.defaultModuleId) {
+      return void failed.push({ row, reason: `Unknown module "${v.module}"` });
     }
 
     for (const [set, val, label] of [
-      [seen.matric, v.matricNo, 'matric number'],
+      [seen.candidate, v.candidateCode, 'candidate number'],
       [seen.staff, v.staffId, 'staff ID'],
       [seen.email, v.email, 'email'],
     ] as const) {
@@ -1031,33 +1031,33 @@ export const importUsers = async (req: Request, res: Response) => {
         return void failed.push({ row, reason: `Duplicate ${label} in this file` });
       }
     }
-    if (v.matricNo) seen.matric.add(v.matricNo);
+    if (v.candidateCode) seen.candidate.add(v.candidateCode);
     if (v.staffId) seen.staff.add(v.staffId);
     if (v.email) seen.email.add(v.email);
-    valid.push({ row, v, departmentId: deptId });
+    valid.push({ row, v, moduleId: deptId });
   });
 
   // duplicates against existing users
-  const m = [...seen.matric];
+  const m = [...seen.candidate];
   const s = [...seen.staff];
   const e = [...seen.email];
   const existing = valid.length
     ? await prisma.user.findMany({
         where: {
           OR: [
-            ...(m.length ? [{ matricNo: { in: m } }] : []),
+            ...(m.length ? [{ candidateCode: { in: m } }] : []),
             ...(s.length ? [{ staffId: { in: s } }] : []),
             ...(e.length ? [{ email: { in: e } }] : []),
           ],
         },
-        select: { matricNo: true, staffId: true, email: true },
+        select: { candidateCode: true, staffId: true, email: true },
       })
     : [];
   const taken = new Set(
-    existing.flatMap((u) => [u.matricNo, u.staffId, u.email].filter(Boolean) as string[]),
+    existing.flatMap((u) => [u.candidateCode, u.staffId, u.email].filter(Boolean) as string[]),
   );
   const ready = valid.filter((r) => {
-    const clash = [r.v.matricNo, r.v.staffId, r.v.email].find((x) => x && taken.has(x));
+    const clash = [r.v.candidateCode, r.v.staffId, r.v.email].find((x) => x && taken.has(x));
     if (clash) failed.push({ row: r.row, reason: `${clash} already exists` });
     return !clash;
   });
@@ -1084,7 +1084,7 @@ export const importUsers = async (req: Request, res: Response) => {
       const { password: pw, generated } = resolvePassword({
         roles: [r.v.role],
         names: r.v.names,
-        matricNo: r.v.matricNo,
+        candidateCode: r.v.candidateCode,
         password: r.v.password,
         // Staff rows without a Password column get a random temp (import convenience)
         allowGenerateStaff: true,
@@ -1096,17 +1096,17 @@ export const importUsers = async (req: Request, res: Response) => {
         const u = await tx.user.create({
           data: {
             names: r.v.names,
-            matricNo: r.v.matricNo,
+            candidateCode: r.v.candidateCode,
             staffId: r.v.staffId,
             email: r.v.email,
-            departmentId: r.departmentId,
+            moduleId: r.moduleId,
             status: 'ACTIVE',
             passwordHash,
           },
           select: {
             id: true,
             names: true,
-            matricNo: true,
+            candidateCode: true,
             staffId: true,
             email: true,
           },
@@ -1120,35 +1120,35 @@ export const importUsers = async (req: Request, res: Response) => {
           String(res.locals.requestId),
         );
         if (r.v.role === 'STUDENT') {
-          let deptId = r.departmentId;
-          if (!deptId && r.v.matricNo) {
-            const prefix = r.v.matricNo.split(/[\/-]/)[0]?.toUpperCase();
+          let deptId = r.moduleId;
+          if (!deptId && r.v.candidateCode) {
+            const prefix = r.v.candidateCode.split(/[\/-]/)[0]?.toUpperCase();
             if (prefix) {
-              const matchedDept = await tx.department.findFirst({
+              const matchedDept = await tx.module.findFirst({
                 where: { code: { equals: prefix, mode: 'insensitive' }, active: true },
                 select: { id: true },
               });
               if (matchedDept) {
                 deptId = matchedDept.id;
-                await tx.user.update({ where: { id: u.id }, data: { departmentId: deptId } });
+                await tx.user.update({ where: { id: u.id }, data: { moduleId: deptId } });
               }
             }
           }
           if (!deptId) {
-            const fallbackDept = await tx.department.findFirst({ where: { active: true }, select: { id: true } });
+            const fallbackDept = await tx.module.findFirst({ where: { active: true }, select: { id: true } });
             deptId = fallbackDept?.id;
             if (deptId) {
-              await tx.user.update({ where: { id: u.id }, data: { departmentId: deptId } });
+              await tx.user.update({ where: { id: u.id }, data: { moduleId: deptId } });
             }
           }
           if (deptId) {
             const prog = await tx.programme.findFirst({
-              where: { departmentId: deptId, active: true },
+              where: { moduleId: deptId, active: true },
               select: { id: true },
             });
             const effectiveLevel = r.v.level ?? body.defaultLevel ?? 100;
             if (prog) {
-              const yearMatch = r.v.matricNo?.match(/\b(20\d{2})\b/);
+              const yearMatch = r.v.candidateCode?.match(/\b(20\d{2})\b/);
               const admissionYear = yearMatch ? parseInt(yearMatch[1], 10) : new Date().getFullYear();
               await tx.studentProfile.upsert({
                 where: { userId: u.id },
@@ -1165,7 +1165,7 @@ export const importUsers = async (req: Request, res: Response) => {
               });
             }
 
-            // Auto-enroll student into active courses for their department and level
+            // Auto-enroll student into active courses for their module and level
             let enrollSession = await tx.academicSession.findFirst({
               where: { isCurrent: true },
               select: { id: true },
@@ -1183,7 +1183,7 @@ export const importUsers = async (req: Request, res: Response) => {
             if (enrollSession) {
               let deptCourses = await tx.course.findMany({
                 where: {
-                  departmentId: deptId,
+                  moduleId: deptId,
                   active: true,
                   ...(effectiveLevel ? { level: effectiveLevel } : {}),
                 },
@@ -1191,7 +1191,7 @@ export const importUsers = async (req: Request, res: Response) => {
               });
               if (deptCourses.length === 0) {
                 deptCourses = await tx.course.findMany({
-                  where: { departmentId: deptId, active: true },
+                  where: { moduleId: deptId, active: true },
                   select: { id: true },
                 });
               }
@@ -1286,9 +1286,9 @@ export const getUserCourses = async (req: Request, res: Response) => {
       id: true,
       names: true,
       staffId: true,
-      matricNo: true,
+      candidateCode: true,
       email: true,
-      departmentId: true,
+      moduleId: true,
       roles: { select: { role: { select: { key: true } } } },
     },
   });
@@ -1310,9 +1310,9 @@ export const getUserCourses = async (req: Request, res: Response) => {
     });
   }
 
-  const hasStaffRole = user.roles.some((r) => r.role.key === 'LECTURER' || r.role.key === 'ADMIN');
+  const hasStaffRole = user.roles.some((r) => r.role.key === 'ADMIN');
   const hasStudentRole = user.roles.some((r) => r.role.key === 'STUDENT');
-  const isStudent = hasStudentRole || !hasStaffRole || !!user.matricNo;
+  const isStudent = hasStudentRole || !hasStaffRole || !!user.candidateCode;
 
   const [enrollments, assignments] = await Promise.all([
     prisma.enrollment.findMany({
@@ -1329,7 +1329,7 @@ export const getUserCourses = async (req: Request, res: Response) => {
             level: true,
             units: true,
             active: true,
-            department: {
+            module: {
               select: { id: true, name: true, code: true },
             },
           },
@@ -1344,7 +1344,7 @@ export const getUserCourses = async (req: Request, res: Response) => {
       where: {
         userId,
         ...(session ? { sessionId: session.id } : {}),
-        role: 'LECTURER',
+        role: 'AUTHOR',
       },
       include: {
         course: {
@@ -1355,7 +1355,7 @@ export const getUserCourses = async (req: Request, res: Response) => {
             level: true,
             units: true,
             active: true,
-            department: {
+            module: {
               select: { id: true, name: true, code: true },
             },
           },
@@ -1415,9 +1415,9 @@ export const setUserCourses = async (req: Request, res: Response) => {
   });
   if (!user) throw Errors.notFound('User');
 
-  const hasStaffRole = user.roles.some((r) => r.role.key === 'LECTURER' || r.role.key === 'ADMIN');
+  const hasStaffRole = user.roles.some((r) => r.role.key === 'ADMIN');
   const hasStudentRole = user.roles.some((r) => r.role.key === 'STUDENT');
-  const isStudent = hasStudentRole || !hasStaffRole || !!user.matricNo;
+  const isStudent = hasStudentRole || !hasStaffRole || !!user.candidateCode;
 
   // Ensure appropriate roles exist so the user can access their respective portals seamlessly
   if (isStudent && !hasStudentRole) {
@@ -1428,19 +1428,19 @@ export const setUserCourses = async (req: Request, res: Response) => {
       }).catch(() => {});
     }
   }
-  if (!isStudent && !user.roles.some((r) => r.role.key === 'LECTURER')) {
-    const lecturerRole = await prisma.role.findUnique({ where: { key: 'LECTURER' } });
-    if (lecturerRole) {
+  if (!isStudent && !user.roles.some((r) => r.role.key === 'ADMIN')) {
+    const adminRole = await prisma.role.findUnique({ where: { key: 'ADMIN' } });
+    if (adminRole) {
       await prisma.userRole.create({
-        data: { userId, roleId: lecturerRole.id, scopeType: 'GLOBAL' },
+        data: { userId, roleId: adminRole.id, scopeType: 'GLOBAL' },
       }).catch(() => {});
     }
   }
 
-  // Ensure student profile exists if department is known
-  if (isStudent && user.departmentId && !user.profile) {
+  // Ensure student profile exists if module is known
+  if (isStudent && user.moduleId && !user.profile) {
     const prog = await prisma.programme.findFirst({
-      where: { departmentId: user.departmentId, active: true },
+      where: { moduleId: user.moduleId, active: true },
       select: { id: true },
     });
     if (prog) {
@@ -1475,10 +1475,10 @@ export const setUserCourses = async (req: Request, res: Response) => {
   }
 
   let courseIds = [...new Set(body.courseIds)];
-  if (courseIds.length === 0 && isStudent && user.departmentId) {
-    // If no specific courses were selected, auto-enroll into all active courses for their department
+  if (courseIds.length === 0 && isStudent && user.moduleId) {
+    // If no specific courses were selected, auto-enroll into all active courses for their module
     const deptCourses = await prisma.course.findMany({
-      where: { departmentId: user.departmentId, active: true },
+      where: { moduleId: user.moduleId, active: true },
       select: { id: true },
     });
     courseIds = deptCourses.map((c) => c.id);
@@ -1546,12 +1546,12 @@ export const setUserCourses = async (req: Request, res: Response) => {
         after: { courseIds, sessionId: finalSession.id, isStudent: true },
       });
     } else {
-      // Staff / Lecturer assignment
+      // Staff (course lead) assignment
       await tx.courseAssignment.deleteMany({
         where: {
           userId,
           sessionId: finalSession.id,
-          role: 'LECTURER',
+          role: 'AUTHOR',
         },
       });
 
@@ -1561,7 +1561,7 @@ export const setUserCourses = async (req: Request, res: Response) => {
             courseId,
             userId,
             sessionId: finalSession.id,
-            role: 'LECTURER' as const,
+            role: 'AUTHOR' as const,
           })),
           skipDuplicates: true,
         });

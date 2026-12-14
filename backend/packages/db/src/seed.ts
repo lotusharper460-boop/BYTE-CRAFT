@@ -1,15 +1,15 @@
 /**
- * Seeds the LASUSTECH CBT database.
+ * Seeds the Byte Craft CBT database.
  *
  * Two things live here:
  *
- *  1. The institution's real structure — 5 colleges, 38 departments, 39 programmes
- *     and 48 courses — transcribed from `lasustech-cbt/lib/lasustech-structure.ts`,
+ *  1. The institution's real structure — 5 tracks, 38 modules, 39 programmes
+ *     and 48 courses — transcribed from `bytecraft-cbt/lib/bytecraft-structure.ts`,
  *     which until now was the only copy of it. That fixture carries no unit values,
  *     so every course is seeded at 3 units; correct them through
  *     `PATCH /admin/courses/:id` when the real load is known.
  *  2. The three demo logins the rest of the system is developed against —
- *     one per portal: admin, lecturer, student.
+ *     one per portal: admin, student.
  *
  * Every write is an upsert, so this is safe to re-run against a populated
  * database — `prisma migrate reset` invokes it automatically after migrating.
@@ -26,28 +26,33 @@ const CURRENT_SESSION = '2026/2027';
 const PREVIOUS_SESSION = '2025/2026';
 
 /**
- * The institution has exactly three roles at every layer. Exam-office and
- * invigilation duties are capabilities of ADMIN/LECTURER, not separate
- * identities — see apps/api/src/modules/auth/tokens.ts.
+ * Byte Craft has exactly two roles at every layer. Exam-office and
+ * invigilation duties are capabilities of ADMIN, not separate identities —
+ * see apps/api/src/modules/auth/tokens.ts.
  */
 const ROLES = [
-  { key: 'ADMIN', name: 'System Administrator' },
-  { key: 'LECTURER', name: 'Lecturer' },
+  { key: 'ADMIN', name: 'Administrator' },
   { key: 'STUDENT', name: 'Student' },
 ];
 
 const USERS = [
-  { role: 'ADMIN', names: 'First Admin', email: 'admin@lasustech.edu.ng', staffId: 'ADMIN/001' },
-  { role: 'LECTURER', names: 'Dr. Bello', email: 'bello@lasustech.edu.ng', staffId: 'STAFF/042' },
-  { role: 'STUDENT', names: 'Nifemi Osadare', email: 'nifemi@cbt.lasustech.edu.ng', matricNo: 'CSC/2022/305' },
+  { role: 'ADMIN', names: 'Ada Okonkwo', email: 'admin@bytecraft.example', staffId: 'ADM-001' },
+  { role: 'STUDENT', names: 'Casey Jansen', email: 'casey@bytecraft.example', candidateCode: 'CAND-0001' },
+  { role: 'STUDENT', names: 'Robin Bakker', email: 'robin@bytecraft.example', candidateCode: 'CAND-0002' },
 ] as const;
 
 /**
- * Demo accounts from before the role reduction. They are removed (or, when
- * audit history makes deletion impossible, deactivated) so a re-seed of an
- * older database also ends with exactly three roles.
+ * Demo accounts from earlier product phases (university CBT, lecturer role).
+ * They are removed (or, when audit history makes deletion impossible,
+ * deactivated) so a re-seed of an older database also ends with exactly two
+ * roles.
  */
-const LEGACY_DEMO_EMAILS = ['officer@lasustech.edu.ng', 'invigilator@lasustech.edu.ng'];
+const LEGACY_DEMO_EMAILS = [
+  'officer@bytecraft.example',
+  'invigilator@bytecraft.example',
+  'bello@bytecraft.example',
+  'nifemi@cbt.bytecraft.example',
+];
 
 /**
  * The Nigerian 5-point scale. `Result.grade` is a `Grade` enum with no numbers
@@ -69,8 +74,6 @@ interface SeedCourse {
   title: string;
   level: number;
   sem: Sem;
-  /** Names only. Matched against real lecturer accounts at the end of the seed. */
-  lecturers: string[];
   active: boolean;
 }
 
@@ -81,7 +84,7 @@ interface SeedProgramme {
   durationYears: number;
 }
 
-interface SeedDepartment {
+interface SeedModule {
   code: string;
   name: string;
   head: string;
@@ -89,484 +92,110 @@ interface SeedDepartment {
   courses: SeedCourse[];
 }
 
-interface SeedCollege {
+interface SeedTrack {
   code: string;
   name: string;
-  dean: string;
-  departments: SeedDepartment[];
+  lead: string;
+  modules: SeedModule[];
 }
 
 const FIRST = 'FIRST' as const;
 const SECOND = 'SECOND' as const;
 
-const STRUCTURE: SeedCollege[] = [
+const STRUCTURE: SeedTrack[] = [
   {
-    code: 'AGR',
-    name: 'College of Agriculture',
-    dean: 'Prof. K. A. Adeleke',
-    departments: [
+    code: 'EMB',
+    name: 'Embedded Systems Engineering',
+    lead: 'Dr. Elena Marchetti',
+    modules: [
       {
-        code: 'AEFM',
-        name: 'Agricultural Economics and Farm Management',
-        head: 'Dr. A. O. Oladipo',
+        code: 'FW',
+        name: 'Embedded Firmware',
+        head: 'Dr. Elena Marchetti',
         programmes: [
-          { code: 'AEFM', name: 'B.Agric. Agricultural Economics & Farm Management', award: 'B.Agric.', durationYears: 5 },
+          { code: 'EFE', name: 'Diploma in Embedded Firmware Engineering', award: 'Dip. EFE', durationYears: 2 },
         ],
         courses: [
-          { code: 'AEF 201', title: 'Principles of Agricultural Economics', level: 200, sem: FIRST, lecturers: ['Dr. A. O. Oladipo'], active: true },
-          { code: 'AEF 301', title: 'Farm Management and Accounting', level: 300, sem: FIRST, lecturers: ['Dr. A. O. Oladipo'], active: true },
+          { code: 'EMB 101', title: 'Introduction to Embedded Systems', level: 100, sem: FIRST, active: true },
+          { code: 'EMB 102', title: 'C Programming for Microcontrollers', level: 100, sem: SECOND, active: true },
+          { code: 'EMB 201', title: 'Real-Time Operating Systems Fundamentals', level: 200, sem: FIRST, active: true },
+          { code: 'EMB 202', title: 'Device Drivers and Hardware Abstraction', level: 200, sem: SECOND, active: true },
+          { code: 'EMB 301', title: 'Firmware Debugging and Tooling', level: 300, sem: FIRST, active: true },
         ],
       },
       {
-        code: 'AERD',
-        name: 'Agricultural Extension and Rural Development',
-        head: 'Dr. (Mrs.) R. M. Sanni',
+        code: 'HD',
+        name: 'Hardware and PCB Design',
+        head: 'Ing. Tobias Ferreira',
         programmes: [
-          { code: 'AERD', name: 'B.Agric. Agricultural Extension & Rural Development', award: 'B.Agric.', durationYears: 5 },
+          { code: 'EHD', name: 'Diploma in Embedded Hardware Design', award: 'Dip. EHD', durationYears: 2 },
         ],
         courses: [
-          { code: 'AEX 201', title: 'Introduction to Agricultural Extension', level: 200, sem: FIRST, lecturers: ['Dr. R. M. Sanni'], active: true },
-        ],
-      },
-      {
-        code: 'ANP',
-        name: 'Animal Production',
-        head: 'Dr. B. E. Babalola',
-        programmes: [
-          { code: 'ANP', name: 'B.Agric. Animal Production', award: 'B.Agric.', durationYears: 5 },
-        ],
-        courses: [
-          { code: 'ANP 201', title: 'Introduction to Animal Agriculture', level: 200, sem: FIRST, lecturers: ['Dr. B. E. Babalola'], active: true },
-          { code: 'ANP 301', title: 'Ruminant Animal Management', level: 300, sem: FIRST, lecturers: ['Dr. B. E. Babalola'], active: true },
-        ],
-      },
-      {
-        code: 'CRP',
-        name: 'Crop Protection',
-        head: 'Dr. J. T. Alamu',
-        programmes: [
-          { code: 'CRP', name: 'B.Agric. Crop Protection', award: 'B.Agric.', durationYears: 5 },
-        ],
-        courses: [
-          { code: 'CRP 201', title: 'Crop Anatomy and Physiology', level: 200, sem: FIRST, lecturers: ['Dr. J. T. Alamu'], active: true },
-        ],
-      },
-      {
-        code: 'FAQ',
-        name: 'Fisheries and Aquaculture',
-        head: 'Dr. M. K. Lawal',
-        programmes: [
-          { code: 'FAQ', name: 'B.Fisheries Fisheries and Aquaculture', award: 'B.Fisheries', durationYears: 5 },
-        ],
-        courses: [
-          { code: 'FAQ 201', title: 'Principles of Aquaculture', level: 200, sem: FIRST, lecturers: ['Dr. M. K. Lawal'], active: true },
-        ],
-      },
-      {
-        code: 'HLM',
-        name: 'Horticulture and Landscape Management',
-        head: 'Dr. O. A. Ajayi',
-        programmes: [
-          { code: 'HLM', name: 'B.Agric. Horticulture & Landscape Management', award: 'B.Agric.', durationYears: 5 },
-        ],
-        courses: [
-          { code: 'HLM 201', title: 'Introduction to Horticulture', level: 200, sem: FIRST, lecturers: ['Dr. O. A. Ajayi'], active: true },
+          { code: 'EMB 110', title: 'Digital Logic and Computer Architecture', level: 100, sem: FIRST, active: true },
+          { code: 'EMB 111', title: 'Circuit Analysis for Embedded Engineers', level: 100, sem: SECOND, active: true },
+          { code: 'EMB 210', title: 'Schematic Capture and PCB Layout', level: 200, sem: FIRST, active: true },
+          { code: 'EMB 211', title: 'Power Electronics for Portable Devices', level: 200, sem: SECOND, active: true },
+          { code: 'EMB 310', title: 'Sensor and Actuator Interfaces', level: 300, sem: FIRST, active: true },
         ],
       },
     ],
   },
   {
-    code: 'CEDT',
-    name: 'College of Environmental Design and Technology',
-    dean: 'Prof. A. S. Mustapha',
-    departments: [
+    code: 'IOT',
+    name: 'Connected Systems and Edge AI',
+    lead: 'Dr. Amara Osei',
+    modules: [
       {
-        code: 'ARC',
-        name: 'Architecture',
-        head: 'Arc. D. M. Shonibare',
+        code: 'CS',
+        name: 'Connected Systems',
+        head: 'Dr. Amara Osei',
         programmes: [
-          { code: 'ARC', name: 'B.Sc. Architecture', award: 'B.Sc.', durationYears: 4 },
+          { code: 'IOT', name: 'Advanced Certificate in IoT Systems', award: 'Adv. Cert. IoT', durationYears: 1 },
         ],
         courses: [
-          { code: 'ARC 201', title: 'Architectural Graphics I', level: 200, sem: FIRST, lecturers: ['Arc. D. M. Shonibare'], active: true },
-          { code: 'ARC 301', title: 'Building Climatology', level: 300, sem: FIRST, lecturers: ['Arc. D. M. Shonibare'], active: true },
+          { code: 'IOT 101', title: 'Networking Foundations for IoT', level: 100, sem: FIRST, active: true },
+          { code: 'IOT 102', title: 'MQTT, CoAP and Edge Protocols', level: 100, sem: SECOND, active: true },
+          { code: 'IOT 201', title: 'Edge AI with TensorFlow Lite', level: 200, sem: FIRST, active: true },
+          { code: 'IOT 202', title: 'Security for Connected Devices', level: 200, sem: SECOND, active: true },
         ],
       },
       {
-        code: 'AID',
-        name: 'Art and Industrial Design',
-        head: 'Dr. S. O. Ogundele',
+        code: 'EL',
+        name: 'Embedded Linux',
+        head: 'Pieter van Dijk',
         programmes: [
-          { code: 'AID', name: 'B.A. Fine & Applied Arts / Industrial Design', award: 'B.A.', durationYears: 4 },
+          { code: 'ELX', name: 'Professional Certificate in Embedded Linux', award: 'Prof. Cert. ELX', durationYears: 1 },
         ],
         courses: [
-          { code: 'AID 201', title: 'Introduction to Industrial Design', level: 200, sem: FIRST, lecturers: ['Dr. S. O. Ogundele'], active: true },
-        ],
-      },
-      {
-        code: 'BLD',
-        name: 'Building Technology',
-        head: 'Bldr. E. O. Coker',
-        programmes: [
-          { code: 'BLD', name: 'B.Sc. Building Technology', award: 'B.Sc.', durationYears: 5 },
-        ],
-        courses: [
-          { code: 'BLD 201', title: 'Building Construction I', level: 200, sem: FIRST, lecturers: ['Bldr. E. O. Coker'], active: true },
-        ],
-      },
-      {
-        code: 'EMV',
-        name: 'Estate Management and Valuation',
-        head: 'ESV. K. B. Williams',
-        programmes: [
-          { code: 'EMV', name: 'B.Sc. Estate Management & Valuation', award: 'B.Sc.', durationYears: 4 },
-        ],
-        courses: [
-          { code: 'EMV 201', title: 'Principles of Valuation I', level: 200, sem: FIRST, lecturers: ['ESV. K. B. Williams'], active: true },
-        ],
-      },
-      {
-        code: 'QSV',
-        name: 'Quantity Surveying',
-        head: 'QS. T. A. Badmus',
-        programmes: [
-          { code: 'QSV', name: 'B.Sc. Quantity Surveying', award: 'B.Sc.', durationYears: 5 },
-        ],
-        courses: [
-          { code: 'QSV 201', title: 'Measurement of Building Works I', level: 200, sem: FIRST, lecturers: ['QS. T. A. Badmus'], active: true },
-        ],
-      },
-      {
-        code: 'URP',
-        name: 'Urban and Regional Planning',
-        head: 'Tpl. H. O. Balogun',
-        programmes: [
-          { code: 'URP', name: 'B.Sc. Urban & Regional Planning', award: 'B.Sc.', durationYears: 5 },
-        ],
-        courses: [
-          { code: 'URP 201', title: 'Introduction to Town Planning', level: 200, sem: FIRST, lecturers: ['Tpl. H. O. Balogun'], active: true },
+          { code: 'LIN 101', title: 'Linux System Basics for Embedded Engineers', level: 100, sem: FIRST, active: true },
+          { code: 'LIN 201', title: 'Buildroot and Yocto Essentials', level: 200, sem: FIRST, active: true },
+          { code: 'LIN 202', title: 'Device Tree and Kernel Porting', level: 200, sem: SECOND, active: true },
         ],
       },
     ],
   },
   {
-    code: 'CASS',
-    name: 'College of Applied Social Sciences',
-    dean: 'Prof. M. B. Fashina',
-    departments: [
+    code: 'TST',
+    name: 'Embedded Quality and Test',
+    lead: 'Sofia Lindqvist',
+    modules: [
       {
-        code: 'ACC',
-        name: 'Accounting',
-        head: 'Dr. O. M. Tijani',
+        code: 'QT',
+        name: 'Verification and Test',
+        head: 'Sofia Lindqvist',
         programmes: [
-          { code: 'ACC', name: 'B.Sc. Accounting', award: 'B.Sc.', durationYears: 4 },
+          { code: 'ETA', name: 'Certificate in Embedded Test Automation', award: 'Cert. ETA', durationYears: 1 },
         ],
         courses: [
-          { code: 'ACC 201', title: 'Financial Accounting I', level: 200, sem: FIRST, lecturers: ['Dr. O. M. Tijani'], active: true },
-          { code: 'ACC 301', title: 'Management Accounting', level: 300, sem: FIRST, lecturers: ['Dr. O. M. Tijani'], active: true },
-        ],
-      },
-      {
-        code: 'BNF',
-        name: 'Banking and Finance',
-        head: 'Dr. A. L. Yusuf',
-        programmes: [
-          { code: 'BNF', name: 'B.Sc. Banking and Finance', award: 'B.Sc.', durationYears: 4 },
-        ],
-        courses: [
-          { code: 'BNF 201', title: 'Money and Banking', level: 200, sem: FIRST, lecturers: ['Dr. A. L. Yusuf'], active: true },
-        ],
-      },
-      {
-        code: 'BAD',
-        name: 'Business Administration',
-        head: 'Dr. F. K. Sanusi',
-        programmes: [
-          { code: 'BAD', name: 'B.Sc. Business Administration', award: 'B.Sc.', durationYears: 4 },
-        ],
-        courses: [
-          { code: 'BAD 201', title: 'Principles of Management', level: 200, sem: FIRST, lecturers: ['Dr. F. K. Sanusi'], active: true },
-        ],
-      },
-      {
-        code: 'ECO',
-        name: 'Economics',
-        head: 'Dr. I. O. Popoola',
-        programmes: [
-          { code: 'ECO', name: 'B.Sc. Economics', award: 'B.Sc.', durationYears: 4 },
-        ],
-        courses: [
-          { code: 'ECO 201', title: 'Microeconomic Theory I', level: 200, sem: FIRST, lecturers: ['Dr. I. O. Popoola'], active: true },
-        ],
-      },
-      {
-        code: 'HTM',
-        name: 'Hospitality and Tourism Management',
-        head: 'Dr. (Mrs.) Y. A. Bakare',
-        programmes: [
-          { code: 'HTM', name: 'B.Sc. Hospitality & Tourism Management', award: 'B.Sc.', durationYears: 4 },
-        ],
-        courses: [
-          { code: 'HTM 201', title: 'Introduction to Hospitality Management', level: 200, sem: FIRST, lecturers: ['Dr. Y. A. Bakare'], active: true },
-        ],
-      },
-      {
-        code: 'IAS',
-        name: 'Insurance and Actuarial Science',
-        head: 'Dr. T. G. Sowunmi',
-        programmes: [
-          { code: 'IAS', name: 'B.Sc. Insurance & Actuarial Science', award: 'B.Sc.', durationYears: 4 },
-        ],
-        courses: [
-          { code: 'IAS 201', title: 'Principles of Insurance', level: 200, sem: FIRST, lecturers: ['Dr. T. G. Sowunmi'], active: true },
-        ],
-      },
-      {
-        code: 'MKT',
-        name: 'Marketing',
-        head: 'Dr. R. O. Dosunmu',
-        programmes: [
-          { code: 'MKT', name: 'B.Sc. Marketing', award: 'B.Sc.', durationYears: 4 },
-        ],
-        courses: [
-          { code: 'MKT 201', title: 'Principles of Marketing', level: 200, sem: FIRST, lecturers: ['Dr. R. O. Dosunmu'], active: true },
-        ],
-      },
-      {
-        code: 'MAC',
-        name: 'Mass Communication',
-        head: 'Dr. G. A. Adegoke',
-        programmes: [
-          { code: 'MAC', name: 'B.Sc. Mass Communication', award: 'B.Sc.', durationYears: 4 },
-        ],
-        courses: [
-          { code: 'MAC 201', title: 'Introduction to Mass Communication', level: 200, sem: FIRST, lecturers: ['Dr. G. A. Adegoke'], active: true },
-        ],
-      },
-      {
-        code: 'OIM',
-        name: 'Office and Information Management',
-        head: 'Dr. (Mrs.) B. T. Olusanya',
-        programmes: [
-          { code: 'OIM', name: 'B.Sc. Office & Information Management', award: 'B.Sc.', durationYears: 4 },
-        ],
-        courses: [
-          { code: 'OIM 201', title: 'Office Administration & Practice', level: 200, sem: FIRST, lecturers: ['Dr. B. T. Olusanya'], active: true },
-        ],
-      },
-    ],
-  },
-  {
-    code: 'CBS',
-    name: 'College of Basic Sciences',
-    dean: 'Prof. O. Adebayo',
-    departments: [
-      {
-        code: 'BCH',
-        name: 'Biochemistry',
-        head: 'Dr. S. K. Onasanya',
-        programmes: [
-          { code: 'BCH', name: 'B.Sc. Biochemistry', award: 'B.Sc.', durationYears: 4 },
-        ],
-        courses: [
-          { code: 'BCH 201', title: 'General Biochemistry I', level: 200, sem: FIRST, lecturers: ['Dr. S. K. Onasanya'], active: true },
-        ],
-      },
-      {
-        code: 'BOT',
-        name: 'Botany',
-        head: 'Dr. (Mrs.) C. N. Eze',
-        programmes: [
-          { code: 'BOT', name: 'B.Sc. Botany', award: 'B.Sc.', durationYears: 4 },
-        ],
-        courses: [
-          { code: 'BOT 201', title: 'Lower Plant Taxonomy', level: 200, sem: FIRST, lecturers: ['Dr. C. N. Eze'], active: true },
-        ],
-      },
-      {
-        code: 'CHM',
-        name: 'Chemistry',
-        head: 'Dr. P. A. Ogunsanya',
-        programmes: [
-          { code: 'CHM', name: 'B.Sc. Chemistry', award: 'B.Sc.', durationYears: 4 },
-        ],
-        courses: [
-          { code: 'CHM 101', title: 'General Physical Chemistry', level: 100, sem: FIRST, lecturers: ['Dr. P. A. Ogunsanya'], active: true },
-          { code: 'CHM 201', title: 'Organic Chemistry I', level: 200, sem: FIRST, lecturers: ['Dr. P. A. Ogunsanya'], active: true },
-        ],
-      },
-      {
-        code: 'CSC',
-        name: 'Computer Science',
-        head: 'Dr. Adeyemi',
-        programmes: [
-          { code: 'CSC', name: 'B.Sc. Computer Science', award: 'B.Sc.', durationYears: 4 },
-          { code: 'SEN', name: 'B.Sc. Software Engineering', award: 'B.Sc.', durationYears: 4 },
-        ],
-        courses: [
-          { code: 'CSC 101', title: 'Introduction to Computing', level: 100, sem: FIRST, lecturers: ['Dr. Adeyemi'], active: true },
-          { code: 'CSC 201', title: 'Computer Programming I', level: 200, sem: FIRST, lecturers: ['Dr. Adeyemi'], active: true },
-          { code: 'CSC 301', title: 'Data Structures & Algorithms', level: 300, sem: FIRST, lecturers: ['Dr. Bello'], active: true },
-          { code: 'CSC 305', title: 'Algorithms & Complexity', level: 300, sem: FIRST, lecturers: ['Dr. Bello'], active: true },
-        ],
-      },
-      {
-        code: 'MTH',
-        name: 'Mathematics',
-        head: 'Dr. K. Salami',
-        programmes: [
-          { code: 'MTH', name: 'B.Sc. Mathematics', award: 'B.Sc.', durationYears: 4 },
-        ],
-        courses: [
-          { code: 'MTH 101', title: 'Elementary Mathematics I', level: 100, sem: FIRST, lecturers: ['Dr. K. Salami'], active: true },
-          { code: 'MTH 201', title: 'Mathematical Methods I', level: 200, sem: FIRST, lecturers: ['Dr. K. Salami'], active: true },
-        ],
-      },
-      {
-        code: 'MCB',
-        name: 'Microbiology',
-        head: 'Dr. (Mrs.) O. T. Falade',
-        programmes: [
-          { code: 'MCB', name: 'B.Sc. Microbiology', award: 'B.Sc.', durationYears: 4 },
-        ],
-        courses: [
-          { code: 'MCB 201', title: 'General Microbiology I', level: 200, sem: FIRST, lecturers: ['Dr. O. T. Falade'], active: true },
-        ],
-      },
-      {
-        code: 'PWE',
-        name: 'Physics with Electronics',
-        head: 'Dr. N. O. Adebisi',
-        programmes: [
-          { code: 'PWE', name: 'B.Sc. Physics with Electronics', award: 'B.Sc.', durationYears: 4 },
-        ],
-        courses: [
-          { code: 'PHY 101', title: 'General Physics I', level: 100, sem: FIRST, lecturers: ['Dr. N. O. Adebisi'], active: true },
-          { code: 'PWE 201', title: 'Circuit Theory & Electronics I', level: 200, sem: FIRST, lecturers: ['Dr. N. O. Adebisi'], active: true },
-        ],
-      },
-      {
-        code: 'STA',
-        name: 'Statistics',
-        head: 'Dr. A. A. Quadri',
-        programmes: [
-          { code: 'STA', name: 'B.Sc. Statistics', award: 'B.Sc.', durationYears: 4 },
-        ],
-        courses: [
-          { code: 'STA 201', title: 'Probability Theory I', level: 200, sem: FIRST, lecturers: ['Dr. A. A. Quadri'], active: true },
-        ],
-      },
-      {
-        code: 'ZOO',
-        name: 'Zoology',
-        head: 'Dr. E. O. Oshodi',
-        programmes: [
-          { code: 'ZOO', name: 'B.Sc. Zoology', award: 'B.Sc.', durationYears: 4 },
-        ],
-        courses: [
-          { code: 'ZOO 201', title: 'Invertebrate Zoology', level: 200, sem: FIRST, lecturers: ['Dr. E. O. Oshodi'], active: true },
-        ],
-      },
-    ],
-  },
-  {
-    code: 'COET',
-    name: 'College of Engineering and Technology',
-    dean: 'Prof. E. Johnson',
-    departments: [
-      {
-        code: 'ABE',
-        name: 'Agricultural and Biosystems Engineering',
-        head: 'Engr. Dr. S. A. Olawale',
-        programmes: [
-          { code: 'ABE', name: 'B.Eng. Agricultural & Biosystems Engineering', award: 'B.Eng.', durationYears: 5 },
-        ],
-        courses: [
-          { code: 'ABE 201', title: 'Introduction to Biosystems Engineering', level: 200, sem: FIRST, lecturers: ['Engr. Dr. S. A. Olawale'], active: true },
-        ],
-      },
-      {
-        code: 'CHE',
-        name: 'Chemical Engineering',
-        head: 'Engr. Dr. B. A. Adelekan',
-        programmes: [
-          { code: 'CHE', name: 'B.Eng. Chemical Engineering', award: 'B.Eng.', durationYears: 5 },
-        ],
-        courses: [
-          { code: 'CHE 201', title: 'Chemical Engineering Fundamentals', level: 200, sem: FIRST, lecturers: ['Engr. Dr. B. A. Adelekan'], active: true },
-        ],
-      },
-      {
-        code: 'CVE',
-        name: 'Civil and Construction Engineering',
-        head: 'Engr. Dr. O. F. Bamgbose',
-        programmes: [
-          { code: 'CVE', name: 'B.Eng. Civil & Construction Engineering', award: 'B.Eng.', durationYears: 5 },
-        ],
-        courses: [
-          { code: 'CVE 201', title: 'Strength of Materials I', level: 200, sem: FIRST, lecturers: ['Engr. Dr. O. F. Bamgbose'], active: true },
-        ],
-      },
-      {
-        code: 'CPE',
-        name: 'Computer Engineering',
-        head: 'Engr. Dr. A. K. Alonge',
-        programmes: [
-          { code: 'CPE', name: 'B.Eng. Computer Engineering', award: 'B.Eng.', durationYears: 5 },
-        ],
-        courses: [
-          { code: 'CPE 201', title: 'Digital Logic Design', level: 200, sem: FIRST, lecturers: ['Engr. Dr. A. K. Alonge'], active: true },
-        ],
-      },
-      {
-        code: 'EEE',
-        name: 'Electrical and Electronics Engineering',
-        head: 'Engr. Prof. M. O. Lawal',
-        programmes: [
-          { code: 'EEE', name: 'B.Eng. Electrical & Electronics Engineering', award: 'B.Eng.', durationYears: 5 },
-        ],
-        courses: [
-          { code: 'EEE 201', title: 'Electric Circuit Theory', level: 200, sem: FIRST, lecturers: ['Engr. Prof. M. O. Lawal'], active: true },
-        ],
-      },
-      {
-        code: 'FST',
-        name: 'Food Science and Technology',
-        head: 'Dr. (Mrs.) T. I. Oyewole',
-        programmes: [
-          { code: 'FST', name: 'B.Sc. Food Science and Technology', award: 'B.Sc.', durationYears: 5 },
-        ],
-        courses: [
-          { code: 'FST 201', title: 'Introduction to Food Technology', level: 200, sem: FIRST, lecturers: ['Dr. T. I. Oyewole'], active: true },
-        ],
-      },
-      {
-        code: 'MEE',
-        name: 'Mechanical Engineering',
-        head: 'Engr. F. Alabi',
-        programmes: [
-          { code: 'MEE', name: 'B.Eng. Mechanical Engineering', award: 'B.Eng.', durationYears: 5 },
-        ],
-        courses: [
-          { code: 'MEE 201', title: 'Engineering Mechanics I', level: 200, sem: FIRST, lecturers: ['Engr. F. Alabi'], active: true },
-        ],
-      },
-      {
-        code: 'MTE',
-        name: 'Mechatronics Engineering',
-        head: 'Engr. Dr. K. O. Gbadamosi',
-        programmes: [
-          { code: 'MTE', name: 'B.Eng. Mechatronics Engineering', award: 'B.Eng.', durationYears: 5 },
-        ],
-        courses: [
-          { code: 'MTE 201', title: 'Introduction to Mechatronics', level: 200, sem: FIRST, lecturers: ['Engr. Dr. K. O. Gbadamosi'], active: true },
+          { code: 'QAT 101', title: 'Test Strategy for Firmware Products', level: 100, sem: FIRST, active: true },
+          { code: 'QAT 201', title: 'Hardware-in-the-Loop Test Rigs and CI', level: 200, sem: FIRST, active: true },
+          { code: 'QAT 202', title: 'Static Analysis and MISRA Compliance', level: 200, sem: SECOND, active: true },
         ],
       },
     ],
   },
 ];
 
-/** Courses every student on the programme takes. */
 const UNITS_DEFAULT = 3;
 
 const date = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
@@ -581,7 +210,7 @@ async function seedRoles() {
 }
 
 /**
- * Removes role rows and grants that are no longer part of the three-role model.
+ * Removes role rows and grants that are no longer part of the two-role model.
  * Safe on a fresh database (nothing matches) and on one seeded before the
  * reduction. Runs before seedUsers so no account is left pointing at a deleted
  * role.
@@ -633,7 +262,7 @@ async function seedUsers(roleIds: Record<string, string>, passwordHash: string) 
   const byName = new Map<string, string>();
 
   for (const u of USERS) {
-    const matricNo = 'matricNo' in u ? u.matricNo : undefined;
+    const candidateCode = 'candidateCode' in u ? u.candidateCode : undefined;
     const staffId = 'staffId' in u ? u.staffId : undefined;
 
     const user = await prisma.user.upsert({
@@ -649,7 +278,7 @@ async function seedUsers(roleIds: Record<string, string>, passwordHash: string) 
       create: {
         names: u.names,
         email: u.email,
-        matricNo,
+        candidateCode,
         staffId,
         passwordHash,
         passwordSetAt: new Date(),
@@ -748,37 +377,35 @@ async function seedSessions() {
 }
 
 async function seedStructure() {
-  /** lecturer name -> course ids, resolved once all courses exist. */
   const courseIds = new Map<string, string>();
-  const wanted = new Map<string, string[]>();
-  let colleges = 0;
-  let departments = 0;
+  let tracks = 0;
+  let modules = 0;
   let programmes = 0;
   let courses = 0;
 
   for (const c of STRUCTURE) {
-    const college = await prisma.college.upsert({
+    const track = await prisma.track.upsert({
       where: { code: c.code },
-      update: { name: c.name, dean: c.dean },
-      create: { code: c.code, name: c.name, dean: c.dean },
+      update: { name: c.name, lead: c.lead },
+      create: { code: c.code, name: c.name, lead: c.lead },
     });
-    colleges++;
+    tracks++;
 
-    for (const d of c.departments) {
-      const department = await prisma.department.upsert({
-        where: { collegeId_code: { collegeId: college.id, code: d.code } },
-        update: { name: d.name, headName: d.head },
-        create: { collegeId: college.id, code: d.code, name: d.name, headName: d.head },
+    for (const d of c.modules) {
+      const module = await prisma.module.upsert({
+        where: { trackId_code: { trackId: track.id, code: d.code } },
+        update: { name: d.name, leadName: d.head },
+        create: { trackId: track.id, code: d.code, name: d.name, leadName: d.head },
       });
-      departments++;
+      modules++;
 
       const programmeIds: string[] = [];
       for (const p of d.programmes) {
         const programme = await prisma.programme.upsert({
-          where: { departmentId_code: { departmentId: department.id, code: p.code } },
+          where: { moduleId_code: { moduleId: module.id, code: p.code } },
           update: { name: p.name, award: p.award, durationYears: p.durationYears },
           create: {
-            departmentId: department.id,
+            moduleId: module.id,
             code: p.code,
             name: p.name,
             award: p.award,
@@ -791,7 +418,7 @@ async function seedStructure() {
 
       for (const k of d.courses) {
         const course = await prisma.course.upsert({
-          where: { departmentId_code: { departmentId: department.id, code: k.code } },
+          where: { moduleId_code: { moduleId: module.id, code: k.code } },
           update: {
             title: k.title,
             units: UNITS_DEFAULT,
@@ -800,7 +427,7 @@ async function seedStructure() {
             active: k.active,
           },
           create: {
-            departmentId: department.id,
+            moduleId: module.id,
             code: k.code,
             title: k.title,
             units: UNITS_DEFAULT,
@@ -812,7 +439,7 @@ async function seedStructure() {
         courses++;
         courseIds.set(`${d.code}|${k.code}`, course.id);
 
-        // Every course this department teaches belongs to each of its programmes.
+        // Every course this module teaches belongs to each of its programmes.
         for (const programmeId of programmeIds) {
           await prisma.programmeCourse.upsert({
             where: { programmeId_courseId: { programmeId, courseId: course.id } },
@@ -827,80 +454,61 @@ async function seedStructure() {
           });
         }
 
-        for (const lecturer of k.lecturers) {
-          wanted.set(lecturer, [...(wanted.get(lecturer) ?? []), course.id]);
-        }
       }
     }
   }
 
-  console.log(`  ${colleges} colleges, ${departments} departments, ${programmes} programmes, ${courses} courses`);
-  return { courseIds, wanted };
+  console.log(`  ${tracks} tracks, ${modules} modules, ${programmes} programmes, ${courses} courses`);
+  return { courseIds };
 }
 
 /**
- * Links the fixture's lecturer *names* to real staff accounts. Only names that
- * match a seeded user exactly are assigned — the rest have no account yet, and
- * are reported rather than silently dropped.
+ * Byte Craft's content bank is shared: the seeded administrator is recorded as
+ * the author/lead of every course so the Course Leads UI is populated.
  */
 async function seedCourseAssignments(
   sessionId: string,
-  wanted: Map<string, string[]>,
-  usersByName: Map<string, string>,
+  courseIds: Map<string, string>,
+  leadUserId: string,
 ) {
   let assigned = 0;
-  const unassigned = new Set<string>();
-
-  for (const [name, ids] of wanted) {
-    const userId = usersByName.get(name);
-    if (!userId) {
-      unassigned.add(name);
-      continue;
-    }
-    for (const courseId of ids) {
-      await prisma.courseAssignment.upsert({
-        where: {
-          courseId_userId_sessionId_role: {
-            courseId,
-            userId,
-            sessionId,
-            role: 'LECTURER',
-          },
+  for (const courseId of courseIds.values()) {
+    await prisma.courseAssignment.upsert({
+      where: {
+        courseId_userId_sessionId_role: {
+          courseId,
+          userId: leadUserId,
+          sessionId,
+          role: 'AUTHOR',
         },
-        update: {},
-        create: { courseId, userId, sessionId, role: 'LECTURER' },
-      });
-      assigned++;
-    }
+      },
+      update: {},
+      create: { courseId, userId: leadUserId, sessionId, role: 'AUTHOR' },
+    });
+    assigned++;
   }
 
-  console.log(`  ${assigned} course assignment(s) for ${wanted.size - unassigned.size} lecturer account(s)`);
-  if (unassigned.size) {
-    console.log(
-      `  note: ${unassigned.size} named lecturer(s) have no account yet — ` +
-        `import them via /admin/users/import to bind their courses`,
-    );
-  }
+  console.log(`  ${assigned} course lead assignment(s) (administrator as author)`);
 }
 
 /** Gives the demo student a programme and a timetable so the portal is not empty. */
 async function seedStudent(studentId: string, sessionId: string, courseIds: Map<string, string>) {
   const programme = await prisma.programme.findFirst({
-    where: { code: 'CSC', department: { code: 'CSC' } },
+    where: { code: 'EFE', module: { code: 'FW' } },
     select: { id: true },
   });
   if (!programme) return;
 
   await prisma.studentProfile.upsert({
     where: { userId: studentId },
-    update: { programmeId: programme.id, level: 400 },
-    // Matric no. is CSC/2022/305; 400 level is final-year standing for 2026/2027.
-    create: { userId: studentId, programmeId: programme.id, level: 400, admissionYear: 2022 },
+    update: { programmeId: programme.id, level: 200 },
+    // Candidate CAND-0001; 200 level is second-year standing for 2026/2027.
+    create: { userId: studentId, programmeId: programme.id, level: 200, admissionYear: 2025 },
   });
 
   let enrolled = 0;
   for (const [key, courseId] of courseIds) {
-    if (!key.startsWith('CSC|')) continue;
+    if (!key.startsWith('FW|')) continue;
     await prisma.enrollment.upsert({
       where: { studentId_courseId_sessionId: { studentId, courseId, sessionId } },
       update: { status: 'ACTIVE' },
@@ -908,7 +516,7 @@ async function seedStudent(studentId: string, sessionId: string, courseIds: Map<
     });
     enrolled++;
   }
-  console.log(`  demo student on B.Sc. Computer Science, ${enrolled} enrolment(s)`);
+  console.log(`  demo student on Diploma in Embedded Firmware Engineering, ${enrolled} enrolment(s)`);
 }
 
 async function main() {
@@ -928,11 +536,12 @@ async function main() {
   const session = await seedSessions();
 
   console.log('\nStructure');
-  const { courseIds, wanted } = await seedStructure();
+  const { courseIds } = await seedStructure();
 
-  console.log('\nTeaching and enrolment');
-  await seedCourseAssignments(session.id, wanted, usersByName);
-  const studentId = usersByName.get('Nifemi Osadare');
+  console.log('\nCourse leads and enrolment');
+  const adminId = usersByName.get('Ada Okonkwo');
+  if (adminId) await seedCourseAssignments(session.id, courseIds, adminId);
+  const studentId = usersByName.get('Casey Jansen');
   if (studentId) await seedStudent(studentId, session.id, courseIds);
 
   console.log(`\nAll seeded accounts use password: ${password}`);

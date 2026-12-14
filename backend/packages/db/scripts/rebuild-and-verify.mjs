@@ -7,7 +7,7 @@
  * What it does, in order:
  *   1. regenerates 0_init/migration.sql from the schema (UTF-8, no BOM);
  *   2. starts the Postgres container if it is not running;
- *   3. drops and recreates `lasustech_cbt_verify`;
+ *   3. drops and recreates `bytecraft_cbt_verify`;
  *   4. `prisma migrate deploy` — 0_init, 1_integrity, 2_identity_hardening;
  *   5. seeds it;
  *   6. `verify-db.ts` — schema, integrity layer, seed coherence, constraint
@@ -28,14 +28,14 @@ import { fileURLToPath } from 'node:url';
 const dbRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = resolve(dbRoot, '../..');
 const CONTAINER = 'infra-postgres-1';
-const VERIFY_DB = 'lasustech_cbt_verify';
+const VERIFY_DB = 'bytecraft_cbt_verify';
 const SCHEMA = resolve(dbRoot, 'prisma/schema.prisma');
 const INIT_SQL = resolve(dbRoot, 'prisma/migrations/0_init/migration.sql');
 const PRISMA = resolve(dbRoot, 'node_modules/prisma/build/index.js');
 const TS_NODE_REGISTER = resolve(repoRoot, 'node_modules/ts-node/register/transpile-only.js');
 const LOG = resolve(dbRoot, 'verify-run.log');
 
-writeFileSync(LOG, `LASUSTECH CBT — rebuild-and-verify — ${new Date().toISOString()}\n`, 'utf8');
+writeFileSync(LOG, `Byte Craft CBT — rebuild-and-verify — ${new Date().toISOString()}\n`, 'utf8');
 
 const out = (text) => {
   process.stdout.write(text);

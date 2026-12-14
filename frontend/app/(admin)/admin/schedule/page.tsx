@@ -44,7 +44,6 @@ interface Sitting {
   endsAt: string;
   durationMin: number;
   venue: string | null;
-  requireWebcam: boolean;
   status: SittingStatus;
   registered: number;
   attempts: number;
@@ -464,7 +463,6 @@ export default function AdminExamSchedule() {
                                       startsAt: slot.startsAt,
                                       endsAt: slot.endsAt,
                                       venue: slot.venue,
-                                      requireWebcam: slot.requireWebcam,
                                     });
                                   }}
                                 >
@@ -484,17 +482,6 @@ export default function AdminExamSchedule() {
                           <div className="flex items-center gap-1.5 text-[13px] text-gray-500">
                             <User size={14} className="text-gray-400" />
                             {slot.registered} registered candidates
-                          </div>
-                          <div className="pt-0.5">
-                            {slot.requireWebcam ? (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                <Video size={11} /> Proctored (Webcam)
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-                                <VideoOff size={11} /> Unproctored
-                              </span>
-                            )}
                           </div>
                         </div>
                       </td>
@@ -597,8 +584,7 @@ export default function AdminExamSchedule() {
                                           startsAt: slot.startsAt,
                                           endsAt: slot.endsAt,
                                           venue: slot.venue,
-                                          requireWebcam: slot.requireWebcam,
-                                        });
+                                            });
                                       }}
                                       className="w-full text-left px-4 py-2 text-sm text-blue-700 hover:bg-blue-50 transition-colors cursor-pointer flex items-center gap-1.5 font-medium"
                                     >
@@ -714,7 +700,7 @@ export default function AdminExamSchedule() {
       {accessCode && (
         <Modal
           title="Exam Access Code & Schedule Dispatch"
-          subtitle="This access code has been dispatched to candidates, invigilators, and the course lecturer."
+          subtitle="This access code has been dispatched to candidates, invigilators, and the course lead."
           onClose={() => setAccessCode(null)}
           footer={
             <Button onClick={() => setAccessCode(null)}>Done</Button>
@@ -752,7 +738,6 @@ export default function AdminExamSchedule() {
       {participationExam && (
         <CandidateParticipationModal
           exam={participationExam}
-          role="ADMIN"
           onClose={() => setParticipationExam(null)}
           onCodeUpdated={(newCode) => {
             if (participationExam) {
@@ -855,7 +840,6 @@ function SchedulePanel({
   const [date, setDate] = React.useState(sitting ? lagosDate(sitting.startsAt) : lagosDate(new Date().toISOString()));
   const [time, setTime] = React.useState(sitting ? lagosTime(sitting.startsAt) : "09:00");
   const [endTime, setEndTime] = React.useState(sitting ? lagosTime(sitting.endsAt) : "");
-  const [requireWebcam, setRequireWebcam] = React.useState(sitting?.requireWebcam ?? true);
   const [invigilatorIds, setInvigilatorIds] = React.useState<string[]>(
     sitting?.invigilators.map((i) => i.id) ?? [],
   );
@@ -890,7 +874,6 @@ function SchedulePanel({
             startsAt,
             ...(endsAt ? { endsAt } : {}),
             durationMin: Number(candidateDuration),
-            requireWebcam,
             invigilatorIds,
           }),
         });
@@ -902,7 +885,6 @@ function SchedulePanel({
             startsAt,
             ...(endsAt ? { endsAt } : {}),
             durationMin: Number(candidateDuration),
-            requireWebcam,
             invigilatorIds,
           }),
         });
@@ -963,7 +945,7 @@ function SchedulePanel({
                   )}
                   {!exams.length && (
                     <p className="text-[12px] text-amber-700 mt-1">
-                      Exams created by lecturers (internal and public) appear here for administrator scheduling.
+                      Exams created by leads (internal and public) appear here for administrator scheduling.
                     </p>
                   )}
                 </div>
@@ -990,7 +972,7 @@ function SchedulePanel({
                     <label className="block text-sm font-medium text-slate-700 mb-1.5 flex items-center justify-between">
                       <span>Candidate Time</span>
                       <span className="text-[11px] font-medium text-amber-700 flex items-center gap-1">
-                        <Lock size={11} /> Lecturer Fixed
+                        <Lock size={11} /> Author Fixed
                       </span>
                     </label>
                     <Input
@@ -1000,7 +982,7 @@ function SchedulePanel({
                       className="bg-slate-100 text-slate-700 cursor-not-allowed font-semibold"
                     />
                     <p className="text-[11px] text-slate-500 mt-1">
-                      Duration is fixed by lecturer at {candidateDuration} mins.
+                      Duration is fixed by the author at {candidateDuration} mins.
                     </p>
                   </div>
                   <div>
@@ -1017,44 +999,9 @@ function SchedulePanel({
                   </div>
                 </div>
 
-                {/* Proctoring ON/OFF Decision for Internal & External Exams */}
-                <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-2 mt-2">
-                  <div className="flex items-center justify-between">
-                    <div className="pr-3">
-                      <div className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                        <ShieldCheck size={16} className={requireWebcam ? "text-emerald-600" : "text-slate-400"} />
-                        Live Webcam Proctoring &amp; Anti-Cheat
-                      </div>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        Controls webcam camera feed, periodic frame captures, and 3-strike tab switch auto-submission for internal and public exams.
-                      </p>
-                    </div>
-                    <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                      <input
-                        type="checkbox"
-                        checked={requireWebcam}
-                        onChange={(e) => setRequireWebcam(e.target.checked)}
-                        className="sr-only peer"
-                      />
-                      <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
-                    </label>
-                  </div>
-                  <div className="text-[11px] font-medium pt-1.5 border-t border-slate-200/70 flex items-center justify-between">
-                    <span className="text-slate-500">Security Mode:</span>
-                    {requireWebcam ? (
-                      <span className="text-emerald-700 font-semibold flex items-center gap-1">
-                        <Video size={12} /> Proctoring ON (Webcam &amp; Strict Anti-Cheat)
-                      </span>
-                    ) : (
-                      <span className="text-slate-500 font-medium flex items-center gap-1">
-                        <VideoOff size={12} /> Proctoring OFF (Unproctored)
-                      </span>
-                    )}
-                  </div>
-                </div>
 
                 <p className="text-[12px] text-gray-500">
-                  Admins schedule the availability window and proctoring policy. The lecturer sets the question paper and duration.
+                  Admins schedule the availability window and proctoring policy. The author sets the question paper and duration.
                 </p>
               </div>
             </div>

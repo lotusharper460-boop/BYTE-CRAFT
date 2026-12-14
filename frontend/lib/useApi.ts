@@ -23,7 +23,7 @@ interface ApiState<D, M> {
  * @param options.keepPrevious  When true, previous data/meta stay visible
  *   while a new path is loading (table dims in place). Opt-in so pages
  *   that must not show stale data for a different entity (e.g. courses
- *   for another department) keep the default behaviour.
+ *   for another module) keep the default behaviour.
  */
 export function useApi<D = unknown, M = PageMeta>(
   path: string | null,

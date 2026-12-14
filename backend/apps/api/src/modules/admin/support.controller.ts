@@ -51,7 +51,7 @@ const createSupportSchema = z.object({
 export async function createPublicSupportTicket(req: Request, res: Response) {
   await ensureSupportTable();
   const body = createSupportSchema.parse(req.body);
-  const ref = `LASU-SUP-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+  const ref = `BC-SUP-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 
   const rows = await prisma.$queryRawUnsafe<any[]>(
     `INSERT INTO support_tickets (reference_no, name, identifier, email, phone, category, priority, message, status)
@@ -272,7 +272,7 @@ export async function replySupportTicket(req: Request, res: Response) {
     const studentUser = await prisma.user.findFirst({
       where: {
         OR: [
-          { matricNo: { equals: r.identifier.trim(), mode: 'insensitive' as const } },
+          { candidateCode: { equals: r.identifier.trim(), mode: 'insensitive' as const } },
           ...(r.email ? [{ email: { equals: r.email.trim(), mode: 'insensitive' as const } }] : []),
         ],
       },
@@ -357,7 +357,7 @@ export async function updateSupportTicketStatus(req: Request, res: Response) {
     const studentUser = await prisma.user.findFirst({
       where: {
         OR: [
-          { matricNo: { equals: r.identifier.trim(), mode: 'insensitive' as const } },
+          { candidateCode: { equals: r.identifier.trim(), mode: 'insensitive' as const } },
           ...(r.email ? [{ email: { equals: r.email.trim(), mode: 'insensitive' as const } }] : []),
         ],
       },

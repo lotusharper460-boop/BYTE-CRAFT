@@ -3,31 +3,28 @@ import jwt from 'jsonwebtoken';
 import { env } from '../../config/env';
 
 /**
- * The institution has exactly three roles, at every layer: database rows,
- * API payloads, dashboards and documentation.
+ * Byte Craft has exactly two roles, at every layer: database rows, API
+ * payloads, dashboards and documentation.
  *
- * Exam-office and invigilation duties are capabilities of these roles, not
- * separate identities:
- *   * scheduling, publishing and oversight of papers → ADMIN
- *   * authoring, moderation and live invigilation of own papers → LECTURER
+ * Duties are capabilities of these roles, not separate identities:
+ *   * authoring, moderation, scheduling, publishing and invigilation → ADMIN
  *   * sitting papers → STUDENT
  *
  * Keep this list in step with `packages/db/src/seed.ts` (ROLES) and
- * `lasustech-cbt/lib/roles.ts` (ROLE_KEYS).
+ * `byte-craft/lib/roles.ts` (ROLE_KEYS).
  */
-export type RoleKey = 'ADMIN' | 'LECTURER' | 'STUDENT';
+export type RoleKey = 'ADMIN' | 'STUDENT';
 
-export const ROLE_KEYS: readonly RoleKey[] = ['ADMIN', 'LECTURER', 'STUDENT'];
+export const ROLE_KEYS: readonly RoleKey[] = ['ADMIN', 'STUDENT'];
 
 // Used to choose the dashboard when someone holds several roles.
-export const ROLE_PRIORITY: RoleKey[] = ['ADMIN', 'LECTURER', 'STUDENT'];
+export const ROLE_PRIORITY: RoleKey[] = ['ADMIN', 'STUDENT'];
 
-/** The three sign-in entrances. */
-export type Portal = 'admin' | 'lecturer' | 'student';
+/** The two sign-in entrances. */
+export type Portal = 'admin' | 'student';
 
 export const PORTAL_ROLE: Record<Portal, RoleKey> = {
   admin: 'ADMIN',
-  lecturer: 'LECTURER',
   student: 'STUDENT',
 };
 

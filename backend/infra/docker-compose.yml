@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_USER: cbt_user
       POSTGRES_PASSWORD: cbt_password
-      POSTGRES_DB: lasustech_cbt
+      POSTGRES_DB: bytecraft_cbt
     ports:
       - "5432:5432"
     volumes:

@@ -17,7 +17,7 @@ interface AttendanceRecord {
     courseCode: string;
     courseTitle: string;
     session: string;
-    lecturer: string;
+    lead: string;
     invigilators: string[];
   };
   summary: {
@@ -30,9 +30,9 @@ interface AttendanceRecord {
   candidates: {
     sn: number;
     studentId: string;
-    matricNo: string;
+    candidateCode: string;
     names: string;
-    department: string;
+    module: string;
     seatNumber?: string;
     status: "PRESENT" | "ABSENT";
     startedAt: string | null;
@@ -74,7 +74,7 @@ export function ExamAttendanceModal({ sittingId, onClose }: ExamAttendanceModalP
           courseCode: raw.courseCode || "EXAM",
           courseTitle: raw.courseTitle || raw.examTitle || "Examination",
           session: raw.sessionName || raw.session || "Current Academic Session",
-          lecturer: raw.lecturer || "Faculty Coordinator",
+          lead: raw.lead || "Course Lead",
           invigilators: Array.isArray(raw.invigilators)
             ? raw.invigilators.map((i: any) => (typeof i === "string" ? i : i.names || i.id || ""))
             : [],
@@ -91,9 +91,9 @@ export function ExamAttendanceModal({ sittingId, onClose }: ExamAttendanceModalP
         const candidates = raw.candidates || (raw.attendees || []).map((a: any, idx: number) => ({
           sn: a.sn || idx + 1,
           studentId: a.studentId,
-          matricNo: a.matricNo || "—",
+          candidateCode: a.candidateCode || "—",
           names: a.names,
-          department: a.department || "—",
+          module: a.module || "—",
           seatNumber: a.seatLabel || a.seatNumber,
           status: a.isPresent ? "PRESENT" : "ABSENT",
           startedAt: a.startedAt,
@@ -205,15 +205,15 @@ export function ExamAttendanceModal({ sittingId, onClose }: ExamAttendanceModalP
               <div className="text-center border-b-2 border-gray-900 pb-4">
                 <div className="flex items-center justify-center gap-3 mb-1">
                   <Image
-                    src="/lasustech-logo.png"
-                    alt="LASUSTECH Logo"
+                    src="/bytecraft-logo.png"
+                    alt="Byte Craft Logo"
                     width={56}
                     height={56}
                     className="h-14 w-14 object-contain shrink-0"
                   />
                   <div>
                     <h1 className="text-xl font-black uppercase tracking-tight text-gray-900">
-                      Lagos State University of Science and Technology
+                      Byte Craft Embedded Systems Training
                     </h1>
                     <p className="text-xs font-semibold uppercase tracking-wider text-gray-700">
                       Ikorodu, Lagos State, Nigeria • Directorate of Academic Affairs & ICT
@@ -252,8 +252,8 @@ export function ExamAttendanceModal({ sittingId, onClose }: ExamAttendanceModalP
                   </span>
                 </div>
                 <div className="col-span-2">
-                  <span className="text-gray-500 block font-medium">Chief Examiner / Lecturer:</span>
-                  <span className="font-semibold text-gray-900">{data.sitting.lecturer}</span>
+                  <span className="text-gray-500 block font-medium">Course Lead:</span>
+                  <span className="font-semibold text-gray-900">{data.sitting.lead}</span>
                 </div>
                 <div className="col-span-2">
                   <span className="text-gray-500 block font-medium">Invigilators:</span>
@@ -292,9 +292,9 @@ export function ExamAttendanceModal({ sittingId, onClose }: ExamAttendanceModalP
                   <thead>
                     <tr className="bg-gray-100 border-b border-gray-400 text-gray-800 font-bold uppercase text-[11px]">
                       <th className="py-2.5 px-2 border-r border-gray-300 w-10 text-center">S/N</th>
-                      <th className="py-2.5 px-3 border-r border-gray-300 w-32">Matric / Reg No</th>
+                      <th className="py-2.5 px-3 border-r border-gray-300 w-32">Candidate / Reg No</th>
                       <th className="py-2.5 px-3 border-r border-gray-300">Candidate Full Name</th>
-                      <th className="py-2.5 px-3 border-r border-gray-300 w-36">Department</th>
+                      <th className="py-2.5 px-3 border-r border-gray-300 w-36">Module</th>
                       <th className="py-2.5 px-2 border-r border-gray-300 w-20 text-center">Terminal</th>
                       <th className="py-2.5 px-2 border-r border-gray-300 w-20 text-center">Time In</th>
                       <th className="py-2.5 px-2 border-r border-gray-300 w-20 text-center">Time Out</th>
@@ -323,13 +323,13 @@ export function ExamAttendanceModal({ sittingId, onClose }: ExamAttendanceModalP
                               {c.sn}
                             </td>
                             <td className="py-2 px-3 border-r border-gray-300 font-mono font-bold text-gray-900">
-                              {c.matricNo}
+                              {c.candidateCode}
                             </td>
                             <td className="py-2 px-3 border-r border-gray-300 font-semibold text-gray-900">
                               {c.names}
                             </td>
                             <td className="py-2 px-3 border-r border-gray-300 text-gray-700 truncate">
-                              {c.department || "General"}
+                              {c.module || "General"}
                             </td>
                             <td className="py-2 px-2 border-r border-gray-300 text-center font-mono text-gray-700">
                               {c.seatNumber || `T-${String(c.sn).padStart(3, "0")}`}
@@ -358,7 +358,7 @@ export function ExamAttendanceModal({ sittingId, onClose }: ExamAttendanceModalP
                 </div>
                 <p className="text-gray-700 leading-relaxed italic">
                   I/We hereby certify that the candidates listed above were present/absent as indicated, their identity was
-                  verified before entry, and the examination was conducted strictly in compliance with LASUSTECH Examination
+                  verified before entry, and the examination was conducted strictly in compliance with Byte Craft Examination
                   Codes and Academic Regulations.
                 </p>
                 <div className="grid grid-cols-2 gap-8 pt-4">

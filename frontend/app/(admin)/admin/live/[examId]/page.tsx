@@ -77,7 +77,7 @@ interface LiveStudent {
   attemptId: string | null;
   studentId: string;
   name: string;
-  matricNo: string | null;
+  candidateCode: string | null;
   seat: string | null;
   status: string;
   progress: number;
@@ -131,7 +131,6 @@ interface LiveSitting {
   venueId: string | null;
   venueCapacity: number | null;
   status: string;
-  requireWebcam: boolean;
   requireSeb: boolean;
 }
 
@@ -234,7 +233,6 @@ export default function LiveCandidateGrid() {
   const [confirmState, setConfirmState] = React.useState<ConfirmState | null>(null);
   const [busyKey, setBusyKey] = React.useState<string | null>(null);
   const [exporting, setExporting] = React.useState(false);
-  const [candidateFrames, setCandidateFrames] = React.useState<Record<string, string>>({});
 
   // Real-time Socket.IO Connection for live video streams & instant interventions
   React.useEffect(() => {
@@ -250,18 +248,6 @@ export default function LiveCandidateGrid() {
       socket.emit("join_sitting", data.sitting.examId);
     }
 
-    const handleCameraFrame = (data: { studentId?: string; attemptId?: string; matricNo?: string; frame: string }) => {
-      if (data?.frame) {
-        setCandidateFrames((prev) => {
-          const next = { ...prev };
-          if (data.studentId) next[data.studentId] = data.frame;
-          if (data.attemptId) next[data.attemptId] = data.frame;
-          if (data.matricNo) next[data.matricNo] = data.frame;
-          return next;
-        });
-      }
-    };
-
     const handleLiveEvent = (payload: any) => {
       if (
         payload?.type === "attempt.intervene" ||
@@ -276,7 +262,6 @@ export default function LiveCandidateGrid() {
       }
     };
 
-    socket.on("candidate_camera_frame", handleCameraFrame);
     socket.on("sitting.access_code_updated", (payload: any) => {
       if (payload?.accessCode) {
         setUpdatedAccessCode(payload.accessCode);
@@ -296,7 +281,6 @@ export default function LiveCandidateGrid() {
       if (data?.sitting?.examId && data.sitting.examId !== examId) {
         socket.emit("leave_sitting", data.sitting.examId);
       }
-      socket.off("candidate_camera_frame", handleCameraFrame);
       socket.off("sitting.access_code_updated");
       socket.off("event", handleLiveEvent);
       socket.off("attempt.intervene", handleLiveEvent);
@@ -346,7 +330,7 @@ export default function LiveCandidateGrid() {
       if (!q) return true;
       return (
         s.name.toLowerCase().includes(q) ||
-        (s.matricNo ?? "").toLowerCase().includes(q) ||
+        (s.candidateCode ?? "").toLowerCase().includes(q) ||
         (s.seat ?? "").toLowerCase().includes(q)
       );
         }).sort((a, b) => (b.flags !== a.flags ? b.flags - a.flags : 0));
@@ -451,7 +435,6 @@ export default function LiveCandidateGrid() {
                 <span>{sitting.durationMin} minutes</span>
                 <span className="text-gray-500">{sitting.examTitle}</span>
                 <span className="inline-flex items-center gap-1"><Timer size={13} className="text-gray-400" />{clock(sitting.endsAt, now)}</span>
-                {sitting.requireWebcam && <span className="text-amber-700">Webcam required</span>}
                 {sitting.requireSeb && <span className="text-amber-700">SEB required</span>}
               </>
             )}
@@ -522,7 +505,7 @@ export default function LiveCandidateGrid() {
           <div className="relative flex-1 min-w-[220px] max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
             <Input
-              placeholder="Search name, matric number or seat..."
+              placeholder="Search name, candidate number or seat..."
               className="pl-9 h-9 bg-white"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -573,14 +556,14 @@ export default function LiveCandidateGrid() {
                 <button
                   type="button"
                   onClick={() => setGridDensity("compact")}
-                  title="Dense View: Small video thumbnails allowing simultaneous monitoring of large candidate rosters"
+                  title="Dense View: compact tiles for monitoring large candidate rosters"
                   className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${
                     gridDensity === "compact"
                       ? "bg-slate-900 text-white font-bold"
                       : "text-gray-600 hover:text-gray-900 hover:bg-gray-100 font-medium"
                   }`}
                 >
-                  Dense (Small Video)
+                  Dense
                 </button>
                 <button
                   type="button"
@@ -597,7 +580,7 @@ export default function LiveCandidateGrid() {
                 <button
                   type="button"
                   onClick={() => setGridDensity("large")}
-                  title="Large View: Prominent video frames for close inspection"
+                  title="Large View: prominent tiles for close inspection"
                   className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${
                     gridDensity === "large"
                       ? "bg-slate-900 text-white font-bold"
@@ -652,7 +635,6 @@ export default function LiveCandidateGrid() {
                 <CandidateCard
                   key={s.studentId}
                   student={s}
-                  frame={candidateFrames[s.studentId] || (s.attemptId ? candidateFrames[s.attemptId] : undefined) || (s.matricNo ? candidateFrames[s.matricNo] : undefined)}
                   density={gridDensity}
                   now={now}
                   busy={busyKey === s.studentId}
@@ -683,7 +665,7 @@ export default function LiveCandidateGrid() {
                       <td className="py-2.5 px-4 font-mono font-bold text-gray-900">{s.seat ?? "—"}</td>
                       <td className="py-2.5 px-4">
                         <div className="font-semibold text-gray-900">{s.name}</div>
-                        <div className="text-[11px] text-gray-500 font-mono">{s.matricNo ?? "—"}</div>
+                        <div className="text-[11px] text-gray-500 font-mono">{s.candidateCode ?? "—"}</div>
                       </td>
                       <td className="py-2.5 px-4"><StateChip state={s.state} /></td>
                       <td className="py-2.5 px-4 min-w-[130px]">
@@ -781,7 +763,6 @@ export default function LiveCandidateGrid() {
         <InspectorModal
           student={selected}
           sittingId={examId}
-          liveFrame={candidateFrames[selected.studentId] || (selected.attemptId ? candidateFrames[selected.attemptId] : undefined) || (selected.matricNo ? candidateFrames[selected.matricNo] : undefined)}
           now={now}
           onClose={() => setSelectedId(null)}
           onAction={(kind) => {
@@ -1055,7 +1036,6 @@ function Progress({ student }: { student: LiveStudent }) {
 
 function CandidateCard({
   student,
-  frame,
   now,
   busy,
   density = "standard",
@@ -1065,7 +1045,6 @@ function CandidateCard({
 }: {
   density?: "compact" | "standard" | "large";
   student: LiveStudent;
-  frame?: string;
   now: number;
   busy: boolean;
   isSelected?: boolean;
@@ -1099,27 +1078,18 @@ function CandidateCard({
                 : "border-slate-800 hover:border-blue-400"
       )}
     >
-      {/* 1. Full-bleed Live Video Screen */}
-      {frame ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={frame}
-          alt={student.name}
-          className="w-full h-full object-cover transform -scale-x-100 transition-transform duration-300 group-hover:scale-105"
-        />
-      ) : (
-        <div className="w-full h-full flex flex-col items-center justify-center text-slate-500 bg-gradient-to-b from-slate-900 to-slate-950 p-4 text-center">
-          <div className="w-12 h-12 rounded-full bg-slate-800/80 flex items-center justify-center mb-2 text-slate-400 group-hover:text-blue-400 transition-colors">
-            {isOffline ? <WifiOff size={22} className="text-rose-400" /> : <Camera size={22} />}
-          </div>
-          <span className="text-[12px] font-semibold text-slate-300">
-            {isOffline ? "Workstation Offline" : student.state === "ACTIVE" ? "Camera Standby" : "No Camera Feed"}
-          </span>
-          <span className="text-[10px] text-slate-500 font-mono mt-0.5">
-            {student.seat ?? "No seat assigned"}
-          </span>
+      {/* 1. Candidate Status Panel */}
+      <div className="w-full h-full flex flex-col items-center justify-center text-slate-300 bg-gradient-to-br from-slate-800 to-slate-950 p-4 text-center">
+        <div className="w-12 h-12 rounded-full bg-slate-700/80 flex items-center justify-center mb-2 text-slate-300">
+          {isOffline ? <WifiOff size={22} className="text-rose-400" /> : <CheckCircle2 size={22} className="text-emerald-400" />}
         </div>
-      )}
+        <span className="text-[12px] font-semibold text-slate-200">
+          {isOffline ? "Workstation Offline" : isPaused ? "Paused by Invigilator" : `${student.progress}% complete`}
+        </span>
+        <span className="text-[10px] text-slate-500 font-mono mt-0.5">
+          {student.seat ?? "No seat assigned"}
+        </span>
+      </div>
 
       {/* 2. Top-Left Floating HUD: Live Status & Seat Tag */}
       <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 z-20 pointer-events-none">
@@ -1166,7 +1136,7 @@ function CandidateCard({
           </span>
         </div>
         <div className="flex items-center justify-between text-[10px] font-mono text-slate-300 mt-0.5">
-          <span>{student.matricNo || "EXT CANDIDATE"}</span>
+          <span>{student.candidateCode || "EXT CANDIDATE"}</span>
           <span>{student.answered}/{student.questionCount || "—"} Qs</span>
         </div>
       </div>
@@ -1211,110 +1181,17 @@ type InspectorAction =
 function InspectorModal({
   student,
   sittingId,
-  liveFrame,
   now,
   onClose,
   onAction,
 }: {
   student: LiveStudent;
   sittingId: string;
-  liveFrame?: string;
   now: number;
   onClose: () => void;
   onAction: (action: InspectorAction) => void;
 }) {
   const running = student.state === "ACTIVE" || student.state === "OFFLINE" || student.state === "PAUSED";
-  const webrtcVideoRef = React.useRef<HTMLVideoElement | null>(null);
-  const pcRef = React.useRef<RTCPeerConnection | null>(null);
-  const [hasWebRtcStream, setHasWebRtcStream] = React.useState(false);
-
-  const requestLiveFeed = React.useCallback(() => {
-    const socket = getRealtimeSocket();
-    if (!socket || !sittingId) return;
-
-    if (pcRef.current) {
-      pcRef.current.close();
-      pcRef.current = null;
-    }
-    setHasWebRtcStream(false);
-
-    try {
-      const pc = new RTCPeerConnection({
-        iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
-      });
-      pcRef.current = pc;
-
-      pc.ontrack = (event) => {
-        if (event.streams && event.streams[0] && webrtcVideoRef.current) {
-          webrtcVideoRef.current.srcObject = event.streams[0];
-          webrtcVideoRef.current.play().catch(() => {});
-          setHasWebRtcStream(true);
-        }
-      };
-
-      pc.onicecandidate = (event) => {
-        if (event.candidate) {
-          socket.emit("webrtc_signal", {
-            sittingId,
-            targetUserId: student.studentId,
-            targetStudentId: student.studentId,
-            signal: { candidate: event.candidate },
-            kind: "invigilator",
-          });
-        }
-      };
-
-      socket.emit("request_live_feed", {
-        sittingId,
-        studentId: student.studentId,
-        targetStudentId: student.studentId,
-        invigilatorSocketId: socket.id,
-      });
-    } catch (e) {
-      console.warn("[WebRTC] Setup error:", e);
-    }
-  }, [sittingId, student.attemptId, student.studentId]);
-
-  React.useEffect(() => {
-    requestLiveFeed();
-    const socket = getRealtimeSocket();
-    if (!socket) return;
-
-    const handleWebRTCSignal = async (data: any) => {
-      const pc = pcRef.current;
-      if (!pc) return;
-      try {
-        if (data.signal?.sdp) {
-          await pc.setRemoteDescription(new RTCSessionDescription(data.signal.sdp));
-          if (data.signal.sdp.type === "offer") {
-            const answer = await pc.createAnswer();
-            await pc.setLocalDescription(answer);
-            socket.emit("webrtc_signal", {
-              sittingId,
-              targetSocketId: data.senderSocketId,
-              signal: { sdp: pc.localDescription },
-              kind: "invigilator",
-            });
-          }
-        } else if (data.signal?.candidate) {
-          await pc.addIceCandidate(new RTCIceCandidate(data.signal.candidate));
-        }
-      } catch (err) {
-        console.warn("[WebRTC] Remote signal error:", err);
-      }
-    };
-
-    socket.on("webrtc_signal", handleWebRTCSignal);
-
-    return () => {
-      socket.off("webrtc_signal", handleWebRTCSignal);
-      if (pcRef.current) {
-        pcRef.current.close();
-        pcRef.current = null;
-      }
-    };
-  }, [requestLiveFeed, sittingId]);
-
   return (
     <div className="fixed inset-y-0 right-0 z-50 w-full sm:w-[480px] lg:w-[520px] bg-white border-l border-slate-200 shadow-2xl flex flex-col h-full animate-in slide-in-from-right duration-200">
       {/* Drawer Header */}
@@ -1327,7 +1204,7 @@ function InspectorModal({
             </span>
           </div>
           <p className="text-xs text-slate-500 font-mono mt-0.5">
-            {student.matricNo ?? "no matric"} · {STATE_META[student.state]?.label ?? student.state}
+            {student.candidateCode ?? "no candidate"} · {STATE_META[student.state]?.label ?? student.state}
           </p>
         </div>
         <button
@@ -1342,69 +1219,20 @@ function InspectorModal({
 
       {/* Drawer Content */}
       <div className="flex-1 overflow-y-auto p-5 space-y-4">
-        {/* Live Proctoring Video Feed (WebRTC + Snapshot Relay) */}
-        <div className="bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 p-3 shadow-inner">
-          <div className="flex items-center justify-between mb-2 px-1">
-            <div className="flex items-center gap-2">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              <span className="text-[12px] font-bold text-emerald-400 flex items-center gap-1.5">
-                <Camera size={14} /> Candidate Live Stream
-              </span>
+        {/* Candidate Live Status */}
+        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-xs">
+          <div className="grid grid-cols-3 gap-3 text-center">
+            <div>
+              <div className="text-lg font-black text-slate-900">{student.progress}%</div>
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Progress</div>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono text-slate-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">
-                {hasWebRtcStream ? "WebRTC HD Stream" : "Snapshot Relay"}
-              </span>
-              <button
-                type="button"
-                onClick={requestLiveFeed}
-                className="text-[10px] font-semibold text-blue-400 hover:text-blue-300 bg-blue-950/60 border border-blue-800 px-2 py-0.5 rounded transition-colors"
-              >
-                Reconnect
-              </button>
+            <div>
+              <div className="text-lg font-black text-slate-900">{student.answered}/{student.questionCount || "—"}</div>
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Answered</div>
             </div>
-          </div>
-
-          <div className="relative aspect-video w-full rounded-xl bg-black overflow-hidden flex items-center justify-center border border-slate-900">
-            {/* Live WebRTC Video element */}
-            <video
-              ref={webrtcVideoRef}
-              autoPlay
-              playsInline
-              muted
-              className={cn("w-full h-full object-cover transform -scale-x-100", !hasWebRtcStream && "hidden")}
-            />
-
-            {/* Fallback continuous frame snapshot from candidate's browser */}
-            {!hasWebRtcStream && (
-              liveFrame ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={liveFrame}
-                  alt={student.name}
-                  className="w-full h-full object-cover transform -scale-x-100"
-                />
-              ) : (
-                <div className="flex flex-col items-center justify-center text-slate-500 p-6 text-center">
-                  <VideoOff size={32} className="mb-2 text-slate-600" />
-                  <span className="text-xs font-semibold text-slate-300">Awaiting Candidate Camera Feed</span>
-                  <span className="text-[11px] text-slate-500 mt-1 max-w-xs">
-                    Candidate webcam will display automatically once they enter the exam room.
-                  </span>
-                </div>
-              )
-            )}
-
-            {/* Overlays on live video stream */}
-            <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 bg-black/80 backdrop-blur-xs px-2.5 py-1 rounded-md text-[10px] font-bold text-emerald-400 border border-emerald-500/30">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              PROCTOR &bull; {student.name}
-            </div>
-            <div className="absolute bottom-2.5 right-2.5 text-[10px] font-mono text-white/90 bg-black/80 backdrop-blur-xs px-2 py-1 rounded border border-white/10">
-              {student.matricNo ?? "ID"} &bull; Seat: {student.seat ?? "Unassigned"}
+            <div>
+              <div className={`text-lg font-black ${student.flags > 0 ? "text-red-600" : "text-slate-900"}`}>{student.flags}</div>
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Flags</div>
             </div>
           </div>
         </div>
@@ -1518,7 +1346,7 @@ function InspectorModal({
       {/* Drawer Footer */}
       <div className="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
         <span className="text-[11px] text-slate-500">
-          Click any camera on the hall grid to switch
+          Click any candidate tile in the hall grid to switch
         </span>
         <Button size="sm" variant="secondary" onClick={onClose}>
           Close Panel

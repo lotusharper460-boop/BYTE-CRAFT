@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { createRateLimiter } from '../../lib/rate-limiter';
 import {
   getPublicAttempt,
   getPublicAttemptResult,
@@ -24,7 +25,18 @@ publicExamRouter.use((_req, res, next) => {
 });
 
 publicExamRouter.get('/exams/:slug', getPublicExam);
-publicExamRouter.post('/exams/:slug/start', startPublicAttempt);
+// Access codes are six digits; bcrypt slows each guess, and this limiter
+// caps the guessing rate per IP per exam (see review finding: the public
+// start endpoint previously had no dedicated limiter at all).
+const publicStartLimiter = createRateLimiter({
+  prefix: 'rl:public_start',
+  windowSec: 60,
+  max: 10,
+  keyGenerator: (req) => `${req.ip}:${String(req.params.slug ?? '')}`,
+  message: 'Too many sign-in attempts for this examination. Please wait a minute and try again.',
+});
+
+publicExamRouter.post('/exams/:slug/start', publicStartLimiter, startPublicAttempt);
 
 publicExamRouter.get('/attempts/:id', getPublicAttempt);
 publicExamRouter.get('/attempts/:id/result', getPublicAttemptResult);

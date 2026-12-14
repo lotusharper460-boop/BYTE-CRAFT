@@ -42,7 +42,7 @@ interface Incident {
   severity: Severity;
   status: IncidentStatus;
   candidateName: string | null;
-  matricNo: string | null;
+  candidateCode: string | null;
   seatLabel: string | null;
   hall: string | null;
   description: string;
@@ -412,7 +412,7 @@ export default function IncidentsPage() {
                     <td className="py-3.5 px-4">
                       <div className="font-bold text-gray-900">{incident.candidateName ?? "Hall-wide"}</div>
                       <div className="font-mono text-[11px] text-gray-500">
-                        {incident.matricNo ?? "N/A"} •{" "}
+                        {incident.candidateCode ?? "N/A"} •{" "}
                         <strong className="text-gray-900">{incident.seatLabel ?? "—"}</strong>
                       </div>
                     </td>
@@ -594,7 +594,7 @@ function IncidentDetail({
 
         <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 grid grid-cols-2 sm:grid-cols-3 gap-3 text-[13px]">
           <Detail label="Candidate" value={incident.candidateName ?? "Hall-wide"} />
-          <Detail label="Matriculation" value={incident.matricNo ?? "N/A"} mono />
+          <Detail label="Candidate Code" value={incident.candidateCode ?? "N/A"} mono />
           <Detail label="Workstation" value={incident.seatLabel ?? "—"} strong />
           <Detail label="Hall & Venue" value={incident.hall ?? incident.venue ?? "—"} />
           <Detail label="Course" value={incident.courseCode ?? "—"} />
@@ -864,7 +864,7 @@ function CreateIncidentModal({
   const [category, setCategory] = React.useState<Category>("MALPRACTICE");
   const [severity, setSeverity] = React.useState<Severity>("MEDIUM");
   const [candidateName, setCandidateName] = React.useState("");
-  const [matricNo, setMatricNo] = React.useState("");
+  const [candidateCode, setCandidateNo] = React.useState("");
   const [seatLabel, setSeatLabel] = React.useState("");
   const [description, setDescription] = React.useState("");
   const [actionTaken, setActionTaken] = React.useState("");
@@ -885,7 +885,7 @@ function CreateIncidentModal({
           category,
           severity,
           ...(candidateName.trim() ? { candidateName: candidateName.trim() } : {}),
-          ...(matricNo.trim() ? { matricNo: matricNo.trim() } : {}),
+          ...(candidateCode.trim() ? { candidateCode: candidateCode.trim() } : {}),
           ...(seatLabel.trim() ? { seatLabel: seatLabel.trim() } : {}),
           description: description.trim(),
           ...(actionTaken.trim() ? { actionTaken: actionTaken.trim() } : {}),
@@ -959,8 +959,8 @@ function CreateIncidentModal({
             <Input value={candidateName} onChange={(e) => setCandidateName(e.target.value)} placeholder="Full name" />
           </div>
           <div>
-            <label className="text-[13px] font-medium text-gray-700 block mb-1">Matric No.</label>
-            <Input value={matricNo} onChange={(e) => setMatricNo(e.target.value)} placeholder="CSC/22/117" />
+            <label className="text-[13px] font-medium text-gray-700 block mb-1">Candidate Code.</label>
+            <Input value={candidateCode} onChange={(e) => setCandidateNo(e.target.value)} placeholder="CSC/22/117" />
           </div>
           <div>
             <label className="text-[13px] font-medium text-gray-700 block mb-1">Seat / Workstation</label>

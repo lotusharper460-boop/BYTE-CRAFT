@@ -272,7 +272,7 @@ export default function SystemSettings() {
   const [forceFlush, setForceFlush] = useState(false);
 
   // Appearance is stored per *scope*, not per role: this choice is the one the
-  // student portal reads too. Lecturers hold a separate private preference.
+  // student portal reads too; admins share the platform-wide look.
   const { theme, setTheme } = useRoleTheme();
 
   const { data, error, loading, reload } = useApi<AllSettings>("/admin/settings");
@@ -472,7 +472,7 @@ export default function SystemSettings() {
                   <label className="text-[15px] font-semibold text-gray-900">Interface Theme</label>
                   <p className="text-[13px] text-gray-500">
                     Sets the theme for the admin dashboard <strong>and</strong> the student portal. It
-                    saves immediately. Lecturers choose their own theme under their settings and keep
+                    saves immediately. The theme is applied platform-wide and keeps
                     it whatever you pick here.
                   </p>
 
@@ -590,7 +590,7 @@ export default function SystemSettings() {
                     checked={forms.general.maintenanceMode}
                     onChange={(value) => setGroup("general", { maintenanceMode: value })}
                     title="Maintenance Mode"
-                    description="Blocks all non-admin student & lecturer access, showing a scheduled maintenance banner."
+                    description="Blocks all non-admin student access, showing a scheduled maintenance banner."
                     tone="amber"
                   />
                 </div>
@@ -607,7 +607,7 @@ export default function SystemSettings() {
                     checked={forms.security.twoFactorStaff}
                     onChange={(value) => setGroup("security", { twoFactorStaff: value })}
                     title="Two-Factor Authentication (2FA) for Staff"
-                    description="Mandatory OTP verification for Lecturers, Exam Officers, and Administrators."
+                    description="Mandatory OTP verification for Administrators."
                   />
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -702,7 +702,7 @@ export default function SystemSettings() {
             <>
               <Card title="Engine Configuration & Realtime Sync">
                 <p className="text-[13px] text-gray-500 mb-4 pb-3 border-b border-gray-100">
-                  Global defaults applied when new exams are created. Lecturers can override rules per exam.
+                  Global defaults applied when new exams are created. Admins can override rules per exam.
                 </p>
 
                 <div className="space-y-4">
@@ -900,7 +900,7 @@ export default function SystemSettings() {
                       setGroup("notifications", { examDeadlineReminders: value })
                     }
                     title="Exam Deadline Reminders"
-                    description="Remind candidates and lecturers as an exam window approaches its close."
+                    description="Remind candidates and administrators as an exam window approaches its close."
                   />
                 </div>
               </Card>

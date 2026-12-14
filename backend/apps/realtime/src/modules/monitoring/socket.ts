@@ -7,6 +7,9 @@ export interface UserTokenPayload {
   sub: string;
   sid?: string;
   roles?: string[];
+  /** Present only on the scoped tokens issued to anonymous public-exam candidates. */
+  kind?: 'PUBLIC_ATTEMPT';
+  attemptId?: string;
 }
 
 export interface RealtimeMessage {
@@ -27,10 +30,18 @@ export function setupRealtimeServer(
     webOrigin: string;
   },
 ) {
+  const allowedOrigins = options.webOrigin
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+
   const io = new Server(httpServer, {
     cors: {
+      // Exact-match allowlist: the web app's origin only. Non-browser clients
+      // (no Origin header) are not subject to CORS and pass through.
       origin: (origin, callback) => {
-        callback(null, true);
+        if (!origin) return callback(null, true);
+        callback(null, allowedOrigins.includes(origin));
       },
       credentials: true,
       methods: ['GET', 'POST'],
@@ -40,20 +51,39 @@ export function setupRealtimeServer(
     pingInterval: 15000,
   });
 
-  // JWT Authentication Middleware
+  // Authentication middleware — fail closed.
+  //
+  // Two token kinds are accepted, both HS256-signed with the API's secret:
+  //   * a session access token (sub + roles)  → staff / student users
+  //   * a scoped PUBLIC_ATTEMPT token         → anonymous public-exam candidates
+  // Anything else (missing, expired, forged, wrong algorithm) is rejected;
+  // there is no unauthenticated "guest" downgrade any more.
   io.use((socket: Socket, next) => {
     const rawToken =
       socket.handshake.auth?.token ||
       socket.handshake.headers?.authorization?.replace(/^Bearer\s+/i, '');
 
     if (!rawToken) {
-      // Allow unauthenticated connection for guest candidates
-      socket.data.isGuest = true;
-      return next();
+      return next(new Error('UNAUTHORIZED'));
     }
 
     try {
-      const decoded = jwt.verify(rawToken, options.jwtSecret) as UserTokenPayload;
+      const decoded = jwt.verify(rawToken, options.jwtSecret, {
+        algorithms: ['HS256'],
+      }) as UserTokenPayload;
+
+      if (decoded.kind === 'PUBLIC_ATTEMPT') {
+        if (!decoded.attemptId || !decoded.sub) {
+          return next(new Error('UNAUTHORIZED'));
+        }
+        socket.data.isGuest = true;
+        socket.data.attemptId = decoded.attemptId;
+        return next();
+      }
+
+      if (!decoded.sub) {
+        return next(new Error('UNAUTHORIZED'));
+      }
       socket.data.user = {
         id: decoded.sub,
         roles: Array.isArray(decoded.roles) ? decoded.roles : [],
@@ -61,9 +91,7 @@ export function setupRealtimeServer(
       socket.data.isGuest = false;
       return next();
     } catch {
-      // If token is invalid or expired, allow as guest so public candidates still connect
-      socket.data.isGuest = true;
-      return next();
+      return next(new Error('UNAUTHORIZED'));
     }
   });
 
@@ -90,9 +118,9 @@ export function setupRealtimeServer(
         const room = `sitting:${cleanSittingId}`;
         socket.join(room);
 
-        // Staff members (Super Admin, Admin, Lecturer, Exam Officer, Invigilator, Dean, HOD) also join the staff channel
-        const staffRoles = ['SUPER_ADMIN', 'ADMIN', 'LECTURER', 'EXAM_OFFICER', 'INVIGILATOR', 'DEAN', 'HOD'];
-        const isStaff = user?.roles?.some((r: string) => staffRoles.includes(String(r).toUpperCase()));
+        // Administrators also join the staff channel (proctor events are
+        // relayed there; candidates never receive them).
+        const isStaff = user?.roles?.some((r: string) => String(r).toUpperCase() === 'ADMIN');
         if (isStaff) {
           socket.join(`sitting:${cleanSittingId}:staff`);
         }
@@ -118,72 +146,6 @@ export function setupRealtimeServer(
           ...payload,
           senderId: user?.id,
           timestamp: new Date().toISOString(),
-        });
-      }
-    });
-
-    // Candidate camera frame relay for live video monitoring - directed strictly to invigilators/staff
-    socket.on('camera_frame', (payload: { sittingId: string; examId?: string; studentId?: string; attemptId?: string; studentName?: string; matricNo?: string; frame?: string; image?: string }) => {
-      const frameData = payload?.frame || payload?.image;
-      if (payload?.sittingId && frameData) {
-        const framePayload = {
-          studentId: payload.studentId || user?.id || payload.attemptId,
-          attemptId: payload.attemptId,
-          studentName: payload.studentName,
-          matricNo: payload.matricNo,
-          frame: frameData,
-          timestamp: Date.now(),
-        };
-
-        socket.to(`sitting:${payload.sittingId}:staff`).emit('candidate_camera_frame', framePayload);
-        socket.to(`sitting:${payload.sittingId}`).emit('candidate_camera_frame', framePayload);
-
-        if (payload.examId && payload.examId !== payload.sittingId) {
-          socket.to(`sitting:${payload.examId}:staff`).emit('candidate_camera_frame', framePayload);
-          socket.to(`sitting:${payload.examId}`).emit('candidate_camera_frame', framePayload);
-        }
-      }
-    });
-
-    // WebRTC peer connection signaling for real-time live video feeds
-    socket.on('webrtc_signal', (payload: { sittingId: string; targetUserId?: string; targetStudentId?: string; targetSocketId?: string; signal: any; kind?: 'camera' | 'screen' | 'invigilator' }) => {
-      const targetUser = payload?.targetUserId || payload?.targetStudentId;
-      if (payload?.targetSocketId) {
-        socket.to(payload.targetSocketId).emit('webrtc_signal', {
-          senderSocketId: socket.id,
-          senderUserId: user?.id,
-          signal: payload.signal,
-          kind: payload.kind || 'camera',
-        });
-      } else if (targetUser) {
-        socket.to(`user:${targetUser}`).emit('webrtc_signal', {
-          senderSocketId: socket.id,
-          senderUserId: user?.id,
-          signal: payload.signal,
-          kind: payload.kind || 'camera',
-        });
-      } else if (payload?.sittingId) {
-        socket.to(`sitting:${payload.sittingId}`).emit('webrtc_signal', {
-          senderSocketId: socket.id,
-          senderUserId: user?.id,
-          signal: payload.signal,
-          kind: payload.kind || 'camera',
-        });
-      }
-    });
-
-    // Request candidate live stream (initiated by invigilator/admin only)
-    socket.on('request_live_feed', (payload: { sittingId: string; studentId?: string; targetStudentId?: string }) => {
-      const isStaff = user?.roles?.some((r: string) => r === 'ADMIN' || r === 'LECTURER');
-      if (!isStaff) {
-        console.warn(`[Socket] Unauthorized request_live_feed attempt from socket ${socket.id}`);
-        return;
-      }
-      const targetStudent = payload?.studentId || payload?.targetStudentId;
-      if (targetStudent) {
-        io.to(`user:${targetStudent}`).emit('request_live_feed', {
-          invigilatorSocketId: socket.id,
-          sittingId: payload.sittingId,
         });
       }
     });

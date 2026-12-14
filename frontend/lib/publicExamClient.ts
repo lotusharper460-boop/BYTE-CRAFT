@@ -191,7 +191,6 @@ export interface PublicAttempt {
   remainingSec: number | null;
   questionCount: number;
   totalMarks: number;
-  requireWebcam?: boolean;
   antiCheatEnabled?: boolean;
   sections?: PublicExamSection[];
   exam: PublicExamMeta;

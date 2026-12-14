@@ -4,12 +4,10 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Loader2, AlertCircle, KeyRound, ShieldCheck } from "lucide-react";
-import { Inter } from "next/font/google";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SCHOOL_NAME } from "@/lib/school";
+import { BRAND_NAME } from "@/lib/brand";
 
-const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 // Dark input that survives Chrome autofill (same as the login page)
 const inputClass = [
@@ -66,7 +64,7 @@ export default function AccountSetupPage() {
   };
 
   return (
-    <main className={`${inter.className} min-h-dvh grid lg:grid-cols-2 bg-[#081229]`}>
+    <main className={`min-h-dvh grid lg:grid-cols-2 bg-[#081229]`}>
       {/* LEFT: institutional branding panel (desktop only) */}
       <section
         aria-hidden="true"
@@ -74,15 +72,15 @@ export default function AccountSetupPage() {
       >
         <div className="flex h-36 w-36 items-center justify-center rounded-3xl bg-white/10 border border-sky-400/30 shadow-[0_0_50px_rgba(56,189,248,0.25)] backdrop-blur-md mb-6 p-4">
           <Image
-            src="/lasustech-logo.png"
-            alt="LASUSTECH Logo"
+            src="/bytecraft-logo.png"
+            alt="Byte Craft Logo"
             width={120}
             height={120}
             className="h-28 w-28 object-contain"
           />
         </div>
         <p className="text-2xl xl:text-3xl font-semibold text-white text-balance max-w-md">
-          {SCHOOL_NAME}
+          {BRAND_NAME}
         </p>
         <p className="mt-2 text-base text-sky-200">Computer Based Test System</p>
       </section>
@@ -93,8 +91,8 @@ export default function AccountSetupPage() {
           {/* Small emblem for mobile */}
           <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-white/10 border border-sky-400/30 lg:hidden shadow-[0_0_24px_rgba(56,189,248,0.25)] p-2">
             <Image
-              src="/lasustech-logo.png"
-              alt="LASUSTECH Logo"
+              src="/bytecraft-logo.png"
+              alt="Byte Craft Logo"
               width={56}
               height={56}
               className="h-14 w-14 object-contain"
@@ -116,7 +114,7 @@ export default function AccountSetupPage() {
           {step === 1 ? (
             <>
               <p className="text-base text-slate-300 mb-6 leading-relaxed">
-                Welcome to the LASUSTECH CBT platform. Verify your identity with your admission or
+                Welcome to the Byte Craft CBT platform. Verify your identity with your admission or
                 staff clearance code.
               </p>
 

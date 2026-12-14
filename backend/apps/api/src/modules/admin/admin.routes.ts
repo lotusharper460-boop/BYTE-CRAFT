@@ -3,9 +3,9 @@ import { requireAuth, requireRole } from '../auth/auth.middleware';
 import { getDashboard } from './dashboard.controller';
 import { bulkUsers, createUser, deleteUser, exportUsers, getUserCourses, importUsers, listUsers, resetPassword, setUserCourses, updateUser } from './users.controller';
 import {
-  createCollege, createCourse, createDepartment, createProgramme, deleteCollege, deleteCourse,
-  deleteDepartment, deleteProgramme, getStructure, listCourses, updateCollege, updateCourse,
-  updateDepartment, updateProgramme,
+  createTrack, createCourse, createModule, createProgramme, deleteTrack, deleteCourse,
+  deleteModule, deleteProgramme, getStructure, listCourses, updateTrack, updateCourse,
+  updateModule, updateProgramme,
 } from './structure.controller';
 import { activateSession, closeSession, createSession, deleteSession, listSessions, sessionSummary, updateSession } from './sessions.controller';
 import { exportAudit, listAudit, verifyAudit } from './audit.controller';
@@ -64,12 +64,12 @@ adminRouter.get('/users/:id/courses', getUserCourses);
 adminRouter.put('/users/:id/courses', setUserCourses);
 
 adminRouter.get('/structure', getStructure);
-adminRouter.post('/colleges', createCollege);
-adminRouter.patch('/colleges/:id', updateCollege);
-adminRouter.delete('/colleges/:id', deleteCollege);
-adminRouter.post('/departments', createDepartment);
-adminRouter.patch('/departments/:id', updateDepartment);
-adminRouter.delete('/departments/:id', deleteDepartment);
+adminRouter.post('/tracks', createTrack);
+adminRouter.patch('/tracks/:id', updateTrack);
+adminRouter.delete('/tracks/:id', deleteTrack);
+adminRouter.post('/modules', createModule);
+adminRouter.patch('/modules/:id', updateModule);
+adminRouter.delete('/modules/:id', deleteModule);
 adminRouter.post('/programmes', createProgramme);
 adminRouter.patch('/programmes/:id', updateProgramme);
 adminRouter.delete('/programmes/:id', deleteProgramme);

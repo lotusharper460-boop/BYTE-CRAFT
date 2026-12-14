@@ -13,10 +13,10 @@ const levelsFor = (years: number) => Array.from({ length: years }, (_, i) => (i 
 
 // ---------- tree ----------
 export const getStructure = async (_req: Request, res: Response) => {
-  const colleges = await prisma.college.findMany({
+  const tracks = await prisma.track.findMany({
     orderBy: { name: 'asc' },
     include: {
-      departments: {
+      modules: {
         orderBy: { name: 'asc' },
         include: {
           programmes: { orderBy: { name: 'asc' } },
@@ -27,18 +27,18 @@ export const getStructure = async (_req: Request, res: Response) => {
   });
 
   res.json({
-    data: colleges.map((f) => ({
+    data: tracks.map((f) => ({
       id: f.id,
       code: f.code,
       name: f.name,
-      dean: f.dean,
+      lead: f.lead,
       active: f.active,
-      departments: f.departments.map((d) => ({
+      modules: f.modules.map((d) => ({
         id: d.id,
         code: d.code,
         name: d.name,
-        headName: d.headName,
-        collegeId: d.collegeId,
+        leadName: d.leadName,
+        trackId: d.trackId,
         active: d.active,
         courseCount: d._count.courses,
         userCount: d._count.members,
@@ -56,30 +56,30 @@ export const getStructure = async (_req: Request, res: Response) => {
   });
 };
 
-// ---------- college ----------
-const collegeCreate = z.object({ code, name, dean: person });
+// ---------- track ----------
+const trackCreate = z.object({ code, name, lead: person });
 // `active` is only settable after creation: archiving is a deliberate action on
 // an existing record, never a property of a brand-new one.
-const collegeUpdate = collegeCreate.partial().extend({ active: z.boolean().optional() });
+const trackUpdate = trackCreate.partial().extend({ active: z.boolean().optional() });
 
-export const createCollege = async (req: Request, res: Response) => {
-  const body = collegeCreate.parse(req.body);
+export const createTrack = async (req: Request, res: Response) => {
+  const body = trackCreate.parse(req.body);
   const actor = actorFrom(req, res);
 
-  const f = await orConflict('A college with that code already exists.', () =>
+  const f = await orConflict('A track with that code already exists.', () =>
     prisma.$transaction(async (tx) => {
-      const created = await tx.college.create({
+      const created = await tx.track.create({
         data: {
           code: body.code,
           name: body.name,
-          dean: body.dean ?? null,
+          lead: body.lead ?? null,
         },
       });
       await writeAudit(tx, actor, {
-        action: 'college.create',
-        targetType: 'College',
+        action: 'track.create',
+        targetType: 'Track',
         targetId: created.id,
-        after: { code: created.code, name: created.name, dean: created.dean },
+        after: { code: created.code, name: created.name, lead: created.lead },
       });
       return created;
     }),
@@ -88,23 +88,23 @@ export const createCollege = async (req: Request, res: Response) => {
   res.status(201).json({ data: f });
 };
 
-export const updateCollege = async (req: Request, res: Response) => {
+export const updateTrack = async (req: Request, res: Response) => {
   const id = uuidParam(req);
-  const body = collegeUpdate.parse(req.body);
-  const before = await prisma.college.findUnique({ where: { id } });
-  if (!before) throw Errors.notFound('College');
+  const body = trackUpdate.parse(req.body);
+  const before = await prisma.track.findUnique({ where: { id } });
+  if (!before) throw Errors.notFound('Track');
 
   const actor = actorFrom(req, res);
 
-  const f = await orConflict('A college with that code already exists.', () =>
+  const f = await orConflict('A track with that code already exists.', () =>
     prisma.$transaction(async (tx) => {
-      const u = await tx.college.update({ where: { id }, data: body });
+      const u = await tx.track.update({ where: { id }, data: body });
       await writeAudit(tx, actor, {
-        action: 'college.update',
-        targetType: 'College',
+        action: 'track.update',
+        targetType: 'Track',
         targetId: id,
-        before: { code: before.code, name: before.name, dean: before.dean, active: before.active },
-        after: { code: u.code, name: u.name, dean: u.dean, active: u.active },
+        before: { code: before.code, name: before.name, lead: before.lead, active: before.active },
+        after: { code: u.code, name: u.name, lead: u.lead, active: u.active },
       });
       return u;
     }),
@@ -113,24 +113,24 @@ export const updateCollege = async (req: Request, res: Response) => {
   res.json({ data: f });
 };
 
-export const deleteCollege = async (req: Request, res: Response) => {
+export const deleteTrack = async (req: Request, res: Response) => {
   const id = uuidParam(req);
-  const f = await prisma.college.findUnique({
+  const f = await prisma.track.findUnique({
     where: { id },
-    include: { _count: { select: { departments: true } } },
+    include: { _count: { select: { modules: true } } },
   });
-  if (!f) throw Errors.notFound('College');
-  if (f._count.departments) {
-    throw Errors.conflict('IN_USE', 'Remove or move this collegeâ€™s departments first, or archive the college.');
+  if (!f) throw Errors.notFound('Track');
+  if (f._count.modules) {
+    throw Errors.conflict('IN_USE', 'Remove or move this trackâ€™s modules first, or archive the track.');
   }
 
   const actor = actorFrom(req, res);
 
   await prisma.$transaction(async (tx) => {
-    await tx.college.delete({ where: { id } });
+    await tx.track.delete({ where: { id } });
     await writeAudit(tx, actor, {
-      action: 'college.delete',
-      targetType: 'College',
+      action: 'track.delete',
+      targetType: 'Track',
       targetId: id,
       before: { code: f.code, name: f.name },
     });
@@ -139,43 +139,43 @@ export const deleteCollege = async (req: Request, res: Response) => {
   res.status(204).end();
 };
 
-// ---------- department ----------
+// ---------- module ----------
 const deptCreate = z.object({
-  collegeId: z.uuid(),
+  trackId: z.uuid(),
   code,
   name,
-  headName: person,
+  leadName: person,
 });
 const deptUpdate = deptCreate.partial().extend({ active: z.boolean().optional() });
 
-export const createDepartment = async (req: Request, res: Response) => {
+export const createModule = async (req: Request, res: Response) => {
   const body = deptCreate.parse(req.body);
-  const college = await prisma.college.findUnique({
-    where: { id: body.collegeId },
+  const track = await prisma.track.findUnique({
+    where: { id: body.trackId },
     select: { id: true, active: true },
   });
-  if (!college) throw Errors.notFound('College');
-  if (!college.active) {
-    throw Errors.conflict('ARCHIVED', 'Restore this college before adding departments.');
+  if (!track) throw Errors.notFound('Track');
+  if (!track.active) {
+    throw Errors.conflict('ARCHIVED', 'Restore this track before adding modules.');
   }
 
   const actor = actorFrom(req, res);
 
-  const d = await orConflict('That department code already exists in this college.', () =>
+  const d = await orConflict('That module code already exists in this track.', () =>
     prisma.$transaction(async (tx) => {
-      const created = await tx.department.create({
+      const created = await tx.module.create({
         data: {
-          collegeId: body.collegeId,
+          trackId: body.trackId,
           code: body.code,
           name: body.name,
-          headName: body.headName ?? null,
+          leadName: body.leadName ?? null,
         },
       });
       await writeAudit(tx, actor, {
-        action: 'department.create',
-        targetType: 'Department',
+        action: 'module.create',
+        targetType: 'Module',
         targetId: created.id,
-        after: { code: created.code, name: created.name, headName: created.headName },
+        after: { code: created.code, name: created.name, leadName: created.leadName },
       });
       return created;
     }),
@@ -184,23 +184,23 @@ export const createDepartment = async (req: Request, res: Response) => {
   res.status(201).json({ data: d });
 };
 
-export const updateDepartment = async (req: Request, res: Response) => {
+export const updateModule = async (req: Request, res: Response) => {
   const id = uuidParam(req);
   const body = deptUpdate.parse(req.body);
-  const before = await prisma.department.findUnique({ where: { id } });
-  if (!before) throw Errors.notFound('Department');
+  const before = await prisma.module.findUnique({ where: { id } });
+  if (!before) throw Errors.notFound('Module');
 
   const actor = actorFrom(req, res);
 
-  const d = await orConflict('That department code already exists in this college.', () =>
+  const d = await orConflict('That module code already exists in this track.', () =>
     prisma.$transaction(async (tx) => {
-      const u = await tx.department.update({ where: { id }, data: body });
+      const u = await tx.module.update({ where: { id }, data: body });
       await writeAudit(tx, actor, {
-        action: 'department.update',
-        targetType: 'Department',
+        action: 'module.update',
+        targetType: 'Module',
         targetId: id,
-        before: { code: before.code, name: before.name, headName: before.headName, active: before.active },
-        after: { code: u.code, name: u.name, headName: u.headName, active: u.active },
+        before: { code: before.code, name: before.name, leadName: before.leadName, active: before.active },
+        after: { code: u.code, name: u.name, leadName: u.leadName, active: u.active },
       });
       return u;
     }),
@@ -209,29 +209,29 @@ export const updateDepartment = async (req: Request, res: Response) => {
   res.json({ data: d });
 };
 
-export const deleteDepartment = async (req: Request, res: Response) => {
+export const deleteModule = async (req: Request, res: Response) => {
   const id = uuidParam(req);
-  const d = await prisma.department.findUnique({
+  const d = await prisma.module.findUnique({
     where: { id },
     include: { _count: { select: { programmes: true, courses: true, members: true } } },
   });
-  if (!d) throw Errors.notFound('Department');
+  if (!d) throw Errors.notFound('Module');
 
   const c = d._count;
   if (c.programmes || c.courses || c.members) {
     throw Errors.conflict(
       'IN_USE',
-      `This department still has ${c.programmes} programme(s), ${c.courses} course(s) and ${c.members} user(s). Archive it instead if it is no longer offered.`,
+      `This module still has ${c.programmes} programme(s), ${c.courses} course(s) and ${c.members} user(s). Archive it instead if it is no longer offered.`,
     );
   }
 
   const actor = actorFrom(req, res);
 
   await prisma.$transaction(async (tx) => {
-    await tx.department.delete({ where: { id } });
+    await tx.module.delete({ where: { id } });
     await writeAudit(tx, actor, {
-      action: 'department.delete',
-      targetType: 'Department',
+      action: 'module.delete',
+      targetType: 'Module',
       targetId: id,
       before: { code: d.code, name: d.name },
     });
@@ -242,28 +242,28 @@ export const deleteDepartment = async (req: Request, res: Response) => {
 
 // ---------- programme ----------
 const progCreate = z.object({
-  departmentId: z.uuid(),
+  moduleId: z.uuid(),
   code,
   name,
   award: z.string().trim().min(1).max(30),
   durationYears: z.coerce.number().int().min(1).max(7),
 });
-const progUpdate = progCreate.omit({ departmentId: true }).partial().extend({ active: z.boolean().optional() });
+const progUpdate = progCreate.omit({ moduleId: true }).partial().extend({ active: z.boolean().optional() });
 
 export const createProgramme = async (req: Request, res: Response) => {
   const body = progCreate.parse(req.body);
-  const department = await prisma.department.findUnique({
-    where: { id: body.departmentId },
+  const module = await prisma.module.findUnique({
+    where: { id: body.moduleId },
     select: { id: true, active: true },
   });
-  if (!department) throw Errors.notFound('Department');
-  if (!department.active) {
-    throw Errors.conflict('ARCHIVED', 'Restore this department before adding programmes.');
+  if (!module) throw Errors.notFound('Module');
+  if (!module.active) {
+    throw Errors.conflict('ARCHIVED', 'Restore this module before adding programmes.');
   }
 
   const actor = actorFrom(req, res);
 
-  const p = await orConflict('That programme code already exists in this department.', () =>
+  const p = await orConflict('That programme code already exists in this module.', () =>
     prisma.$transaction(async (tx) => {
       const created = await tx.programme.create({
         data: {
@@ -271,8 +271,8 @@ export const createProgramme = async (req: Request, res: Response) => {
           name: body.name,
           award: body.award,
           durationYears: body.durationYears,
-          department: {
-            connect: { id: body.departmentId },
+          module: {
+            connect: { id: body.moduleId },
           },
         },
       });
@@ -302,7 +302,7 @@ export const updateProgramme = async (req: Request, res: Response) => {
 
   const actor = actorFrom(req, res);
 
-  const p = await orConflict('That programme code already exists in this department.', () =>
+  const p = await orConflict('That programme code already exists in this module.', () =>
     prisma.$transaction(async (tx) => {
       const u = await tx.programme.update({ where: { id }, data: body });
       await writeAudit(tx, actor, {
@@ -363,17 +363,17 @@ export const deleteProgramme = async (req: Request, res: Response) => {
 
 // ---------- courses ----------
 const courseBody = z.object({
-  departmentId: z.uuid(),
+  moduleId: z.uuid(),
   code: courseCode,
   title: name,
   units: z.coerce.number().int().min(0).max(12).default(3),
   level: z.coerce.number().int().min(100).max(900).multipleOf(100),
   defaultSemester: z.enum(['FIRST', 'SECOND']),
   active: z.boolean().default(true),
-  lecturerIds: z.array(z.uuid()).max(10).optional(),
+  leadIds: z.array(z.uuid()).max(10).optional(),
 });
 
-async function setLecturers(tx: Tx, courseId: string, userIds: string[]) {
+async function setLeads(tx: Tx, courseId: string, userIds: string[]) {
   let session = await tx.academicSession.findFirst({
     where: { isCurrent: true },
     select: { id: true },
@@ -392,7 +392,7 @@ async function setLecturers(tx: Tx, courseId: string, userIds: string[]) {
 
   if (!session) {
     if (ids.length) {
-      throw Errors.conflict('NO_SESSION', 'Please create an academic session before assigning lecturers.');
+      throw Errors.conflict('NO_SESSION', 'Please create an academic session before assigning course leads.');
     }
     return;
   }
@@ -408,24 +408,20 @@ async function setLecturers(tx: Tx, courseId: string, userIds: string[]) {
       },
     });
     if (validUsers.length !== ids.length) {
-      throw Errors.badRequest('INVALID_LECTURER', 'One or more assigned lecturers could not be found or are inactive.');
+      throw Errors.badRequest('INVALID_LEAD', 'One or more assigned course leads could not be found or are inactive.');
     }
 
-    const lecturerRole = await tx.role.findUnique({ where: { key: 'LECTURER' } });
-    if (lecturerRole) {
-      for (const u of validUsers) {
-        const hasLecturer = u.roles.some((r) => r.role.key === 'LECTURER');
-        if (!hasLecturer) {
-          await tx.userRole.create({
-            data: { userId: u.id, roleId: lecturerRole.id, scopeType: 'GLOBAL' },
-          }).catch(() => {});
-        }
+    // Course leads must already hold ADMIN (Byte Craft's two-role model has
+    // no separate lecturer role to grant).
+    for (const u of validUsers) {
+      if (!u.roles.some((r) => r.role.key === 'ADMIN')) {
+        throw Errors.badRequest('INVALID_LEAD', 'Course leads must be administrator accounts.');
       }
     }
   }
 
   await tx.courseAssignment.deleteMany({
-    where: { courseId, sessionId: session.id, role: 'LECTURER' },
+    where: { courseId, sessionId: session.id, role: 'AUTHOR' },
   });
 
   if (ids.length) {
@@ -434,14 +430,14 @@ async function setLecturers(tx: Tx, courseId: string, userIds: string[]) {
         courseId,
         userId,
         sessionId: session.id,
-        role: 'LECTURER' as const,
+        role: 'AUTHOR' as const,
       })),
       skipDuplicates: true,
     });
   }
 }
 
-async function lecturersByCourse(courseIds: string[]) {
+async function leadsByCourse(courseIds: string[]) {
   let session = await prisma.academicSession.findFirst({
     where: { isCurrent: true },
     select: { id: true },
@@ -463,7 +459,7 @@ async function lecturersByCourse(courseIds: string[]) {
     where: {
       courseId: { in: courseIds },
       sessionId: session.id,
-      role: 'LECTURER',
+      role: 'AUTHOR',
     },
     select: {
       courseId: true,
@@ -524,10 +520,10 @@ const presentCourse = (
     level: number;
     defaultSemester: string;
     active: boolean;
-    departmentId: string;
-    department?: { id: string; code: string; name: string } | null;
+    moduleId: string;
+    module?: { id: string; code: string; name: string } | null;
   },
-  lecturers: { id: string; names: string }[],
+  leads: { id: string; names: string }[],
   studentCount = 0,
 ) => ({
   id: c.id,
@@ -537,16 +533,16 @@ const presentCourse = (
   level: c.level,
   semester: c.defaultSemester,
   active: c.active,
-  departmentId: c.departmentId,
-  department: c.department ? { id: c.department.id, code: c.department.code, name: c.department.name } : null,
-  lecturers,
+  moduleId: c.moduleId,
+  module: c.module ? { id: c.module.id, code: c.module.code, name: c.module.name } : null,
+  leads,
   studentCount,
 });
 
 export const listCourses = async (req: Request, res: Response) => {
   const q = z
     .object({
-      departmentId: z.preprocess(
+      moduleId: z.preprocess(
         (val) => (val === '' || val === null || val === undefined ? undefined : val),
         z.string().uuid().optional(),
       ),
@@ -558,7 +554,7 @@ export const listCourses = async (req: Request, res: Response) => {
 
   const courses = await prisma.course.findMany({
     where: {
-      departmentId: q.departmentId,
+      moduleId: q.moduleId,
       level: q.level,
       active: q.status ? q.status === 'active' : undefined,
       ...(q.search
@@ -571,36 +567,36 @@ export const listCourses = async (req: Request, res: Response) => {
         : {}),
     },
     include: {
-      department: { select: { id: true, code: true, name: true } },
+      module: { select: { id: true, code: true, name: true } },
     },
     orderBy: [{ level: 'asc' }, { code: 'asc' }],
     take: 500,
   });
 
   const courseIds = courses.map((c) => c.id);
-  const [lect, studentCounts] = await Promise.all([
-    lecturersByCourse(courseIds),
+  const [leads, studentCounts] = await Promise.all([
+    leadsByCourse(courseIds),
     studentCountByCourse(courseIds),
   ]);
   res.json({
-    data: courses.map((c) => presentCourse(c, lect.get(c.id) ?? [], studentCounts.get(c.id) ?? 0)),
+    data: courses.map((c) => presentCourse(c, leads.get(c.id) ?? [], studentCounts.get(c.id) ?? 0)),
   });
 };
 
 export const createCourse = async (req: Request, res: Response) => {
-  const { lecturerIds, ...data } = courseBody.parse(req.body);
-  const department = await prisma.department.findUnique({
-    where: { id: data.departmentId },
+  const { leadIds, ...data } = courseBody.parse(req.body);
+  const module = await prisma.module.findUnique({
+    where: { id: data.moduleId },
     select: { id: true, active: true },
   });
-  if (!department) throw Errors.notFound('Department');
-  if (!department.active) {
-    throw Errors.conflict('ARCHIVED', 'Restore this department before adding courses.');
+  if (!module) throw Errors.notFound('Module');
+  if (!module.active) {
+    throw Errors.conflict('ARCHIVED', 'Restore this module before adding courses.');
   }
 
   const actor = actorFrom(req, res);
 
-  const c = await orConflict('That course code already exists in this department.', () =>
+  const c = await orConflict('That course code already exists in this module.', () =>
     prisma.$transaction(async (tx) => {
       const created = await tx.course.create({
         data: {
@@ -610,12 +606,12 @@ export const createCourse = async (req: Request, res: Response) => {
           level: data.level,
           defaultSemester: data.defaultSemester,
           active: data.active,
-          department: {
-            connect: { id: data.departmentId },
+          module: {
+            connect: { id: data.moduleId },
           },
         },
       });
-      if (lecturerIds?.length) await setLecturers(tx, created.id, lecturerIds);
+      if (leadIds?.length) await setLeads(tx, created.id, leadIds);
       await writeAudit(tx, actor, {
         action: 'course.create',
         targetType: 'Course',
@@ -624,7 +620,7 @@ export const createCourse = async (req: Request, res: Response) => {
           code: created.code,
           title: created.title,
           level: created.level,
-          lecturerIds,
+          leadIds,
         },
       });
       return created;
@@ -632,35 +628,35 @@ export const createCourse = async (req: Request, res: Response) => {
   );
 
   res.status(201).json({
-    data: presentCourse(c, (await lecturersByCourse([c.id])).get(c.id) ?? [], 0),
+    data: presentCourse(c, (await leadsByCourse([c.id])).get(c.id) ?? [], 0),
   });
 };
 
 export const updateCourse = async (req: Request, res: Response) => {
   const id = uuidParam(req);
-  const { lecturerIds, ...data } = courseBody.partial().parse(req.body);
+  const { leadIds, ...data } = courseBody.partial().parse(req.body);
   const before = await prisma.course.findUnique({ where: { id } });
   if (!before) throw Errors.notFound('Course');
 
-  // Only a move to a different department needs the archived-parent check, so
-  // courses already sitting in an archived department can still be edited.
-  if (data.departmentId && data.departmentId !== before.departmentId) {
-    const department = await prisma.department.findUnique({
-      where: { id: data.departmentId },
+  // Only a move to a different module needs the archived-parent check, so
+  // courses already sitting in an archived module can still be edited.
+  if (data.moduleId && data.moduleId !== before.moduleId) {
+    const module = await prisma.module.findUnique({
+      where: { id: data.moduleId },
       select: { id: true, active: true },
     });
-    if (!department) throw Errors.notFound('Department');
-    if (!department.active) {
-      throw Errors.conflict('ARCHIVED', 'Restore this department before moving courses into it.');
+    if (!module) throw Errors.notFound('Module');
+    if (!module.active) {
+      throw Errors.conflict('ARCHIVED', 'Restore this module before moving courses into it.');
     }
   }
 
   const actor = actorFrom(req, res);
 
-  const c = await orConflict('That course code already exists in this department.', () =>
+  const c = await orConflict('That course code already exists in this module.', () =>
     prisma.$transaction(async (tx) => {
       const u = await tx.course.update({ where: { id }, data });
-      if (lecturerIds) await setLecturers(tx, id, lecturerIds);
+      if (leadIds) await setLeads(tx, id, leadIds);
       await writeAudit(tx, actor, {
         action: 'course.update',
         targetType: 'Course',
@@ -676,7 +672,7 @@ export const updateCourse = async (req: Request, res: Response) => {
           title: u.title,
           level: u.level,
           active: u.active,
-          lecturerIds,
+          leadIds,
         },
       });
       return u;
@@ -684,7 +680,7 @@ export const updateCourse = async (req: Request, res: Response) => {
   );
 
   res.json({
-    data: presentCourse(c, (await lecturersByCourse([c.id])).get(c.id) ?? [], (await studentCountByCourse([c.id])).get(c.id) ?? 0),
+    data: presentCourse(c, (await leadsByCourse([c.id])).get(c.id) ?? [], (await studentCountByCourse([c.id])).get(c.id) ?? 0),
   });
 };
 

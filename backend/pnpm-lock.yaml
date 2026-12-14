@@ -23,7 +23,7 @@ importers:
 
   apps/api:
     dependencies:
-      '@lasustech-cbt/db':
+      '@bytecraft/db':
         specifier: workspace:*
         version: link:../../packages/db
       bcryptjs:
@@ -112,7 +112,7 @@ importers:
 
   apps/worker:
     dependencies:
-      '@lasustech-cbt/db':
+      '@bytecraft/db':
         specifier: workspace:*
         version: link:../../packages/db
       bullmq:

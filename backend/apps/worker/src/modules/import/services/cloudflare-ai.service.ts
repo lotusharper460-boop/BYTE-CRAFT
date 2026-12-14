@@ -127,7 +127,7 @@ STRICT EXTRACTION, COUNT & FIDELITY RULES:
    - If an image belongs to an option, set mediaPlaceholder to that token.
    - CRITICAL: If [IMG_REF_X] is present, DO NOT generate an SVG diagram! The image already exists in the document.
 4. MATHEMATICAL FORMULAS & LATEX:
-   - For all mathematical variables, formulas, equations, fractions, square roots, matrices, limits, and chemical notations, use standard LaTeX enclosed in single dollar signs $...$ for inline (e.g. $y = 2x + 1$, $\\frac{a}{b}$, $\\sqrt{x^2 + y^2}$, $\\theta = 45^\\circ$) or double dollar signs $$...$$ for display equations. Set hasMath: true.
+   - For all mathematical variables, formulas, equations, fractions, square roots, candidatees, limits, and chemical notations, use standard LaTeX enclosed in single dollar signs $...$ for inline (e.g. $y = 2x + 1$, $\\frac{a}{b}$, $\\sqrt{x^2 + y^2}$, $\\theta = 45^\\circ$) or double dollar signs $$...$$ for display equations. Set hasMath: true.
 5. HIGH-QUALITY VECTOR DIAGRAM RENDERING (SVGs):
    - ONLY if NO external [IMG_REF_X] image exists AND the question explicitly relies on or describes an unseen visual diagram, chart, graph, or figure (such as a histogram, bar chart, line graph, coordinate plane, geometry figure, circuit schematic, physics diagram, or logic gate), generate and embed a professional, high-resolution, self-contained SVG diagram directly inside stemText immediately after the question prompt!
    - SVG TECHNICAL SPECIFICATIONS:

@@ -59,7 +59,7 @@ type UserWithRoles = {
 // Single typed place to turn Prisma's role join rows into RoleKey[].
 //
 // Only GLOBAL grants count as institutional authority. A row scoped to a
-// college, department or course is not a licence to enter the global portal —
+// track, module or course is not a licence to enter the global portal —
 // the database gatekeeper (app_set_roles) only ever writes GLOBAL grants, so
 // honouring a narrower one as global would be an over-grant.
 function extractRoles(u: UserWithRoles): RoleKey[] {
@@ -103,7 +103,7 @@ export class AuthService {
             },
           },
           {
-            matricNo: {
+            candidateCode: {
               equals: identifier,
               mode: 'insensitive',
             },
@@ -415,7 +415,7 @@ export class AuthService {
     return {
       ...toUser(user, roles),
       email: user.email,
-      matricNo: user.matricNo,
+      candidateCode: user.candidateCode,
       staffId: user.staffId,
     };
   }

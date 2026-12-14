@@ -13,7 +13,7 @@ import type { RoleKey } from '../modules/auth/tokens';
  *   * re-checks that the actor holds ADMIN in the database;
  *   * refuses self-role changes (no self-escalation);
  *   * refuses to remove the last active administrator;
- *   * accepts only ADMIN, LECTURER and STUDENT, GLOBAL scope;
+ *   * accepts only ADMIN and STUDENT, GLOBAL scope;
  *   * revokes every session of the target, so a new role takes effect at once;
  *   * writes an append-only row to `role_change_log`.
  *
