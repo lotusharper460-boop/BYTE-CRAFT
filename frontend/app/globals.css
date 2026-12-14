@@ -56,9 +56,10 @@
   --color-danger-ink: var(--color-danger-ink);
 }
 
-/* 2. Define the default (light) state in :root */
+/* 2. The default depth is deep navy; `.dark` (always on) and `.dark.navy`
+      refine it per scope. The card surface follows whichever depth is active. */
 :root {
-  --theme-white: #ffffff;
+  --theme-white: #101f49;
 }
 
 body {
@@ -69,22 +70,9 @@ body {
 
 html.dark,
 html.dark body {
-  background-color: #0B1220 !important;
-  color: #F8FAFC !important;
+  background-color: var(--color-gray-50) !important;
+  color: var(--color-gray-900) !important;
   color-scheme: dark;
-}
-
-/* Force Light Mode for Public Pages (legacy) */
-.force-light {
-  --theme-white: #ffffff !important;
-  --color-gray-50: #f9fafb !important;
-  --color-gray-100: #f3f4f6 !important;
-  --color-gray-200: #e5e7eb !important;
-  --color-gray-300: #d1d5db !important;
-  --color-gray-500: #6b7280 !important;
-  --color-gray-700: #374151 !important;
-  --color-gray-900: #111827 !important;
-  color-scheme: light !important;
 }
 
 /* ── Dark theme: the tokens that serve two roles ─────────────────────────────
@@ -97,7 +85,7 @@ html.dark body {
 /* `white` is pinned literal up in `@theme`, so every `text-white`,
    `hover:text-white`, `text-white/65` and `bg-white/10` is already correct in
    both themes. The one form that *must* follow the theme is the card surface. */
-.dark .bg-white { background-color: var(--theme-white); }
+.bg-white { background-color: var(--theme-white); }
 
 /* `hover:bg-white` and `focus:bg-white` are separate class names, so the rule
    above does not reach them — and each compiles to a literal white, since
@@ -105,8 +93,8 @@ html.dark body {
    exam stepper's upcoming tab, the appeals card, the question editor's option
    fields, the live console's search box), where the literal would flash a light
    panel under dark text. Point them at the same surface token. */
-.dark .hover\:bg-white:hover { background-color: var(--theme-white); }
-.dark .focus\:bg-white:focus { background-color: var(--theme-white); }
+.hover\:bg-white:hover { background-color: var(--theme-white); }
+.focus\:bg-white:focus { background-color: var(--theme-white); }
 
 /* slate is used the opposite way round from `white`: `bg-slate-900` is a
    deliberate dark surface (the live-invigilation console, dark hero tiles) while
@@ -116,11 +104,11 @@ html.dark body {
    `text-slate-NN/opacity` form exists anywhere in the codebase. Values follow the
    gray ramp, which is this app's text ramp. */
 .dark .text-slate-900,
-:where(.dark, .dark *) .text-slate-900 { color: #F8FAFC !important; }
+:where(.dark, .dark *) .text-slate-900 { color: #FFFDF7 !important; }
 .dark .text-slate-800,
-:where(.dark, .dark *) .text-slate-800 { color: #E2E8F0 !important; }
+:where(.dark, .dark *) .text-slate-800 { color: #EBE4D5 !important; }
 .dark .text-slate-700,
-:where(.dark, .dark *) .text-slate-700 { color: #CBD5E1 !important; }
+:where(.dark, .dark *) .text-slate-700 { color: #D8D1C0 !important; }
 .dark .text-slate-600,
 :where(.dark, .dark *) .text-slate-600 { color: #94A3B8 !important; }
 .dark .text-slate-500,
@@ -130,17 +118,17 @@ html.dark body {
 .dark .hover\:text-slate-900:hover,
 :where(.dark, .dark *) .hover\:text-slate-900:hover { color: #FFFFFF !important; }
 .dark .hover\:text-slate-800:hover,
-:where(.dark, .dark *) .hover\:text-slate-800:hover { color: #F8FAFC !important; }
+:where(.dark, .dark *) .hover\:text-slate-800:hover { color: #FFFDF7 !important; }
 .dark .hover\:text-slate-700:hover,
-:where(.dark, .dark *) .hover\:text-slate-700:hover { color: #E2E8F0 !important; }
+:where(.dark, .dark *) .hover\:text-slate-700:hover { color: #EBE4D5 !important; }
 
 /* Gray text utilities in dark mode — ensures crisp, readable text on all cards and surfaces */
 .dark .text-gray-900,
-:where(.dark, .dark *) .text-gray-900 { color: #F8FAFC !important; }
+:where(.dark, .dark *) .text-gray-900 { color: #FFFDF7 !important; }
 .dark .text-gray-800,
-:where(.dark, .dark *) .text-gray-800 { color: #E2E8F0 !important; }
+:where(.dark, .dark *) .text-gray-800 { color: #EBE4D5 !important; }
 .dark .text-gray-700,
-:where(.dark, .dark *) .text-gray-700 { color: #CBD5E1 !important; }
+:where(.dark, .dark *) .text-gray-700 { color: #D8D1C0 !important; }
 .dark .text-gray-600,
 :where(.dark, .dark *) .text-gray-600 { color: #94A3B8 !important; }
 .dark .text-gray-500,
@@ -148,107 +136,107 @@ html.dark body {
 .dark .hover\:text-gray-900:hover,
 :where(.dark, .dark *) .hover\:text-gray-900:hover { color: #FFFFFF !important; }
 .dark .hover\:text-gray-800:hover,
-:where(.dark, .dark *) .hover\:text-gray-800:hover { color: #F8FAFC !important; }
+:where(.dark, .dark *) .hover\:text-gray-800:hover { color: #FFFDF7 !important; }
 .dark .hover\:text-gray-700:hover,
-:where(.dark, .dark *) .hover\:text-gray-700:hover { color: #E2E8F0 !important; }
+:where(.dark, .dark *) .hover\:text-gray-700:hover { color: #EBE4D5 !important; }
 
 /* Literal black/near-black rescues */
 .dark .text-black,
 .dark .text-\[\#1B2330\],
 .dark .text-\[\#111827\],
 .dark .text-\[\#0f172a\] {
-  color: #F8FAFC !important;
+  color: #FFFDF7 !important;
 }
 
 /* Inverted utility rescues: components using Tailwind's standard dark: convention */
 .dark .dark\:text-gray-100,
 :where(.dark, .dark *) .dark\:text-gray-100 { color: #FFFFFF !important; }
 .dark .dark\:text-gray-200,
-:where(.dark, .dark *) .dark\:text-gray-200 { color: #F1F5F9 !important; }
+:where(.dark, .dark *) .dark\:text-gray-200 { color: #F5F0E6 !important; }
 .dark .dark\:text-gray-300,
-:where(.dark, .dark *) .dark\:text-gray-300 { color: #E2E8F0 !important; }
+:where(.dark, .dark *) .dark\:text-gray-300 { color: #EBE4D5 !important; }
 .dark .dark\:text-gray-400,
-:where(.dark, .dark *) .dark\:text-gray-400 { color: #CBD5E1 !important; }
+:where(.dark, .dark *) .dark\:text-gray-400 { color: #D8D1C0 !important; }
 
 .dark .dark\:text-slate-100,
 :where(.dark, .dark *) .dark\:text-slate-100 { color: #FFFFFF !important; }
 .dark .dark\:text-slate-200,
-:where(.dark, .dark *) .dark\:text-slate-200 { color: #F1F5F9 !important; }
+:where(.dark, .dark *) .dark\:text-slate-200 { color: #F5F0E6 !important; }
 .dark .dark\:text-slate-300,
-:where(.dark, .dark *) .dark\:text-slate-300 { color: #E2E8F0 !important; }
+:where(.dark, .dark *) .dark\:text-slate-300 { color: #EBE4D5 !important; }
 .dark .dark\:text-slate-400,
-:where(.dark, .dark *) .dark\:text-slate-400 { color: #CBD5E1 !important; }
+:where(.dark, .dark *) .dark\:text-slate-400 { color: #D8D1C0 !important; }
 
 .dark .dark\:bg-gray-800,
-:where(.dark, .dark *) .dark\:bg-gray-800 { background-color: #141C2E !important; }
+:where(.dark, .dark *) .dark\:bg-gray-800 { background-color: var(--theme-white) !important; }
 .dark .dark\:bg-gray-700,
-:where(.dark, .dark *) .dark\:bg-gray-700 { background-color: #1A2436 !important; }
+:where(.dark, .dark *) .dark\:bg-gray-700 { background-color: var(--color-gray-100) !important; }
 .dark .dark\:bg-gray-900,
-:where(.dark, .dark *) .dark\:bg-gray-900 { background-color: #0B1220 !important; }
+:where(.dark, .dark *) .dark\:bg-gray-900 { background-color: var(--color-gray-50) !important; }
 
 .dark .dark\:bg-slate-900,
-:where(.dark, .dark *) .dark\:bg-slate-900 { background-color: #141C2E !important; }
+:where(.dark, .dark *) .dark\:bg-slate-900 { background-color: var(--theme-white) !important; }
 .dark .dark\:bg-slate-950,
-:where(.dark, .dark *) .dark\:bg-slate-950 { background-color: #0B1220 !important; }
+:where(.dark, .dark *) .dark\:bg-slate-950 { background-color: var(--color-gray-50) !important; }
 .dark .dark\:bg-slate-800,
-:where(.dark, .dark *) .dark\:bg-slate-800 { background-color: #1A2436 !important; }
+:where(.dark, .dark *) .dark\:bg-slate-800 { background-color: var(--color-gray-100) !important; }
 
 .dark .dark\:border-gray-700,
-:where(.dark, .dark *) .dark\:border-gray-700 { border-color: #263349 !important; }
+:where(.dark, .dark *) .dark\:border-gray-700 { border-color: var(--color-gray-200) !important; }
 /* Inverted Dark Utility Rescues:
    When components specify raw `dark:bg-gray-800` or `dark:text-slate-100`,
    Tailwind reads the inverted token ramp (where gray-800 is light and gray-100 is dark).
    These rules normalize those utilities to genuine dark surfaces and light readable text. */
 .dark .dark\:border-gray-800,
-:where(.dark, .dark *) .dark\:border-gray-800 { border-color: #1E293B !important; }
+:where(.dark, .dark *) .dark\:border-gray-800 { border-color: var(--color-gray-200) !important; }
 .dark .dark\:border-gray-700,
-:where(.dark, .dark *) .dark\:border-gray-700 { border-color: #263349 !important; }
+:where(.dark, .dark *) .dark\:border-gray-700 { border-color: var(--color-gray-200) !important; }
 .dark .dark\:border-gray-600,
-:where(.dark, .dark *) .dark\:border-gray-600 { border-color: #38465F !important; }
+:where(.dark, .dark *) .dark\:border-gray-600 { border-color: var(--color-gray-300) !important; }
 
 .dark .dark\:border-slate-800,
-:where(.dark, .dark *) .dark\:border-slate-800 { border-color: #263349 !important; }
+:where(.dark, .dark *) .dark\:border-slate-800 { border-color: var(--color-gray-200) !important; }
 .dark .dark\:border-slate-700,
-:where(.dark, .dark *) .dark\:border-slate-700 { border-color: #38465F !important; }
+:where(.dark, .dark *) .dark\:border-slate-700 { border-color: var(--color-gray-300) !important; }
 .dark .dark\:border-slate-600,
-:where(.dark, .dark *) .dark\:border-slate-600 { border-color: #38465F !important; }
+:where(.dark, .dark *) .dark\:border-slate-600 { border-color: var(--color-gray-300) !important; }
 
 .dark .dark\:bg-gray-800,
 :where(.dark, .dark *) .dark\:bg-gray-800,
 .dark .dark\:bg-gray-850,
 :where(.dark, .dark *) .dark\:bg-gray-850,
 .dark .dark\:bg-slate-800,
-:where(.dark, .dark *) .dark\:bg-slate-800 { background-color: #141C2E !important; }
+:where(.dark, .dark *) .dark\:bg-slate-800 { background-color: var(--theme-white) !important; }
 
 .dark .dark\:bg-gray-900,
 :where(.dark, .dark *) .dark\:bg-gray-900,
 .dark .dark\:bg-slate-900,
-:where(.dark, .dark *) .dark\:bg-slate-900 { background-color: #0A1020 !important; }
+:where(.dark, .dark *) .dark\:bg-slate-900 { background-color: var(--color-gray-50) !important; }
 
 .dark .dark\:bg-gray-950,
 :where(.dark, .dark *) .dark\:bg-gray-950,
 .dark .dark\:bg-slate-950,
-:where(.dark, .dark *) .dark\:bg-slate-950 { background-color: #070C16 !important; }
+:where(.dark, .dark *) .dark\:bg-slate-950 { background-color: var(--color-gray-50) !important; }
 
 .dark .dark\:bg-gray-700,
 :where(.dark, .dark *) .dark\:bg-gray-700,
 .dark .dark\:bg-slate-700,
-:where(.dark, .dark *) .dark\:bg-slate-700 { background-color: #1A2436 !important; }
+:where(.dark, .dark *) .dark\:bg-slate-700 { background-color: var(--color-gray-100) !important; }
 
 .dark .dark\:text-gray-100,
 :where(.dark, .dark *) .dark\:text-gray-100,
 .dark .dark\:text-slate-100,
-:where(.dark, .dark *) .dark\:text-slate-100 { color: #F8FAFC !important; }
+:where(.dark, .dark *) .dark\:text-slate-100 { color: #FFFDF7 !important; }
 
 .dark .dark\:text-gray-200,
 :where(.dark, .dark *) .dark\:text-gray-200,
 .dark .dark\:text-slate-200,
-:where(.dark, .dark *) .dark\:text-slate-200 { color: #E2E8F0 !important; }
+:where(.dark, .dark *) .dark\:text-slate-200 { color: #EBE4D5 !important; }
 
 .dark .dark\:text-gray-300,
 :where(.dark, .dark *) .dark\:text-gray-300,
 .dark .dark\:text-slate-300,
-:where(.dark, .dark *) .dark\:text-slate-300 { color: #CBD5E1 !important; }
+:where(.dark, .dark *) .dark\:text-slate-300 { color: #D8D1C0 !important; }
 
 .dark .dark\:text-gray-400,
 :where(.dark, .dark *) .dark\:text-gray-400,
@@ -256,7 +244,7 @@ html.dark body {
 :where(.dark, .dark *) .dark\:text-slate-400 { color: #94A3B8 !important; }
 
 .dark .dark\:text-gray-600,
-:where(.dark, .dark *) .dark\:text-gray-600 { color: #CBD5E1 !important; }
+:where(.dark, .dark *) .dark\:text-gray-600 { color: #D8D1C0 !important; }
 
 /* blue-900/950 are large dark-navy surfaces (the lecturer's save bar) *and*
    small dark-on-light text (tab labels, notification headings). Surfaces read
@@ -270,7 +258,7 @@ html.dark body {
 
 /* blue-600 is a button fill (stays) and an icon/link colour (must lift).
    7.86:1 on a card, 8.66:1 on the page — both AAA. */
-.dark .text-blue-600 { color: #7FB2FF; }
+.dark .text-blue-600 { color: #7DD3FC; }
 
 /* blue-100 is sidebar text (stays light) and the active-tab pill (goes dark). */
 .dark .bg-blue-100 { background-color: #17253F; }
@@ -291,49 +279,49 @@ html.dark body {
 
 /* gray-700 is body text (light in dark mode) but is also the toast's border,
    and gray-900 is the toast's fill. Both need to stay dark. */
-.dark .bg-gray-900 { background-color: #0A1020; }
-.dark .border-gray-700 { border-color: #38465F; }
-.dark .bg-gray-300 { background-color: #38465F; }
+.dark .bg-gray-900 { background-color: var(--color-gray-50); }
+.dark .border-gray-700 { border-color: #2C4272; }
+.dark .bg-gray-300 { background-color: #2C4272; }
 
 /* gray-700 has a *third* role beyond body text and the toast border: a solid
    fill behind white text — the Badge `gray-solid` variant and the invigilation
    console's scope toggle. The token flips it to #C7D0E0 for the text role, which
    would paint white on near-white, so the fill is restored here. Same value as
    bg-gray-300 above, where the surface needed exactly this treatment. */
-.dark .bg-gray-700 { background-color: #38465F; }
+.dark .bg-gray-700 { background-color: #2C4272; }
 
-/* Tables in Dark Mode */
+/* Tables — token-driven so both depths follow the active palette */
 .dark table thead tr,
 .dark table thead th {
-  background-color: #141C2E !important;
-  color: #F8FAFC !important;
-  border-color: #263349 !important;
+  background-color: var(--theme-white) !important;
+  color: var(--color-gray-900) !important;
+  border-color: var(--color-gray-200) !important;
 }
 .dark table tbody tr {
-  border-color: #1E293B !important;
+  border-color: var(--color-gray-200) !important;
 }
 .dark table tbody tr:hover {
-  background-color: #1A2436 !important;
+  background-color: var(--color-gray-100) !important;
 }
 .dark table tbody td {
-  color: #CBD5E1;
+  color: var(--color-gray-700);
 }
 
-/* Form Inputs, Native Selects & Dropdowns in Dark Mode */
+/* Form Inputs, Native Selects & Dropdowns — token-driven, sunken field */
 .dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 .dark select,
 .dark textarea {
-  background-color: #141C2E !important;
-  border-color: #2E3E56 !important;
-  color: #F8FAFC !important;
+  background-color: var(--theme-white) !important;
+  border-color: var(--color-gray-200) !important;
+  color: var(--color-gray-900) !important;
 }
 .dark select option {
-  background-color: #141C2E !important;
-  color: #F8FAFC !important;
+  background-color: var(--theme-white) !important;
+  color: var(--color-gray-900) !important;
 }
 .dark input::placeholder,
 .dark textarea::placeholder {
-  color: #64748B !important;
+  color: var(--color-gray-500) !important;
 }
 
 /* Modals & Dialog Boxes */
@@ -341,42 +329,42 @@ html.dark body {
 .dark [aria-modal="true"],
 .dark .modal,
 .dark .fixed .bg-white {
-  background-color: #141C2E !important;
-  border-color: #263349 !important;
-  color: #F8FAFC !important;
+  background-color: var(--theme-white) !important;
+  border-color: var(--color-gray-200) !important;
+  color: var(--color-gray-900) !important;
 }
 
 .dark [data-modal-footer],
 .dark .modal-footer {
-  background-color: #141C2E !important;
-  border-top-color: #263349 !important;
+  background-color: var(--theme-white) !important;
+  border-top-color: var(--color-gray-200) !important;
 }
 
 .dark [role="dialog"] table thead tr,
 .dark [role="dialog"] table thead th {
-  background-color: #1A2436 !important;
-  color: #F8FAFC !important;
-  border-color: #263349 !important;
+  background-color: var(--color-gray-100) !important;
+  color: var(--color-gray-900) !important;
+  border-color: var(--color-gray-200) !important;
 }
 
 .dark [role="dialog"] table tbody tr {
-  border-color: #1E293B !important;
+  border-color: var(--color-gray-200) !important;
 }
 
 .dark [role="dialog"] table tbody td {
-  color: #CBD5E1 !important;
-  border-color: #263349 !important;
+  color: var(--color-gray-700) !important;
+  border-color: var(--color-gray-200) !important;
 }
 
 .dark [role="dialog"] code {
-  background-color: #1A2436 !important;
-  border-color: #263349 !important;
-  color: #7FB2FF !important;
+  background-color: var(--color-gray-100) !important;
+  border-color: var(--color-gray-200) !important;
+  color: var(--color-blue-300) !important;
 }
 
 /* Recharts Dark Theme Contrast */
 .dark .recharts-cartesian-grid line {
-  stroke: #263349 !important;
+  stroke: #1B2B52 !important;
 }
 .dark .recharts-text {
   fill: #8A99B3 !important;
@@ -432,7 +420,7 @@ html.dark body {
 .dark .text-violet-800 { color: #DDD6FE !important; }
 .dark .text-violet-900 { color: #EDE9FE !important; }
 
-.dark .text-slate-950 { color: #F8FAFC !important; }
+.dark .text-slate-950 { color: #FFFDF7 !important; }
 
 .dark .text-orange-800 { color: #FDBA74; }
 
@@ -442,15 +430,15 @@ html.dark body {
 
 /* gray-300 stays a *border* in the remapped ramp, but it is also body text on
    permanently dark surfaces — the audit-log terminal rows and the settings
-   toast — where the ramp's #38465F lands at roughly 1.7:1 against bg-slate-900.
+   toast — where the ramp's #2C4272 lands at roughly 1.7:1 against bg-slate-900.
    Restore the light-mode value for the text role. */
-.dark .text-gray-300 { color: #C9CFD8; }
+.dark .text-gray-300 { color: #D6CFBE; }
 
 /* gray-100's only *text* role is the import page's CSV sample, which pins its own
-   `bg-gray-900` panel in both themes. The ramp flips gray-100 to #1A2436 for its
-   surface role, which inside that #0A1020 panel is unreadable; the text role
+   `bg-gray-900` panel in both themes. The ramp flips gray-100 to #111B38 for its
+   surface role, which inside that #070C1A panel is unreadable; the text role
    comes back here. */
-.dark .text-gray-100 { color: #E6EDF7; }
+.dark .text-gray-100 { color: #F1ECE0; }
 
 /* The hover / group-hover forms of the ink shades above. Tailwind emits
    `group-hover:x` as `.group-hover\:x:is(:where(.group):hover *)`; writing the
@@ -624,15 +612,15 @@ table tbody tr:hover,
 /* 3. Modal Surfaces, Footers & Dialogs: Colorless, Seamless, No Ash */
 [role="dialog"],
 .fixed.inset-0 > div[class*="bg-white"] {
-  background-color: #ffffff;
-  color: #0F172A;
+  background-color: var(--theme-white);
+  color: var(--color-gray-900);
 }
 
 .dark [role="dialog"],
 .dark .fixed.inset-0 > div[class*="bg-white"] {
-  background-color: #141C2E !important;
-  color: #F8FAFC !important;
-  border-color: #263349 !important;
+  background-color: var(--theme-white) !important;
+  color: var(--color-gray-900) !important;
+  border-color: var(--color-gray-200) !important;
 }
 
 [data-modal-footer],
@@ -648,7 +636,7 @@ table tbody tr:hover,
 .dark .fixed.inset-0 [data-modal-footer],
 .dark .fixed.inset-0 .modal-footer {
   background-color: transparent !important;
-  border-top-color: #263349 !important;
+  border-top-color: var(--color-gray-200) !important;
 }
 
 /* Modal ash strips inside headers/footers purged to transparent */
@@ -679,26 +667,26 @@ table tbody tr:hover,
 .dark [role="dialog"] *[class*="bg-gray-50"],
 .dark [role="dialog"] *[class*="bg-slate-50"] {
   background-color: rgba(255, 255, 255, 0.03) !important;
-  border-color: #263349 !important;
+  border-color: var(--color-gray-200) !important;
 }
 
 /* 4. Modal Interactive Elements: Colorless Hint on Hover with Max Contrast */
 [role="dialog"] button:hover:not(.bg-blue-600):not(.bg-danger):not(.bg-emerald-600):not(.bg-rose-600):not([class*="bg-blue-"]):not([class*="bg-danger-"]):not([class*="bg-emerald-"]):not([class*="bg-amber-"]),
 .fixed.inset-0 button:hover:not(.bg-blue-600):not(.bg-danger):not(.bg-emerald-600):not(.bg-rose-600):not([class*="bg-blue-"]):not([class*="bg-danger-"]):not([class*="bg-emerald-"]):not([class*="bg-amber-"]) {
-  background-color: rgba(0, 0, 0, 0.04) !important;
-  color: #0F172A !important;
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  color: var(--color-gray-900) !important;
 }
 
 .dark [role="dialog"] button:hover:not(.bg-blue-600):not(.bg-danger):not(.bg-emerald-600):not(.bg-rose-600):not([class*="bg-blue-"]):not([class*="bg-danger-"]):not([class*="bg-emerald-"]):not([class*="bg-amber-"]),
 .dark .fixed.inset-0 button:hover:not(.bg-blue-600):not(.bg-danger):not(.bg-emerald-600):not(.bg-rose-600):not([class*="bg-blue-"]):not([class*="bg-danger-"]):not([class*="bg-emerald-"]):not([class*="bg-amber-"]) {
   background-color: rgba(255, 255, 255, 0.06) !important;
-  color: #FFFFFF !important;
+  color: var(--color-gray-900) !important;
 }
 
 /* 5. Select dropdowns contrast guarantee */
 .dark select option {
-  background-color: #141C2E !important;
-  color: #F8FAFC !important;
+  background-color: var(--theme-white) !important;
+  color: var(--color-gray-900) !important;
 }
 
 /* 6. Text contrast preservation on hovered rows and cards */
@@ -708,5 +696,85 @@ table tbody tr:hover td,
 }
 .dark table tbody tr:hover td,
 .dark [role="row"]:hover [role="cell"] {
-  color: #F8FAFC;
+  color: #FFFDF7;
+}
+
+
+/* ============================================================================
+   BYTE CRAFT — CYBER SKEUOMORPHISM
+   ----------------------------------------------------------------------------
+   Physical depth on top of the token palette: a gridded navy/black backdrop,
+   top-lit bevels on panels, glossy pressable buttons, sunken form fields and
+   a cyan focus glow. All unlayered so it wins over Tailwind's utility layer
+   without touching a single component.
+   ============================================================================ */
+
+/* 1. Backdrop: layered radial neon spill over a faint circuit grid. */
+body {
+  background-image:
+    radial-gradient(1100px 520px at 85% -8%, rgba(44, 107, 245, 0.22), transparent 62%),
+    radial-gradient(760px 420px at -8% 28%, rgba(56, 189, 248, 0.10), transparent 58%),
+    repeating-linear-gradient(0deg, rgba(165, 201, 255, 0.035) 0 1px, transparent 1px 56px),
+    repeating-linear-gradient(90deg, rgba(165, 201, 255, 0.035) 0 1px, transparent 1px 56px);
+  background-attachment: fixed;
+}
+
+/* 2. Panels: top-lit bevel + deep lift (replaces the flat utility shadow on
+      every card-like surface — the whole point of the skeuomorphic pass). */
+.bg-white {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.30),
+    0 1px 3px rgba(0, 0, 0, 0.38),
+    0 10px 24px rgba(0, 0, 0, 0.24);
+}
+
+/* 3. Buttons: glossy top-lit face and a tactile press. */
+button.bg-blue-600,
+a.bg-blue-600,
+button.bg-emerald-600,
+a.bg-emerald-600,
+button.bg-rose-600,
+a.bg-rose-600,
+button.bg-danger,
+a.bg-danger,
+button.bg-amber-600,
+a.bg-amber-600 {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.18),
+    rgba(255, 255, 255, 0.02) 55%,
+    rgba(0, 0, 0, 0.16)
+  );
+}
+
+button:not(:disabled):active,
+[role="button"]:not([aria-disabled="true"]):active {
+  transform: translateY(1px);
+}
+
+/* 4. Fields: sunken well with a cyan glow on focus (replaces the utility
+      ring — same footprint, plus neon spill). */
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.dark select,
+.dark textarea {
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.38),
+    inset 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+.dark input:focus-visible,
+.dark select:focus-visible,
+.dark textarea:focus-visible {
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.30),
+    0 0 0 3px rgba(56, 189, 248, 0.35),
+    0 0 16px rgba(56, 189, 248, 0.35);
+  border-color: #38bdf8;
+}
+
+/* 5. Neon selection + caret accent. */
+::selection {
+  background: rgba(56, 189, 248, 0.35);
+  color: #fffdf7;
 }

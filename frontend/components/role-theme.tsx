@@ -112,15 +112,12 @@ export function RoleThemeProvider({
     const initialTheme = readStoredTheme(keys);
     setThemeState(initialTheme);
 
-    // Synchronize HTML element class and color-scheme
+    // The shell is always dark (cyberpunk identity); `.navy` selects the
+      // lighter deep-navy depth, and its absence the space-black depth.
     if (typeof document !== "undefined") {
-      if (initialTheme === "dark") {
-        document.documentElement.classList.add("dark");
-        document.documentElement.style.colorScheme = "dark";
-      } else {
-        document.documentElement.classList.remove("dark");
-        document.documentElement.style.colorScheme = "light";
-      }
+      document.documentElement.classList.add("dark");
+      document.documentElement.classList.toggle("navy", initialTheme === "light");
+      document.documentElement.style.colorScheme = "dark";
     }
 
     // When the same scope is open in another tab — the student portal beside the
@@ -130,13 +127,9 @@ export function RoleThemeProvider({
       const nextTheme = readStoredTheme(keys);
       setThemeState(nextTheme);
       if (typeof document !== "undefined") {
-        if (nextTheme === "dark") {
-          document.documentElement.classList.add("dark");
-          document.documentElement.style.colorScheme = "dark";
-        } else {
-          document.documentElement.classList.remove("dark");
-          document.documentElement.style.colorScheme = "light";
-        }
+        document.documentElement.classList.add("dark");
+        document.documentElement.classList.toggle("navy", nextTheme === "light");
+        document.documentElement.style.colorScheme = "dark";
       }
     };
     window.addEventListener("storage", onStorage);
@@ -147,13 +140,9 @@ export function RoleThemeProvider({
     (next: RoleTheme) => {
       setThemeState(next);
       if (typeof document !== "undefined") {
-        if (next === "dark") {
-          document.documentElement.classList.add("dark");
-          document.documentElement.style.colorScheme = "dark";
-        } else {
-          document.documentElement.classList.remove("dark");
-          document.documentElement.style.colorScheme = "light";
-        }
+        document.documentElement.classList.add("dark");
+        document.documentElement.classList.toggle("navy", next === "light");
+        document.documentElement.style.colorScheme = "dark";
       }
       try {
         window.localStorage.setItem(keys[0], next);
@@ -173,7 +162,7 @@ export function RoleThemeProvider({
         data-role-theme={role}
         data-theme-scope={scope}
         suppressHydrationWarning
-        className={cn(className ?? "contents", theme === "dark" && "dark")}
+        className={cn(className ?? "contents", "dark", theme === "light" && "navy")}
       >
         {children}
       </div>

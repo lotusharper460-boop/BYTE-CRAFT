@@ -1,9 +1,9 @@
 # Byte Craft CBT
 
-A strictly computer-based-testing platform for **Byte Craft**, an
-embedded-systems training organisation. Administrators author questions,
-moderate exam papers, schedule sittings and invigilate; candidates sit exams
-online or in the hall and get released results with appeals.
+**Byte Craft** is a strictly computer-based-testing (CBT) platform.
+Administrators author questions, moderate exam papers, schedule sittings and
+invigilate; candidates sit exams online or in the hall and get released
+results with appeals.
 
 This repository is a conversion of the original LASUSTECH university CBT
 monorepo: two roles only (**Administrator** and **Student**), no live video

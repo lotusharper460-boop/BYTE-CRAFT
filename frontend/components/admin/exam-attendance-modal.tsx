@@ -213,7 +213,7 @@ export function ExamAttendanceModal({ sittingId, onClose }: ExamAttendanceModalP
                   />
                   <div>
                     <h1 className="text-xl font-black uppercase tracking-tight text-gray-900">
-                      Byte Craft Embedded Systems Training
+                      Byte Craft
                     </h1>
                     <p className="text-xs font-semibold uppercase tracking-wider text-gray-700">
                       Ikorodu, Lagos State, Nigeria • Directorate of Academic Affairs & ICT

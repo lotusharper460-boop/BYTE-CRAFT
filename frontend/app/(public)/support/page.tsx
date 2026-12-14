@@ -208,7 +208,7 @@ export default function SupportPage() {
               Official Examination Helpdesk & Technical Support
             </h1>
             <p className="text-sm text-blue-100 leading-relaxed">
-              Responsible for the administration, security, timetable scheduling, and candidate assistance for all Computer Based Tests at Byte Craft Embedded Systems Training.
+              Responsible for the administration, security, timetable scheduling, and candidate assistance for all Computer Based Tests at Byte Craft.
             </p>
           </div>
         </div>
@@ -684,7 +684,7 @@ export default function SupportPage() {
       {/* Footer */}
       <footer className="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-6">
         <div className="max-w-6xl mx-auto px-4 text-center text-xs text-slate-500 dark:text-slate-400">
-          Byte Craft CBT Support Desk &copy; {new Date().getFullYear()} Byte Craft Embedded Systems Training. All rights reserved.
+          Byte Craft CBT Support Desk &copy; {new Date().getFullYear()} Byte Craft. All rights reserved.
         </div>
       </footer>
     </div>

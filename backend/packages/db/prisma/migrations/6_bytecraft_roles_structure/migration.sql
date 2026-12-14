@@ -1,9 +1,9 @@
 -- =========================================================================
 -- 6_bytecraft_roles_structure
 --
--- Byte Craft (strictly-CBT platform for an embedded-systems training
--- organisation): two roles everywhere, structure renamed to the training
--- domain, and webcam proctoring removed (text-based proctoring stays).
+-- Byte Craft (a strictly computer-based-testing platform): two roles
+-- everywhere, structure renamed to the training domain, and webcam
+-- proctoring removed (text-based proctoring stays).
 --
 -- 1. app_set_roles(): re-created with the two-role allow-list.
 -- 2. Retired roles (LECTURER and earlier leftovers) removed from grants.

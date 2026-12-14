@@ -160,7 +160,7 @@ export default function StudentResultsPage() {
             Examination Results
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Official semester assessment records for Byte Craft Embedded Systems Training
+            Official semester assessment records for Byte Craft
           </p>
         </div>
 

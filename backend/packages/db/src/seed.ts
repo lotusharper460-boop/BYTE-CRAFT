@@ -104,92 +104,113 @@ const SECOND = 'SECOND' as const;
 
 const STRUCTURE: SeedTrack[] = [
   {
-    code: 'EMB',
-    name: 'Embedded Systems Engineering',
+    code: 'SCI',
+    name: 'Sciences',
     lead: 'Dr. Elena Marchetti',
     modules: [
       {
-        code: 'FW',
-        name: 'Embedded Firmware',
+        code: 'PHY',
+        name: 'Physics',
         head: 'Dr. Elena Marchetti',
         programmes: [
-          { code: 'EFE', name: 'Diploma in Embedded Firmware Engineering', award: 'Dip. EFE', durationYears: 2 },
+          { code: 'DPH', name: 'Diploma in Physical Sciences', award: 'Dip. PSc', durationYears: 2 },
         ],
         courses: [
-          { code: 'EMB 101', title: 'Introduction to Embedded Systems', level: 100, sem: FIRST, active: true },
-          { code: 'EMB 102', title: 'C Programming for Microcontrollers', level: 100, sem: SECOND, active: true },
-          { code: 'EMB 201', title: 'Real-Time Operating Systems Fundamentals', level: 200, sem: FIRST, active: true },
-          { code: 'EMB 202', title: 'Device Drivers and Hardware Abstraction', level: 200, sem: SECOND, active: true },
-          { code: 'EMB 301', title: 'Firmware Debugging and Tooling', level: 300, sem: FIRST, active: true },
+          { code: 'PHY 101', title: 'General Physics I', level: 100, sem: FIRST, active: true },
+          { code: 'PHY 102', title: 'General Physics II', level: 100, sem: SECOND, active: true },
+          { code: 'PHY 201', title: 'Mechanics and Heat', level: 200, sem: FIRST, active: true },
+          { code: 'PHY 202', title: 'Electricity and Magnetism', level: 200, sem: SECOND, active: true },
         ],
       },
       {
-        code: 'HD',
-        name: 'Hardware and PCB Design',
-        head: 'Ing. Tobias Ferreira',
-        programmes: [
-          { code: 'EHD', name: 'Diploma in Embedded Hardware Design', award: 'Dip. EHD', durationYears: 2 },
-        ],
-        courses: [
-          { code: 'EMB 110', title: 'Digital Logic and Computer Architecture', level: 100, sem: FIRST, active: true },
-          { code: 'EMB 111', title: 'Circuit Analysis for Embedded Engineers', level: 100, sem: SECOND, active: true },
-          { code: 'EMB 210', title: 'Schematic Capture and PCB Layout', level: 200, sem: FIRST, active: true },
-          { code: 'EMB 211', title: 'Power Electronics for Portable Devices', level: 200, sem: SECOND, active: true },
-          { code: 'EMB 310', title: 'Sensor and Actuator Interfaces', level: 300, sem: FIRST, active: true },
-        ],
-      },
-    ],
-  },
-  {
-    code: 'IOT',
-    name: 'Connected Systems and Edge AI',
-    lead: 'Dr. Amara Osei',
-    modules: [
-      {
-        code: 'CS',
-        name: 'Connected Systems',
+        code: 'CHE',
+        name: 'Chemistry',
         head: 'Dr. Amara Osei',
         programmes: [
-          { code: 'IOT', name: 'Advanced Certificate in IoT Systems', award: 'Adv. Cert. IoT', durationYears: 1 },
+          { code: 'DCH', name: 'Diploma in Chemical Sciences', award: 'Dip. CSc', durationYears: 2 },
         ],
         courses: [
-          { code: 'IOT 101', title: 'Networking Foundations for IoT', level: 100, sem: FIRST, active: true },
-          { code: 'IOT 102', title: 'MQTT, CoAP and Edge Protocols', level: 100, sem: SECOND, active: true },
-          { code: 'IOT 201', title: 'Edge AI with TensorFlow Lite', level: 200, sem: FIRST, active: true },
-          { code: 'IOT 202', title: 'Security for Connected Devices', level: 200, sem: SECOND, active: true },
+          { code: 'CHM 101', title: 'Practical Chemistry I', level: 100, sem: FIRST, active: true },
+          { code: 'CHM 102', title: 'Chemical Principles', level: 100, sem: SECOND, active: true },
+          { code: 'CHM 201', title: 'Organic Chemistry I', level: 200, sem: FIRST, active: true },
         ],
       },
       {
-        code: 'EL',
-        name: 'Embedded Linux',
-        head: 'Pieter van Dijk',
+        code: 'BIO',
+        name: 'Biology',
+        head: 'Dr. Laila Hassan',
         programmes: [
-          { code: 'ELX', name: 'Professional Certificate in Embedded Linux', award: 'Prof. Cert. ELX', durationYears: 1 },
+          { code: 'DBI', name: 'Diploma in Biological Sciences', award: 'Dip. BSc', durationYears: 2 },
         ],
         courses: [
-          { code: 'LIN 101', title: 'Linux System Basics for Embedded Engineers', level: 100, sem: FIRST, active: true },
-          { code: 'LIN 201', title: 'Buildroot and Yocto Essentials', level: 200, sem: FIRST, active: true },
-          { code: 'LIN 202', title: 'Device Tree and Kernel Porting', level: 200, sem: SECOND, active: true },
+          { code: 'BIO 101', title: 'Cell Biology and Genetics', level: 100, sem: FIRST, active: true },
+          { code: 'BIO 102', title: 'Human Physiology', level: 100, sem: SECOND, active: true },
+          { code: 'BIO 201', title: 'Ecology and Evolution', level: 200, sem: FIRST, active: true },
         ],
       },
     ],
   },
   {
-    code: 'TST',
-    name: 'Embedded Quality and Test',
+    code: 'HUM',
+    name: 'Humanities and Social Sciences',
     lead: 'Sofia Lindqvist',
     modules: [
       {
-        code: 'QT',
-        name: 'Verification and Test',
+        code: 'ENG',
+        name: 'English and Communication',
         head: 'Sofia Lindqvist',
         programmes: [
-          { code: 'ETA', name: 'Certificate in Embedded Test Automation', award: 'Cert. ETA', durationYears: 1 },
+          { code: 'DEN', name: 'Diploma in Communication Studies', award: 'Dip. CS', durationYears: 2 },
         ],
         courses: [
-          { code: 'QAT 101', title: 'Test Strategy for Firmware Products', level: 100, sem: FIRST, active: true },
-          { code: 'QAT 201', title: 'Hardware-in-the-Loop Test Rigs and CI', level: 200, sem: FIRST, active: true },
-          { code: 'QAT 202', title: 'Static Analysis and MISRA Compliance', level: 200, sem: SECOND, active: true },
+          { code: 'ENG 101', title: 'Grammar and Composition', level: 100, sem: FIRST, active: true },
+          { code: 'ENG 102', title: 'Literature in English', level: 100, sem: SECOND, active: true },
+          { code: 'ENG 201', title: 'Oral Communication', level: 200, sem: FIRST, active: true },
+        ],
+      },
+      {
+        code: 'SSC',
+        name: 'Social Sciences',
+        head: 'Kwame Adeyemi',
+        programmes: [
+          { code: 'DSS', name: 'Diploma in Social Studies', award: 'Dip. SS', durationYears: 2 },
+        ],
+        courses: [
+          { code: 'GOV 101', title: 'Government and Public Administration', level: 100, sem: FIRST, active: true },
+          { code: 'ECO 101', title: 'Principles of Economics', level: 100, sem: SECOND, active: true },
+          { code: 'HIS 101', title: 'General History', level: 200, sem: FIRST, active: true },
+        ],
+      },
+    ],
+  },
+  {
+    code: 'COM',
+    name: 'Commercial Studies',
+    lead: 'Marta Kowalski',
+    modules: [
+      {
+        code: 'ACC',
+        name: 'Accounting',
+        head: 'Marta Kowalski',
+        programmes: [
+          { code: 'DAC', name: 'Diploma in Accounting', award: 'Dip. Acct', durationYears: 2 },
+        ],
+        courses: [
+          { code: 'ACC 101', title: 'Financial Accounting I', level: 100, sem: FIRST, active: true },
+          { code: 'ACC 102', title: 'Cost Accounting', level: 100, sem: SECOND, active: true },
+          { code: 'ACC 201', title: 'Company Accounts', level: 200, sem: FIRST, active: true },
+        ],
+      },
+      {
+        code: 'BUS',
+        name: 'Business Administration',
+        head: 'Kwame Adeyemi',
+        programmes: [
+          { code: 'DBA', name: 'Diploma in Business Administration', award: 'Dip. BA', durationYears: 2 },
+        ],
+        courses: [
+          { code: 'BUS 101', title: 'Principles of Management', level: 100, sem: FIRST, active: true },
+          { code: 'BUS 102', title: 'Business Law', level: 100, sem: SECOND, active: true },
         ],
       },
     ],
@@ -494,7 +515,7 @@ async function seedCourseAssignments(
 /** Gives the demo student a programme and a timetable so the portal is not empty. */
 async function seedStudent(studentId: string, sessionId: string, courseIds: Map<string, string>) {
   const programme = await prisma.programme.findFirst({
-    where: { code: 'EFE', module: { code: 'FW' } },
+    where: { code: 'DBI', module: { code: 'BIO' } },
     select: { id: true },
   });
   if (!programme) return;
@@ -508,7 +529,7 @@ async function seedStudent(studentId: string, sessionId: string, courseIds: Map<
 
   let enrolled = 0;
   for (const [key, courseId] of courseIds) {
-    if (!key.startsWith('FW|')) continue;
+    if (!key.startsWith('BIO|')) continue;
     await prisma.enrollment.upsert({
       where: { studentId_courseId_sessionId: { studentId, courseId, sessionId } },
       update: { status: 'ACTIVE' },
@@ -516,7 +537,7 @@ async function seedStudent(studentId: string, sessionId: string, courseIds: Map<
     });
     enrolled++;
   }
-  console.log(`  demo student on Diploma in Embedded Firmware Engineering, ${enrolled} enrolment(s)`);
+  console.log(`  demo student on Diploma in Biological Sciences, ${enrolled} enrolment(s)`);
 }
 
 async function main() {
