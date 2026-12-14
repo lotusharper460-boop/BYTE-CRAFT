@@ -97,7 +97,7 @@ export default function AdminProfile() {
                         theme === "light" ? "text-blue-900" : "text-gray-600"
                       }`}
                     >
-                      Light
+                      Deep Navy
                     </span>
                   </button>
 
@@ -117,7 +117,7 @@ export default function AdminProfile() {
                         theme === "dark" ? "text-blue-900" : "text-gray-600"
                       }`}
                     >
-                      Dark
+                      Space Black
                     </span>
                   </button>
                 </div>

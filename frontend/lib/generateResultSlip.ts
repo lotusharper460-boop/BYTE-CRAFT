@@ -52,7 +52,7 @@ const BRAND = {
   red: [190, 18, 60] as RGB,
 };
 
-const UNIVERSITY = "BYTE CRAFT EMBEDDED SYSTEMS TRAINING";
+const UNIVERSITY = "BYTE CRAFT";
 const SHORT_NAME = "Byte Craft";
 
 function loadImage(

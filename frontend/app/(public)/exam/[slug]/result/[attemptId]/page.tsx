@@ -161,7 +161,7 @@ export default function PublicExamResultPage() {
             </div>
             <div>
               <h1 className="text-lg sm:text-xl font-black uppercase tracking-wider text-slate-900 dark:text-white">
-                Byte Craft Embedded Systems Training
+                Byte Craft
               </h1>
               <p className="text-xs uppercase font-bold tracking-widest text-blue-600 dark:text-blue-400 mt-0.5">
                 Computer-Based Testing Assessment Portal

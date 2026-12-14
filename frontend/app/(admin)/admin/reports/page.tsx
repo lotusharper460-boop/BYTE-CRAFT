@@ -104,7 +104,7 @@ export default function ExamReports() {
             </div>
             <div>
               <div className="text-[11px] font-bold tracking-wider text-blue-900 uppercase">
-                Byte Craft Embedded Systems Training
+                Byte Craft
               </div>
               <h2 className="text-[24px] font-semibold text-gray-900 tracking-tight">Reports &amp; Broadsheets</h2>
               <p className="text-[13px] text-gray-500">

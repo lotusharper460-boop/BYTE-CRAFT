@@ -493,7 +493,7 @@ export default function SystemSettings() {
                           theme === "light" ? "text-blue-900" : "text-gray-600"
                         }`}
                       >
-                        Light
+                        Deep Navy
                       </span>
                     </button>
 
@@ -513,7 +513,7 @@ export default function SystemSettings() {
                           theme === "dark" ? "text-blue-900" : "text-gray-600"
                         }`}
                       >
-                        Dark
+                        Space Black
                       </span>
                     </button>
                   </div>

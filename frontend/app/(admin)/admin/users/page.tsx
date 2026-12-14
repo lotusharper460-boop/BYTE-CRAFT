@@ -205,7 +205,7 @@ export default function UsersAndRoles() {
     const csvContent = toCsv([
       ["Full Name", "Role", "Candidate Code", "Staff ID", "Email", "Module", "Level", "Password"],
       ["Ogunleye Adewale Samuel", "STUDENT", "CSC/2022/001", "", "adewale@bytecraft.example", "Computer Science", "100", ""],
-      ["Ada Nwosu", "ADMIN", "", "STF/EMB/001", "ada.nwosu@bytecraft.example", "Embedded Firmware", "", ""],
+      ["Ada Nwosu", "ADMIN", "", "STF/ADM/014", "ada.nwosu@bytecraft.example", "General Studies", "", ""],
       ["Bello Kemi Victoria", "STUDENT", "CSC/2022/002", "", "kemi@bytecraft.example", "Computer Science", "100", ""],
     ]);
     downloadText("Byte Craft_Users_Import_Template.csv", csvContent);

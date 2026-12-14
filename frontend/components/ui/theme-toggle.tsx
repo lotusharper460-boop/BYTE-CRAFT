@@ -21,16 +21,16 @@ export function ThemeToggle({ className }: { className?: string }) {
       type="button"
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-pressed={isDark}
-      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label={isDark ? "Switch to deep navy" : "Switch to space black"}
+      title={isDark ? "Switch to deep navy" : "Switch to space black"}
       className={cn(
         "text-gray-500 hover:text-gray-900 transition-colors cursor-pointer p-1 rounded-md",
         className,
       )}
     >
-      {/* Sun = the mode you are in; Moon = the mode you would switch to. */}
-      <Sun size={20} className="hidden dark:block" aria-hidden />
-      <Moon size={20} className="block dark:hidden" aria-hidden />
+      {/* Sun = deep navy (lighter depth); Moon = space black. */}
+      <Sun size={20} className={isDark ? "hidden" : "block"} aria-hidden />
+      <Moon size={20} className={isDark ? "block" : "hidden"} aria-hidden />
     </button>
   );
 }

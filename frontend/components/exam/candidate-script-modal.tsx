@@ -244,7 +244,7 @@ export function CandidateScriptModal({
                   />
                   <div>
                     <div className="text-[11px] font-bold tracking-wider text-blue-900 uppercase">
-                      Byte Craft Embedded Systems Training
+                      Byte Craft
                     </div>
                     <div className="text-[13px] font-semibold text-gray-900">
                       Official Candidate Examination Script &amp; Grading Breakdown

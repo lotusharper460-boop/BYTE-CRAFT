@@ -179,7 +179,7 @@ export default function PublicExamLanding() {
             </div>
             <div>
               <div className="text-[11px] font-bold uppercase tracking-wider text-blue-200">
-                Byte Craft Embedded Systems Training
+                Byte Craft
               </div>
               <div className="flex items-center gap-2 text-[12px] uppercase tracking-wider text-blue-100 font-semibold">
                 <Globe size={13} /> Public Examination Portal

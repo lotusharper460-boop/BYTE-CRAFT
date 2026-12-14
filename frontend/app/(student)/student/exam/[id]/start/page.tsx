@@ -263,7 +263,7 @@ export default function ExamStartPage() {
             </div>
             <div>
               <div className="text-[11px] font-bold tracking-wider text-blue-300 uppercase">
-                Byte Craft Embedded Systems Training
+                Byte Craft
               </div>
               <div className="text-[13px] font-semibold text-slate-200">
                 Official Examination Docket &amp; Briefing

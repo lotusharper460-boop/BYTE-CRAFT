@@ -1,292 +1,289 @@
+/* ============================================================================
+   BYTE CRAFT — CYBERPUNK TOKEN SYSTEM
+   ----------------------------------------------------------------------------
+   Two depths of the same dark identity:
+     • deep navy  — the default look (:root, and html.navy when toggled)
+     • space black — the deeper variant (html.dark without .navy)
+   Text is white for headings and warm cream for body copy so the dark
+   surfaces stay soft. Status colours are neon-tuned so they glow the way a
+   cyberpunk console does.
+
+   The whole app renders dark: role-theme.tsx always puts `.dark` on <html>
+   and adds `.navy` for the lighter depth, so Tailwind's `dark:` variant and
+   every `.dark` rescue rule in app/globals.css are always in force.
+   ============================================================================ */
+
 :root {
-  /* Blue */
-  --color-blue-50: #F0F5FD;
-  --color-blue-100: #DCE8FB;
-  --color-blue-500: #3B7BEA;
-  --color-blue-600: #1D5FD1;
-  --color-blue-700: #1747A6;
-  --color-blue-900: #0B2A5B;
+  color-scheme: dark;
 
-  /* Gray.
-     400/600/800 are not used by the original light design but app/globals.css
-     points Tailwind's `gray-400`/`600`/`800` at them, and utilities such as
-     `text-gray-400` appear throughout the shell. They must be defined *here*
-     (unlayered) rather than only mapped in `@theme`, because a bare
-     `--color-gray-400: var(--color-gray-400)` inside `@layer theme` is a
-     self-reference cycle: invalid at computed-value time, so the property
-     falls back to `unset` and the icon renders uncoloured. */
-  --color-gray-50: #F7F8FA;
-  --color-gray-100: #EEF1F5;
-  --color-gray-200: #E1E5EB;
-  --color-gray-300: #C9CFD8;
-  --color-gray-400: #9CA3AF;
-  --color-gray-500: #6B7587;
-  --color-gray-600: #4B5563;
-  --color-gray-700: #3D4757;
-  --color-gray-800: #1F2937;
-  --color-gray-900: #1B2330;
+  --theme-white: #101f49;
 
-  /* Status: Success */
-  --color-success: #1E8A5A;
-  --color-success-tint: #D6F0E3;
-  --color-success-ink: #14603E;
+  --color-blue-50: #0c1b40;
+  --color-blue-100: #cfe4ff;
+  --color-blue-200: #a5c9ff;
+  --color-blue-300: #7fb0ff;
+  --color-blue-500: #4c8dff;
+  --color-blue-600: #2c6bf5;
+  --color-blue-700: #1f55d6;
+  --color-blue-800: #17409f;
+  --color-blue-900: #0f2b6e;
+  --color-blue-950: #0a1d4e;
 
-  /* Status: Warning */
-  --color-warning: #B7791F;
-  --color-warning-tint: #FBEBC8;
-  --color-warning-ink: #6B4A0B;
+  --color-gray-50: #0a1430;
+  --color-gray-100: #0e1b3e;
+  --color-gray-200: #1e3160;
+  --color-gray-300: #2c4479;
+  --color-gray-400: #8fa3c9;
+  --color-gray-500: #9bacc6;
+  --color-gray-600: #c3bcac;
+  --color-gray-700: #e8e1d0;
+  --color-gray-800: #f3eee1;
+  --color-gray-900: #fffdf7;
 
-  /* Status: Danger */
-  --color-danger: #C93B3B;
-  --color-danger-tint: #F8D9D9;
-  --color-danger-ink: #8A2323;
+  --color-slate-50: #0e1b3e;
+  --color-slate-100: #152449;
+  --color-slate-200: #1b2c57;
+  --color-slate-300: #2c4479;
+  --color-slate-400: #93a7ce;
+  --color-slate-500: #afc0e0;
+  --color-slate-600: #9fb0c9;
+  --color-slate-700: #1c2c52;
+  --color-slate-800: #16234a;
+  --color-slate-900: #0a1430;
+
+  --color-success: #4ade80;
+  --color-success-tint: #0f2a1e;
+  --color-success-ink: #86efac;
+  --color-warning: #fbbf24;
+  --color-warning-tint: #2e230a;
+  --color-warning-ink: #fde68a;
+  --color-danger: #f87171;
+  --color-danger-tint: #2e1414;
+  --color-danger-ink: #fca5a5;
+
+  --shadow-float: 0 10px 30px rgba(2, 6, 18, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.1);
+
+  /* ── Deep navy palette (default) ─────────────────────────────────────── */
+  --theme-white: #101f49; /* card / panel surface */
+
+  /* Blue ramp → electric azure. blue-100/200 stay light on purpose: they are
+     sidebar text on the permanently dark rail. */
+  --color-blue-50: #0c1b40;
+  --color-blue-100: #cfe4ff;
+  --color-blue-200: #a5c9ff;
+  --color-blue-300: #7fb0ff;
+  --color-blue-500: #4c8dff;
+  --color-blue-600: #2c6bf5;
+  --color-blue-700: #1f55d6;
+  --color-blue-800: #17409f;
+  --color-blue-900: #0f2b6e;
+  --color-blue-950: #0a1d4e;
+
+  /* Gray ramp doubles as the text ramp: headings white, body cream,
+     muted cool-blue. 400/600/800 must live here (see note in git history:
+     bare self-references inside @theme are invalid at computed-value time). */
+  --color-gray-50: #0a1430; /* page */
+  --color-gray-100: #0e1b3e; /* subtle fill */
+  --color-gray-200: #1e3160; /* borders */
+  --color-gray-300: #2c4479; /* strong borders */
+  --color-gray-400: #8fa3c9; /* icons */
+  --color-gray-500: #9bacc6; /* muted text */
+  --color-gray-600: #c3bcac; /* secondary — cream */
+  --color-gray-700: #e8e1d0; /* body — cream */
+  --color-gray-800: #f3eee1;
+  --color-gray-900: #fffdf7; /* headings — warm white */
+
+  /* Status: neon-tuned, dark tints, glowing inks. */
+  --color-success: #4ade80;
+  --color-success-tint: #0f2a1e;
+  --color-success-ink: #86efac;
+
+  --color-warning: #fbbf24;
+  --color-warning-tint: #2e230a;
+  --color-warning-ink: #fde68a;
+
+  --color-danger: #f87171;
+  --color-danger-tint: #2e1414;
+  --color-danger-ink: #fca5a5;
 
   /* Border Radius */
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
 
-  /* Box Shadow */
-  --shadow-float: 0 8px 24px rgba(11,42,91,0.14);
+  /* Box Shadow — deep lift with a faint cyan rim (neon spill). */
+  --shadow-float: 0 10px 30px rgba(2, 6, 18, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.1);
 }
 
 /* ============================================================================
    THEME SCOPES
    ----------------------------------------------------------------------------
-   This file is imported *unlayered* (app/globals.css:1) while Tailwind 4 emits
-   its defaults into `@layer theme`. Unlayered CSS beats layered CSS, so every
-   `bg-gray-50` / `text-gray-900` / `border-blue-200` in the app compiles to
-   `var(--color-*)` and resolves *here*. Redefining a token under `.dark` is
-   therefore enough to restyle the whole subtree — no component edits needed.
+   styles/tokens.css is imported *unlayered* (app/globals.css:1) while Tailwind
+   emits its defaults into `@layer theme`. Unlayered CSS beats layered CSS, so
+   every `bg-gray-50` / `text-gray-900` / `border-blue-200` in the app compiles
+   to `var(--color-*)` and resolves *here*.
 
-   `.dark` is applied to a wrapper element by components/role-theme.tsx. Which
-   wrapper is a *scope*, not a role: admin and student share the `site` scope, so
-   the admin's choice drives the student portal too, while the lecturer renders
-   under its own private class on its own subtree. Either way the class stays off
-   `<html>`, so nothing leaks onto the public pages.
+   role-theme.tsx always places `.dark` on <html> (and on the scope wrapper);
+   `.navy` is added for the lighter depth. `.dark.navy` therefore outranks
+   `.dark` wherever both match.
    ============================================================================ */
 
-/* Escape hatch for a light island *inside* a dark scope. A wrapper can only
-   override a token, never un-set one, so this class is how a subtree gets the
-   light palette back. One page renders it: app/(admin)/dashboard/page.tsx. That
-   page is built from literal hex (`text-[#1B2330]`, `bg-[#F7F8FA]`, the #0B2A5B
-   rail) plus nine `bg-white` cards, and uses no `text-slate-*`/`text-gray-*` at
-   all — so the only thing the theme reached was `.dark .bg-white`, and restoring
-   the tokens here is the whole fix rather than the partial one described below.
+/* ----------------------------------------------------------------------------
+   Deep navy — identical values to :root, re-declared so they outrank `.dark`
+   when both classes sit on the same element.
+   ---------------------------------------------------------------------------- */
+.dark.navy {
+  --theme-white: #101f49;
 
-   It is a *partial* escape, and worth knowing before relying on it: it restores
-   every token — `--theme-white`, the gray and blue ramps, the status tints —
-   which is all that `bg-white`, `bg-gray-50`, `border-gray-200` and the tint
-   fills read, so surfaces do come back correctly. It cannot reach the
-   per-utility ink rules in app/globals.css (`.dark .text-slate-900` and its
-   siblings), because those match on the ancestor `.dark` element rather than on
-   a token. A light island that also needs dark ink would want those rules paired
-   with `.dark .light .<utility>` overrides. */
-.light {
-  color-scheme: light;
+  --color-blue-50: #0c1b40;
+  --color-blue-100: #cfe4ff;
+  --color-blue-200: #a5c9ff;
+  --color-blue-300: #7fb0ff;
+  --color-blue-500: #4c8dff;
+  --color-blue-600: #2c6bf5;
+  --color-blue-700: #1f55d6;
+  --color-blue-800: #17409f;
+  --color-blue-900: #0f2b6e;
+  --color-blue-950: #0a1d4e;
 
-  --theme-white: #ffffff;
+  --color-gray-50: #0a1430;
+  --color-gray-100: #0e1b3e;
+  --color-gray-200: #1e3160;
+  --color-gray-300: #2c4479;
+  --color-gray-400: #8fa3c9;
+  --color-gray-500: #9bacc6;
+  --color-gray-600: #c3bcac;
+  --color-gray-700: #e8e1d0;
+  --color-gray-800: #f3eee1;
+  --color-gray-900: #fffdf7;
 
-  --color-blue-50: #F0F5FD;
-  --color-blue-100: #DCE8FB;
-  --color-blue-200: #BFDBFE;
-  --color-blue-300: #93C5FD;
-  --color-blue-500: #3B7BEA;
-  --color-blue-600: #1D5FD1;
-  --color-blue-700: #1747A6;
-  --color-blue-800: #1E40AF;
-  --color-blue-900: #0B2A5B;
-  --color-blue-950: #172554;
+  --color-slate-50: #0e1b3e;
+  --color-slate-100: #152449;
+  --color-slate-200: #1b2c57;
+  --color-slate-300: #2c4479;
+  --color-slate-400: #93a7ce;
+  --color-slate-500: #afc0e0;
+  --color-slate-600: #9fb0c9;
+  --color-slate-700: #1c2c52;
+  --color-slate-800: #16234a;
+  --color-slate-900: #0a1430;
 
-  --color-gray-50: #F7F8FA;
-  --color-gray-100: #EEF1F5;
-  --color-gray-200: #E1E5EB;
-  --color-gray-300: #C9CFD8;
-  --color-gray-400: #9CA3AF;
-  --color-gray-500: #6B7587;
-  --color-gray-600: #4B5563;
-  --color-gray-700: #3D4757;
-  --color-gray-800: #1F2937;
-  --color-gray-900: #1B2330;
+  --color-success: #4ade80;
+  --color-success-tint: #0f2a1e;
+  --color-success-ink: #86efac;
+  --color-warning: #fbbf24;
+  --color-warning-tint: #2e230a;
+  --color-warning-ink: #fde68a;
+  --color-danger: #f87171;
+  --color-danger-tint: #2e1414;
+  --color-danger-ink: #fca5a5;
 
-  /* Tailwind's stock slate values, so a light island inside a dark scope gets
-     the same slate ramp the light theme has by default. */
-  --color-slate-50: #F8FAFC;
-  --color-slate-100: #F1F5F9;
-  --color-slate-200: #E2E8F0;
-  --color-slate-300: #CBD5E1;
-  --color-slate-400: #94A3B8;
-  --color-slate-500: #64748B;
-  --color-slate-900: #0F172A;
-
-  --color-indigo-100: #E0E7FF;
-  --color-indigo-800: #3730A3;
-  --color-emerald-400: #34D399;
-
-  --color-success: #1E8A5A;
-  --color-success-tint: #D6F0E3;
-  --color-success-ink: #14603E;
-
-  --color-warning: #B7791F;
-  --color-warning-tint: #FBEBC8;
-  --color-warning-ink: #6B4A0B;
-
-  --color-danger: #C93B3B;
-  --color-danger-tint: #F8D9D9;
-  --color-danger-ink: #8A2323;
-
-  --shadow-float: 0 8px 24px rgba(11,42,91,0.14);
+  --shadow-float: 0 10px 30px rgba(2, 6, 18, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.1);
 }
 
 /* ----------------------------------------------------------------------------
-   Dark palette.
-
-   Deliberately a *blue-tinted navy*, not neutral grey: the page sits at
-   #0B1220 and card surfaces at #141C2E, so the hue stays in the product's blue
-   family instead of washing out to grey.
-
-   Contrast, measured against the page (#0B1220) unless noted — WCAG 2.2:
-     gray-900 headings  17.13:1   (AAA needs 7:1 for normal text)
-     gray-700 body      12.06:1   AAA
-     gray-500 muted      8.74:1   AAA   (7.94:1 on a card)
-     gray-600 secondary  9.36:1   AAA   (on a card)
-     gray-400 icons      5.90:1   (non-text — AA's SC 1.4.11 bar is 3:1)
-     white on blue-600   5.17:1   AA, not AAA — the same ceiling as light
-                                   mode's 5.82:1; reaching 7:1 would darken
-                                   the button until it stopped reading as
-                                   primary.
-     success/warning/danger ink on their tints: 10.92 / 12.39 / 9.02 — all AAA.
+   Space black — the deep variant.
+   Same architecture as the navy scope: blue-tinted near-black page, navy
+   cards, cream body text, neon status. Contrast targets stay AAA for the
+   text ramp (white/cream on #04060D is >15:1).
    ---------------------------------------------------------------------------- */
 .dark {
   color-scheme: dark;
 
-  /* Card / panel surface. Read by exactly one rule — `.dark .bg-white` in
-     app/globals.css. `--color-white` itself is pinned literal there, because the
-     same name also backs text and translucent overlays on the permanently dark
-     blue rail, which must stay white in both themes. */
-  --theme-white: #141C2E;
+  --theme-white: #0c1530; /* card surface */
 
-  /* Blue ramp. blue-100 and blue-200 stay *light* on purpose: they are used as
-     sidebar text on the permanently dark blue-900 rail. Their other role —
-     the active-tab pill and the notification card border — is corrected by
-     paired rules in app/globals.css. */
-  --color-blue-50: #16233C;
-  --color-blue-100: #CFE0FF;
-  --color-blue-200: #A9C4F0;
-  --color-blue-300: #7EA6E8;
-  --color-blue-500: #3B82F6;
-  --color-blue-600: #2563EB;
-  --color-blue-700: #1D4ED8;
-  --color-blue-800: #1B2E52;
-  --color-blue-900: #101E3A;
-  --color-blue-950: #0B1526;
+  /* Blue ramp → cyan-forward. 100/200 stay light for rail text. */
+  --color-blue-50: #081428;
+  --color-blue-100: #cff4ff;
+  --color-blue-200: #a5e5ff;
+  --color-blue-300: #6fd3ff;
+  --color-blue-500: #38bdf8;
+  --color-blue-600: #1e7bf0;
+  --color-blue-700: #1560d8;
+  --color-blue-800: #123056;
+  --color-blue-900: #0c1e40;
+  --color-blue-950: #07142c;
 
-  /* Gray ramp. 50 is the page, 100 a subtle fill, 200/300 borders, 400 icons,
-     500+ text (darkening upward in role, lightening in value). */
-  --color-gray-50: #0B1220;
-  --color-gray-100: #1A2436;
-  --color-gray-200: #263349;
-  --color-gray-300: #38465F;
-  --color-gray-400: #8A99B3;
-  --color-gray-500: #A5B2C8;
-  --color-gray-600: #B6C1D4;
-  --color-gray-700: #C7D0E0;
-  --color-gray-800: #DDE4EE;
-  --color-gray-900: #F2F5FA;
+  /* Gray/text ramp: white headings, cream body. */
+  --color-gray-50: #04060d; /* page — space black */
+  --color-gray-100: #0a1122;
+  --color-gray-200: #182648;
+  --color-gray-300: #243a6b;
+  --color-gray-400: #7e90b4;
+  --color-gray-500: #98a9c8;
+  --color-gray-600: #c5beae;
+  --color-gray-700: #eae3d3;
+  --color-gray-800: #f4efe3;
+  --color-gray-900: #fffdf7;
 
-  /* slate is Tailwind's own ramp rather than one of the design tokens, but the
-     themed pages adopted it as their card/table ramp: `bg-slate-50/70` table
-     headers, `border-slate-200` card edges, `bg-slate-100` filter pills. So
-     50–300 have to flip with the theme or they render as glaring near-white
-     fills and hairlines on a dark card. 600–800 are deliberately left at
-     Tailwind's values: they only ever appear as borders and hovers on panels
-     that are *already* dark (`border-slate-800` on the `bg-slate-900`
-     invigilation console), so they are already correct. */
-  --color-slate-50: #1A2436;
-  --color-slate-100: #263349;
-  --color-slate-200: #2A3A52;
-  --color-slate-300: #38465F;
-  --color-slate-400: #8FA0B8;
-  --color-slate-500: #A9B8CC;
-  --color-slate-600: #94A3B8;
-  --color-slate-700: #1E293B;
-  --color-slate-800: #162032;
-  --color-slate-900: #0A1020;
+  /* slate: card/table/pill ramp adopted by the themed pages. 600–800 stay
+     near-stock — they only appear on panels that are already dark. */
+  --color-slate-50: #0a1122;
+  --color-slate-100: #101a33;
+  --color-slate-200: #16223f;
+  --color-slate-300: #243a6b;
+  --color-slate-400: #8a9cbf;
+  --color-slate-500: #a3b2d0;
+  --color-slate-600: #9cadcb;
+  --color-slate-700: #1a2949;
+  --color-slate-800: #141f3c;
+  --color-slate-900: #070c1a;
 
-  --color-indigo-50: #1B234B;
-  --color-indigo-100: #232A4D;
-  --color-indigo-200: #313B72;
-  --color-indigo-800: #C7D2FE;
-  --color-emerald-400: #4ADE80;
+  --color-indigo-50: #141b3d;
+  --color-indigo-100: #1c244c;
+  --color-indigo-200: #2a3468;
+  --color-indigo-800: #c7d2fe;
+  --color-emerald-400: #4ade80;
 
-  --color-sky-50: #10233D;
-  --color-sky-100: #162F52;
-  --color-sky-200: #1C3D6E;
-  --color-sky-300: #25508E;
+  --color-sky-50: #0a1e38;
+  --color-sky-100: #0f2a4c;
+  --color-sky-200: #163a6b;
+  --color-sky-300: #1f4f91;
 
-  --color-violet-50: #251B3D;
-  --color-violet-100: #322552;
-  --color-violet-200: #44326F;
+  --color-violet-50: #1d1636;
+  --color-violet-100: #291e4a;
+  --color-violet-200: #3a2b64;
 
-  /* Status families (red/rose/amber/orange/green/emerald/purple). These are
-     Tailwind's stock palette rather than design tokens, but the themed pages
-     adopted them for status pills, alert banners and severity accents, so the
-     whole 50/100/200 band has to flip with the theme — otherwise every tint
-     renders as a glaring near-white fill and every hairline as a bright pastel
-     line on a dark card.
-
-     Only the fill/border shades are remapped here. Their matching *ink* shades
-     (500–900) are lifted by class-name rules in app/globals.css, because a shade
-     that backs both a surface and text in one family cannot be remapped without
-     breaking one of the two roles. Everything a variant touches is covered:
-     `hover:bg-amber-50`, `hover:bg-red-100`, `bg-amber-50/30` and friends all
-     compile to a `var(--color-*)` read, so they follow these values with no
-     class rules of their own.
-
-     `--color-red-100` and `--color-amber-200` are deliberately absent: each is
-     *also* text on a permanently dark surface (`text-red-100` on the exam
-     header's live pill, `text-amber-200` on the invigilation console), so their
-     fill role is corrected per-utility in app/globals.css instead. */
-  --color-red-50: #2A1416;
-  --color-red-200: #4E2226;
+  /* Status family fills (red/rose/amber/orange/green/emerald/purple). Only
+     fill/border shades live here; matching ink shades are lifted by the
+     class-name rules in app/globals.css. */
+  --color-red-50: #2a1416;
+  --color-red-200: #4e2226;
   --color-red-300: #602528;
 
-  --color-rose-50: #2C1420;
-  --color-rose-100: #3A1B2A;
+  --color-rose-50: #2c1420;
+  --color-rose-100: #3a1b2a;
   --color-rose-200: #522438;
-  --color-rose-300: #6B2844;
+  --color-rose-300: #6b2844;
 
-  --color-amber-50: #2A2210;
-  --color-amber-100: #382D14;
-  --color-amber-300: #4A3814;
-  --color-orange-100: #3A2413;
+  --color-amber-50: #2a2210;
+  --color-amber-100: #382d14;
+  --color-amber-300: #4a3814;
+  --color-orange-100: #3a2413;
 
-  --color-green-50: #12291B;
-  --color-green-100: #16361F;
-  --color-green-200: #1F4A2E;
+  --color-green-50: #12291b;
+  --color-green-100: #16361f;
+  --color-green-200: #1f4a2e;
 
-  --color-emerald-50: #0F2A1E;
+  --color-emerald-50: #0f2a1e;
   --color-emerald-100: #153826;
-  --color-emerald-200: #1E4A32;
-  --color-emerald-300: #1E4D34;
+  --color-emerald-200: #1e4a32;
+  --color-emerald-300: #1e4d34;
 
-  --color-purple-50: #241A38;
-  --color-purple-200: #3A2A57;
+  --color-purple-50: #241a38;
+  --color-purple-200: #3a2a57;
 
-  /* Status. The tint flips dark and the ink flips light so the pair keeps its
-     meaning and its contrast. */
-  --color-success: #4ADE80;
-  --color-success-tint: #0F2A1E;
-  --color-success-ink: #86EFAC;
+  --color-success: #4ade80;
+  --color-success-tint: #0f2a1e;
+  --color-success-ink: #86efac;
 
-  --color-warning: #FBBF24;
-  --color-warning-tint: #2E230A;
-  --color-warning-ink: #FDE68A;
+  --color-warning: #fbbf24;
+  --color-warning-tint: #2e230a;
+  --color-warning-ink: #fde68a;
 
-  --color-danger: #F87171;
-  --color-danger-tint: #2E1414;
-  --color-danger-ink: #FCA5A5;
+  --color-danger: #f87171;
+  --color-danger-tint: #2e1414;
+  --color-danger-ink: #fca5a5;
 
-  /* A navy-tinted shadow; the light one reads as a blue haze on a dark page. */
-  --shadow-float: 0 8px 24px rgba(0,0,0,0.5);
+  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(56, 189, 248, 0.08);
 }
