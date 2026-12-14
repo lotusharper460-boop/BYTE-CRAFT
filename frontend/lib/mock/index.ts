@@ -233,10 +233,16 @@ export function mockResponse(input: RequestInfo | URL, init?: RequestInit): Resp
   } catch {
     return null;
   }
-  const [path, search = ""] = raw.split("?");
-  if (!path.startsWith("/")) return null;
+  const [urlPath, search = ""] = raw.split("?");
+  if (!urlPath.startsWith("/")) return null;
+  // apiClient/publicApi fetch the absolute API origin (…/api/v1/<endpoint>).
+  // Normalize to the bare endpoint path so the rules below can match it —
+  // without this, every real call carries the /api/v1 prefix and slips
+  // through to the (nonexistent) backend.
+  const versionedApi = /^\/api\/v\d+(\/|$)/.test(urlPath);
+  const path = urlPath.replace(/^\/api\/v\d+/, "") || "/";
   // Anything that is not a known API prefix passes through untouched.
-  if (!/^\/(auth|me|sessions|notifications|admin|content|student|public|support|system)(\/|$)/.test(path)) return null;
+  if (!versionedApi && !/^\/(auth|me|sessions|notifications|admin|content|student|public|support|system)(\/|$)/.test(path)) return null;
 
   const method = (init?.method ?? (input instanceof Request ? input.method : "GET") ?? "GET").toUpperCase();
   const q = new URLSearchParams(search);
