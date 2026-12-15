@@ -1,13 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
 import {
   Download,
   Printer,
   CheckCircle2,
   BookOpen,
-  GraduationCap,
   Loader2,
   AlertCircle,
   FileText,
@@ -29,8 +27,6 @@ interface ResultCourse {
   scoreLabel?: string;
   remark: "Pass" | "Fail" | "Withheld";
   passed: boolean;
-  level: string;
-  semester: string;
   session: string;
   isHeld?: boolean;
   holdReason?: string;
@@ -44,9 +40,6 @@ type ResultsPayload = {
     names: string;
     firstName: string;
     candidateCode: string;
-    level: string;
-    module: { name: string };
-    track: { name: string };
   };
   results: ResultCourse[];
   availableSessions?: string[];
@@ -72,7 +65,6 @@ export default function StudentResultsPage() {
   }, [data?.availableSessions, allResults]);
 
   const [selectedSession, setSelectedSession] = useState<string>("");
-  const [selectedSemester, setSelectedSemester] = useState("All");
   const [selectedAttemptId, setSelectedAttemptId] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
@@ -92,7 +84,7 @@ export default function StudentResultsPage() {
     return (
       <div className="max-w-5xl mx-auto py-16 flex flex-col items-center justify-center space-y-4">
         <Loader2 className="animate-spin text-blue-600" size={32} />
-        <p className="text-sm font-medium text-slate-500">Retrieving official academic results...</p>
+        <p className="text-sm font-medium text-slate-500">Retrieving your quiz results...</p>
       </div>
     );
   }
@@ -105,7 +97,7 @@ export default function StudentResultsPage() {
             <AlertCircle size={20} className="text-rose-600" />
             Unable to load quiz results
           </div>
-          <p className="text-sm">{error.message || "Failed to load grade transcript."}</p>
+          <p className="text-sm">{error.message || "Failed to load your results."}</p>
           <button
             onClick={() => reload()}
             className="px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-semibold hover:bg-rose-700"
@@ -122,14 +114,9 @@ export default function StudentResultsPage() {
     names: user?.me?.names ?? "Candidate",
     firstName: user?.me?.names ? user.me.names.split(" ")[0] : "Candidate",
     candidateCode: user?.me?.candidateCode ?? "—",
-    level: "Undergraduate",
-    module: { name: "Academic Module" },
-    track: { name: "Byte Craft" },
   };
   const filteredResults = allResults.filter((r) => {
-    const semMatches = selectedSemester === "All" || r.semester.includes(selectedSemester);
-    const sessionMatches = !selectedSession || r.session === selectedSession;
-    return semMatches && sessionMatches;
+    return !selectedSession || r.session === selectedSession;
   });
 
   async function handleDownload() {
@@ -141,7 +128,6 @@ export default function StudentResultsPage() {
         student,
         results: filteredResults,
         session: selectedSession,
-        semester: selectedSemester,
       });
     } catch (err) {
       console.error("Result slip generation failed:", err);
@@ -160,7 +146,7 @@ export default function StudentResultsPage() {
             Quiz Results
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Official semester assessment records for Byte Craft
+            Your quiz history and scores for Byte Craft
           </p>
         </div>
 
@@ -197,51 +183,21 @@ export default function StudentResultsPage() {
         </div>
       )}
 
-      {/* Student Transcript Overview Card */}
+      {/* Student results overview card */}
       <div className="relative overflow-hidden rounded-3xl bg-linear-to-r from-blue-900 via-blue-800 to-blue-900 text-white p-6 sm:p-8 shadow-md">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-md bg-blue-500/30 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-blue-200 backdrop-blur-sm">
-                <GraduationCap size={14} /> Undergrad Record
+            {selectedSession && (
+              <span className="inline-flex items-center rounded-md bg-blue-500/30 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-blue-200 backdrop-blur-sm w-fit">
+                Period {selectedSession}
               </span>
-              {selectedSession && (
-                <span className="text-xs text-blue-200 font-medium">Session {selectedSession}</span>
-              )}
-            </div>
+            )}
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
               {student.names}
             </h2>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-blue-100 font-medium">
               <span>
                 Candidate Code: <strong className="text-white font-mono">{student.candidateCode}</strong>
-              </span>
-              <span>•</span>
-              <span>
-                {student.module.name} ({student.level})
-              </span>
-              <span>•</span>
-              <span>{student.track.name}</span>
-            </div>
-          </div>
-
-          {/* CBT Assessment Badge */}
-          <div className="shrink-0 flex items-center gap-3.5 bg-white/10 backdrop-blur-md rounded-2xl p-3.5 sm:p-4 border border-white/15">
-            <div className="h-12 w-12 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 shadow-xs">
-              <Image
-                src="/bytecraft-logo.png"
-                alt="Byte Craft Logo"
-                width={40}
-                height={40}
-                className="h-10 w-10 object-contain"
-              />
-            </div>
-            <div className="text-left">
-              <span className="text-xs font-semibold text-blue-200 uppercase tracking-wider block">
-                Byte Craft CBT
-              </span>
-              <span className="text-sm font-semibold text-white block mt-0.5">
-                Official Quiz Records
               </span>
             </div>
           </div>
@@ -250,27 +206,6 @@ export default function StudentResultsPage() {
 
       {/* Filter and View Options */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400 pl-2">
-            Filter Semester:
-          </span>
-          <div className="flex gap-1.5">
-            {["All", "Harmattan", "Rain"].map((sem) => (
-              <button
-                key={sem}
-                onClick={() => setSelectedSemester(sem)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                  selectedSemester === sem
-                    ? "bg-slate-900 text-white shadow-2xs"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
-              >
-                {sem === "All" ? "All Semesters" : `${sem} Semester`}
-              </button>
-            ))}
-          </div>
-        </div>
-
         {availableSessions.length > 0 && (
           <div className="flex items-center gap-2 self-end sm:self-auto">
             <span className="text-xs text-slate-500 font-medium">Period:</span>
@@ -289,15 +224,15 @@ export default function StudentResultsPage() {
         )}
       </div>
 
-      {/* Course Results Table */}
+      {/* Quiz Results Table */}
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
         <div className="p-4 sm:px-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
           <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
             <BookOpen size={18} className="text-blue-600" />
-            CBT Quiz Results
+            Quiz Results
           </h3>
           <span className="text-xs font-semibold text-slate-500">
-            {filteredResults.length} Papers Completed
+            {filteredResults.length} Quizzes Completed
           </span>
         </div>
 
@@ -308,9 +243,8 @@ export default function StudentResultsPage() {
             </div>
             <h4 className="font-bold text-slate-800 text-base">No Quiz Results Released Yet</h4>
             <p className="text-sm text-slate-500 max-w-md mx-auto mt-1 leading-relaxed">
-              You haven&apos;t completed any published CBT examinations for this session yet. As your
-              papers are vetted and released by administrators, your official scores and remarks will
-              appear here.
+              You haven&apos;t completed any published quizzes for this period yet. Once
+              administrators release the scores, your results and remarks will appear here.
             </p>
           </div>
         ) : (
@@ -318,7 +252,7 @@ export default function StudentResultsPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500 bg-slate-50/30">
-                  <th className="py-3.5 px-4 sm:px-6">Course Code & Title</th>
+                  <th className="py-3.5 px-4 sm:px-6">Quiz Code & Title</th>
                   <th className="py-3.5 px-4 text-center">Score / Total Allotted</th>
                   <th className="py-3.5 px-4 text-center">Percentage</th>
                   <th className="py-3.5 px-4 sm:px-6 text-right">Remark</th>
@@ -422,7 +356,6 @@ export default function StudentResultsPage() {
           <div className="font-semibold text-slate-700">
             Byte Craft Quiz Portal
           </div>
-          <div className="font-semibold text-slate-800">Byte Craft Academic Registry</div>
         </div>
       </div>
 

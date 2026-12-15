@@ -163,7 +163,7 @@ function ExamDoneContent() {
           {/* Top Decorative accent */}
           <div className="absolute top-0 left-0 right-0 h-2 bg-linear-to-r from-blue-600 via-blue-600 to-emerald-500" />
 
-          {/* Official University Crest */}
+          {/* Brand crest */}
           <div className="flex items-center justify-center gap-2.5 mb-6 pt-1">
             <Image
               src="/bytecraft-logo.png"
@@ -177,7 +177,7 @@ function ExamDoneContent() {
                 Byte Craft Quiz Center
               </span>
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-                Official Submission Confirmation
+                Submission Confirmation
               </span>
             </div>
           </div>
@@ -197,7 +197,7 @@ function ExamDoneContent() {
           </h1>
 
           <p className="text-slate-500 dark:text-slate-400 mt-2 text-sm max-w-sm mx-auto leading-relaxed">
-            Your answers have been validated and securely recorded on the Byte Craft CBT server.
+            Your answers have been validated and recorded securely on Byte Craft.
           </p>
 
           {/* Submission Details Box */}
@@ -209,7 +209,7 @@ function ExamDoneContent() {
 
             <div className="space-y-2.5 text-xs sm:text-sm">
               <div className="flex justify-between items-center">
-                <span className="text-slate-500 dark:text-slate-400 font-medium">Course</span>
+                <span className="text-slate-500 dark:text-slate-400 font-medium">Quiz</span>
                 <span className="font-bold text-slate-900 dark:text-slate-100">{courseCode} — {courseTitle}</span>
               </div>
               <div className="flex justify-between items-center">
@@ -248,7 +248,7 @@ function ExamDoneContent() {
               href="/student"
               className="flex items-center justify-center gap-2 w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-all shadow-md hover:shadow-lg cursor-pointer"
             >
-              <Home size={18} /> Return to Student Dashboard
+              <Home size={18} /> Return to Student Portal
             </Link>
 
             <Link

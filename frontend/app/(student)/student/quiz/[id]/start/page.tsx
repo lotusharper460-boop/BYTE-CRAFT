@@ -283,9 +283,6 @@ export default function ExamStartPage() {
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white mt-3">
             {sitting.courseTitle}
           </h1>
-          <p className="text-sm text-slate-300 mt-1">
-            Module of {sitting.moduleName} • {sitting.trackName}
-          </p>
 
           <div className="grid grid-cols-2 gap-4 mt-6 pt-6 border-t border-slate-800">
             <div>
@@ -415,7 +412,7 @@ export default function ExamStartPage() {
             <div className="p-5 rounded-2xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 space-y-3">
               <h3 className="font-bold text-blue-950 dark:text-blue-100 text-sm uppercase tracking-wider flex items-center gap-1.5">
                 <BookOpen size={16} className="text-blue-600 dark:text-blue-400" />
-                Paper-Specific Instructions ({sitting.courseCode})
+                Quiz Instructions ({sitting.courseCode})
               </h3>
               <ul className="space-y-2 text-sm text-blue-900 dark:text-blue-200">
                 {getInstructionList(sitting.instructions).map((inst, idx) => (
@@ -440,7 +437,7 @@ export default function ExamStartPage() {
               <li className="flex items-start gap-2.5">
                 <div className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 mt-2 shrink-0" />
                 <span>
-                  Your answers are automatically saved to the Byte Craft CBT server in real time as you navigate.
+                  Your answers are automatically saved to Byte Craft in real time as you navigate.
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
