@@ -232,7 +232,7 @@ export default function ResultsProcessing() {
           <table className="w-full text-left border-collapse">
             <thead className="sticky top-0 bg-white z-0 outline outline-1 outline-gray-200 shadow-sm">
               <tr>
-                <th className="px-6 py-3 text-[12px] font-semibold text-gray-500 uppercase">Course</th>
+                <th className="px-6 py-3 text-[12px] font-semibold text-gray-500 uppercase">Quiz</th>
                 <th className="px-6 py-3 text-[12px] font-semibold text-gray-500 uppercase">Scripts Processed</th>
                 <th className="px-6 py-3 text-[12px] font-semibold text-gray-500 uppercase">Malpractice Flags</th>
                 <th className="px-6 py-3 text-[12px] font-semibold text-gray-500 uppercase">Status</th>
@@ -391,7 +391,7 @@ export default function ResultsProcessing() {
                   <ShieldAlert size={18} className="text-amber-600 shrink-0 mt-0.5" />
                   <div>
                     <strong className="block font-bold mb-1">Quiz In Progress:</strong>
-                    This examination sitting is scheduled until{" "}
+                    This quiz sitting is scheduled until{" "}
                     <strong>{fmtDateTime(releasing.endsAt)}</strong>. Results cannot be published to student portals while the quiz is still active.
                   </div>
                 </div>

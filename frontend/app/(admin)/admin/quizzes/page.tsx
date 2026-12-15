@@ -48,7 +48,7 @@ interface ExamRow {
 }
 
 const KIND_LABEL: Record<string, string> = {
-  MID_SEMESTER: "Mid-term",
+  MID_SEMESTER: "Interim",
   END_OF_SEMESTER: "Final quiz",
   MOCK: "Practice",
   QUIZ: "Quiz",
@@ -165,7 +165,7 @@ export default function ExamManagementList() {
             <div className="relative flex-1 min-w-[240px] max-w-md">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
               <Input
-                placeholder="Search exams by title, course or subject..."
+                placeholder="Search quizzes by title or subject..."
                 className="pl-9 h-9"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}

@@ -573,9 +573,9 @@ export default function AdminDashboard() {
         </Card>
       </div>
 
-      {/* Active & Public Examinations — Candidate Entrance & Access Codes */}
+      {/* Active & Public Quizzes — Candidate Access Codes */}
       <Card
-        title="Active & Public Examinations"
+        title="Active & Public Quizzes"
         action={{ label: "Manage schedule & sittings", href: "/admin/schedule" }}
         className="w-full"
         noPadding
@@ -747,7 +747,7 @@ export default function AdminDashboard() {
               {!loading && (data?.activeExams ?? []).length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-4 py-8 text-center text-[13px] text-gray-500">
-                    No active or public examinations currently scheduled.
+                    No active or public quizzes currently scheduled.
                   </td>
                 </tr>
               )}
@@ -755,7 +755,7 @@ export default function AdminDashboard() {
                 <tr>
                   <td colSpan={6} className="px-4 py-8 text-center text-[13px] text-gray-500">
                     <Loader2 size={16} className="inline animate-spin mr-2" />
-                    Loading active examinations…
+                    Loading active quizzes…
                   </td>
                 </tr>
               )}
@@ -984,8 +984,7 @@ export default function AdminDashboard() {
                   />
                   <p className="mt-1 text-[12px] text-gray-500">
                     Students get a default password derived from their name and candidate number.
-                    Staff passwords are generated and shown once after creation. Assign a
-                    module later from the Users page.
+                    Staff passwords are generated and shown once after creation.
                   </p>
                 </div>
               </form>

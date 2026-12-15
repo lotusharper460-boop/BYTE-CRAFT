@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { ChevronRight, FileCheck, Globe, Building2, Loader2, Search, Users } from "lucide-react";
+import { ChevronRight, FileCheck, Globe, Lock, Loader2, Search, Users } from "lucide-react";
 import { useApi } from "@/lib/useApi";
 import { ErrorBanner } from "@/components/admin/ui";
 
@@ -25,7 +25,7 @@ interface ExamRow {
 }
 
 const KIND_LABEL: Record<string, string> = {
-  MID_SEMESTER: "Mid-semester",
+  MID_SEMESTER: "Interim",
   END_OF_SEMESTER: "Final quiz",
   MOCK: "Mock",
   QUIZ: "Quiz",
@@ -100,7 +100,7 @@ export default function ExamResultsIndex() {
           <div className="relative flex-1 min-w-[240px] max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
             <Input
-              placeholder="Search by paper title, course or subject..."
+              placeholder="Search by quiz title or subject..."
               className="pl-9 h-9"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -166,7 +166,7 @@ export default function ExamResultsIndex() {
                         </Badge>
                       ) : (
                         <Badge variant="gray-tint" className="gap-1.5">
-                          <Building2 size={12} /> School
+                          <Lock size={12} /> Internal
                         </Badge>
                       )}
                     </td>

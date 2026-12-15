@@ -96,7 +96,7 @@ export default function BulkImport() {
     ? scopeType === "course"
       ? (() => {
           const course = courses.data?.find((c) => c.id === scopeId);
-          return course ? `${course.code} — ${course.title}` : "course";
+          return course ? `${course.code} — ${course.title}` : "subject";
         })()
       : (() => {
           const subject = subjects.data?.find((s) => s.id === scopeId);
@@ -133,7 +133,7 @@ export default function BulkImport() {
   const startImport = async () => {
     setError(null);
     if (!scopeId || !scopeType) {
-      setError("Choose a course or subject first.");
+      setError("Choose a subject first.");
       return;
     }
     if (!file) {
@@ -241,9 +241,9 @@ export default function BulkImport() {
                   setTopicId("");
                 }}
               >
-                <option value="">Select a course or subject...</option>
+                <option value="">Select a subject...</option>
                 {!!courses.data?.length && (
-                  <optgroup label="Courses">
+                  <optgroup label="Byte Craft Subjects">
                     {courses.data.map((course) => (
                       <option key={course.id} value={`course:${course.id}`}>
                         {course.code} — {course.title}
@@ -502,7 +502,7 @@ export default function BulkImport() {
       <div className="flex items-start gap-2 text-[12px] text-gray-500">
         <CheckCircle2 size={14} className="mt-0.5 shrink-0" />
         <span>
-          Imports run in a background worker. Questions are saved to the selected course or subject and can be used in
+          Imports run in a background worker. Questions are saved to the selected subject and can be used in
           a quiz immediately.
         </span>
       </div>

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
-  Plus, Trash2, School, Globe, Loader2, CheckCircle2, Copy, ExternalLink, AlertCircle, Info,
+  Plus, Trash2, BookOpen, Globe, Loader2, CheckCircle2, Copy, ExternalLink, AlertCircle, Info,
 } from "lucide-react";
 import { apiClient } from "@/lib/apiClient";
 import { useApi } from "@/lib/useApi";
@@ -76,7 +76,7 @@ const newSection = (index: number): SectionForm => ({
 });
 
 const KINDS: { value: string; label: string }[] = [
-  { value: "MID_SEMESTER", label: "Mid-term quiz" },
+  { value: "MID_SEMESTER", label: "Interim quiz" },
   { value: "END_OF_SEMESTER", label: "Final quiz" },
   { value: "QUIZ", label: "Continuous assessment / quiz" },
   { value: "MOCK", label: "Mock quiz" },
@@ -146,7 +146,7 @@ export default function ExamBuilder() {
     scopeId && scopeType ? `/content/questions/available?${scopeType}Id=${scopeId}` : null,
   );
 
-  // In-house exams live in the organisation timetable and must belong to a course.
+  // In-house quizzes live in the organisation timetable and must belong to a subject.
   React.useEffect(() => {
     if (audience === "INSTITUTIONAL" && scope.startsWith("subject:")) setScope("");
   }, [audience, scope]);
@@ -185,7 +185,7 @@ export default function ExamBuilder() {
 
   const validateStep = (current: number): string | null => {
     if (current === 1) {
-      if (!scope) return audience === "PUBLIC" ? "Choose a course or subject." : "Choose a course.";
+      if (!scope) return "Choose a subject.";
       if (!title.trim()) return "Enter a quiz title.";
       return null;
     }
@@ -395,10 +395,10 @@ export default function ExamBuilder() {
                             : "border-gray-200 hover:border-gray-300"
                         }`}
                       >
-                        <School size={18} className="text-blue-700" />
+                        <BookOpen size={18} className="text-blue-700" />
                         <div className="mt-2 text-[13px] font-semibold text-gray-900">Internal Quiz (Byte Craft)</div>
                         <div className="text-[12px] text-gray-500">
-                          Course quiz for Byte Craft; automatically visible to admin for scheduling.
+                          Subject quiz for Byte Craft; automatically visible to admins for scheduling.
                         </div>
                       </button>
                       <button
@@ -413,7 +413,7 @@ export default function ExamBuilder() {
                         <Globe size={18} className="text-blue-700" />
                         <div className="mt-2 text-[13px] font-semibold text-gray-900">Public / Open Quiz</div>
                         <div className="text-[12px] text-gray-500">
-                          Accessible by public link — Post-UTME screening, external, or certification exams.
+                          Accessible by public link — open, external, or certification quizzes.
                         </div>
                       </button>
                     </div>
@@ -422,7 +422,7 @@ export default function ExamBuilder() {
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <label className="text-[13px] font-semibold text-gray-900">
-                        {audience === "PUBLIC" ? "Course or subject" : "Course"}
+                        Subject
                       </label>
                       <button
                         type="button"
@@ -435,7 +435,7 @@ export default function ExamBuilder() {
                     <select className={selectCls} value={scope} onChange={(e) => setScope(e.target.value)}>
                       <option value="">Select...</option>
                       {!!courses.data?.length && (
-                        <optgroup label="Byte Craft Courses">
+                        <optgroup label="Byte Craft Subjects">
                           {courses.data.map((course) => (
                             <option key={course.id} value={`course:${course.id}`}>
                               {course.code} — {course.title}
@@ -444,7 +444,7 @@ export default function ExamBuilder() {
                         </optgroup>
                       )}
                       {audience === "PUBLIC" && !!subjects.data?.length && (
-                        <optgroup label="Public Subjects (Post-UTME / External)">
+                        <optgroup label="Public Subjects (External)">
                           {subjects.data.map((subject) => (
                             <option key={subject.id} value={`subject:${subject.id}`}>
                               {subject.name}
@@ -457,19 +457,13 @@ export default function ExamBuilder() {
                     </select>
                     <p className="text-[12px] text-gray-500 mt-1">
                       {audience === "PUBLIC"
-                        ? "A public quiz can be taken by any candidate without institutional enrollment."
-                        : "Internal exams must use a course assigned to you."}
+                        ? "A public quiz can be taken by any candidate via the link."
+                        : "Internal quizzes must use a subject assigned to you."}
                     </p>
                     {selectedSubject && (
                       <p className="text-[12px] text-gray-500 mt-1">
                         {selectedSubject.institution ?? "Byte Craft"} ·{" "}
                         {selectedSubject.questionCount} questions in the bank
-                      </p>
-                    )}
-                    {selectedCourse && (
-                      <p className="text-[12px] text-gray-500 mt-1">
-                        Level {selectedCourse.level}00 ·{" "}
-                        {[...(courses.data ?? [])].find((c) => c.id === selectedCourse.id)?.code}
                       </p>
                     )}
                   </div>
@@ -481,8 +475,8 @@ export default function ExamBuilder() {
                       onChange={(e) => setTitle(e.target.value)}
                       placeholder={
                         audience === "PUBLIC"
-                          ? "e.g. 2026/2027 Post-UTME General Screening Quiz"
-                          : "e.g. Web Essentials Mid-term Quiz"
+                          ? "e.g. General Screening Quiz"
+                          : "e.g. Web Essentials Review Quiz"
                       }
                     />
                   </div>
@@ -785,16 +779,16 @@ export default function ExamBuilder() {
                       <div className="flex items-start gap-2">
                         <Globe size={16} className="text-blue-700 mt-0.5 shrink-0" />
                         <p className="text-[13px] text-blue-950 font-medium">
-                          All public examinations require scheduling by an Administrator. When scheduled by the Administrator, a 6-digit candidate access code will be generated and sent directly to your notifications, and the public quiz link will become active.
+                          All public quizzes require scheduling by an Administrator. Once scheduled, a 6-digit candidate access code will be generated and sent directly to your notifications, and the public quiz link will become active.
                         </p>
                       </div>
                     </div>
                   ) : (
                     <div className="rounded-lg border border-blue-200 bg-blue-50/50 p-4">
                       <div className="flex items-start gap-2">
-                        <School size={16} className="text-blue-700 mt-0.5 shrink-0" />
+                        <BookOpen size={16} className="text-blue-700 mt-0.5 shrink-0" />
                         <p className="text-[13px] text-blue-950 font-medium">
-                          Internal examinations are timetabled and scheduled by an Administrator. The quiz paper becomes active once an Administrator schedules a sitting.
+                          Internal quizzes are timetabled and scheduled by an Administrator. The quiz becomes active once an Administrator schedules a sitting.
                         </p>
                       </div>
                     </div>
@@ -818,7 +812,7 @@ export default function ExamBuilder() {
                         ? `${selectedCourse.code} — ${selectedCourse.title}`
                         : selectedSubject
                           ? `${selectedSubject.name}${selectedSubject.level ? ` (${selectedSubject.level})` : ""}`
-                          : "No course or subject selected"}
+                          : "No subject selected"}
                     </p>
                     <p className="text-[13px] text-gray-500">
                       {KINDS.find((k) => k.value === kind)?.label ?? kind}
@@ -868,7 +862,7 @@ export default function ExamBuilder() {
                   <div className="flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3">
                     <Info size={16} className="text-blue-600 mt-0.5 shrink-0" />
                     <p className="text-[12px] text-blue-900">
-                      All examinations (internal and public) require scheduling by an Administrator before becoming active.
+                      All quizzes (internal and public) require scheduling by an Administrator before becoming active.
                     </p>
                   </div>
                 </div>
@@ -936,15 +930,15 @@ export default function ExamBuilder() {
       {subjectsOpen && (
         <FormModal
           title="New subject"
-          subtitle="For open, external or entrance exams (e.g. Post-UTME) that do not belong to an internal Byte Craft course."
+          subtitle="For open, external or general quizzes that do not belong to a specific Byte Craft subject."
           fields={[
-            { key: "name", label: "Subject / Quiz name", required: true, placeholder: "e.g. Post-UTME General Mathematics" },
-            { key: "code", label: "Code (optional)", half: true, placeholder: "e.g. PUTME-MTH" },
+            { key: "name", label: "Subject / Quiz name", required: true, placeholder: "e.g. General Mathematics" },
+            { key: "code", label: "Code (optional)", half: true, placeholder: "e.g. GEN-MATH" },
             {
               key: "level",
-              label: "Level / target group",
+              label: "Target group",
               half: true,
-              placeholder: "e.g. 100 Level or General",
+              placeholder: "e.g. General",
             },
             { key: "institution", label: "Group / Board", placeholder: "e.g. Byte Craft Learning Group" },
             {
@@ -953,7 +947,7 @@ export default function ExamBuilder() {
               type: "select",
               options: [
                 { value: "ENTRANCE", label: "Placement practice" },
-                { value: "UNIVERSITY", label: "Course review" },
+                { value: "UNIVERSITY", label: "Subject review" },
                 { value: "PROFESSIONAL", label: "Certification prep" },
                 { value: "OTHER", label: "Open quiz" },
               ],

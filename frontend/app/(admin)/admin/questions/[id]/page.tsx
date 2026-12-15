@@ -170,7 +170,7 @@ export default function QuestionEditor() {
   const save = async (status: "DRAFT" | "APPROVED") => {
     setError(null);
     if (!scopeId || !scopeType) {
-      setError("Choose a course or subject.");
+      setError("Choose a subject.");
       return;
     }
     if (!stemText.trim() && !stemMedia) {
@@ -531,7 +531,7 @@ export default function QuestionEditor() {
             <Card title="Settings">
               <div className="space-y-4">
                 <div>
-                  <label className="text-[13px] font-semibold text-gray-900 block mb-1.5">Course / subject</label>
+                  <label className="text-[13px] font-semibold text-gray-900 block mb-1.5">Subject</label>
                   <select
                     className={selectCls}
                     value={scope}
@@ -542,7 +542,7 @@ export default function QuestionEditor() {
                   >
                     <option value="">Select...</option>
                     {!!courses.data?.length && (
-                      <optgroup label="Courses">
+                      <optgroup label="Byte Craft Subjects">
                         {courses.data.map((course) => (
                           <option key={course.id} value={`course:${course.id}`}>
                             {course.code} — {course.title}

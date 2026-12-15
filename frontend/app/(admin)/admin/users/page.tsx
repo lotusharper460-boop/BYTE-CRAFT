@@ -52,19 +52,6 @@ interface ApiUser {
   createdAt: string;
 }
 
-interface StructureModule {
-  id: string;
-  code: string;
-  name: string;
-  active: boolean;
-}
-interface StructureTrack {
-  id: string;
-  code: string;
-  name: string;
-  modules: StructureModule[];
-}
-
 const ROLE_OPTIONS: { key: RoleKey; label: string }[] = [
   { key: "STUDENT", label: "Student" },
   { key: "ADMIN", label: "Administrator" },
@@ -144,16 +131,6 @@ export default function UsersAndRoles() {
     `/admin/users?${query}`,
   );
 
-  // Modules power the create/edit dropdowns.
-  const { data: tracks = [] } = useApi<StructureTrack[]>("/admin/structure");
-  const modules = useMemo(
-    () =>
-      tracks
-        .flatMap((c) => c.modules.map((d) => ({ ...d, track: c.name })))
-        .sort((a, b) => a.name.localeCompare(b.name)),
-    [tracks],
-  );
-
   // Reset to page 1 whenever a filter changes.
   useEffect(() => {
     setCurrentPage(1);
@@ -176,16 +153,6 @@ export default function UsersAndRoles() {
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [bulkRoleSelected, setBulkRoleSelected] = useState<RoleKey>("STUDENT");
 
-  // Courses for assignment & enrollment
-  const { data: rawAllCourses } = useApi<{
-    id: string;
-    code: string;
-    title: string;
-    level?: number;
-    moduleId?: string;
-    module?: { id: string; code: string; name: string } | null;
-  }[]>("/admin/courses?status=active");
-  const allCourses = useMemo(() => (Array.isArray(rawAllCourses) ? rawAllCourses : []), [rawAllCourses]);
   const [assignedCourseIds, setAssignedCourseIds] = useState<string[]>([]);
   const [courseSearch, setCourseSearch] = useState<string>("");
   const [loadingUserCourses, setLoadingUserCourses] = useState<boolean>(false);
@@ -193,8 +160,6 @@ export default function UsersAndRoles() {
   const selectAllCheckboxRef = useRef<HTMLInputElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
   const [importing, setImporting] = useState(false);
-  const [importDefaultDept, setImportDefaultDept] = useState<string>("");
-  const [importDefaultLevel, setImportDefaultLevel] = useState<number>(100);
   const [importSummary, setImportSummary] = useState<{
     total: number;
     created: number;
@@ -203,10 +168,10 @@ export default function UsersAndRoles() {
 
   const handleDownloadTemplate = () => {
     const csvContent = toCsv([
-      ["Full Name", "Role", "Candidate Code", "Staff ID", "Email", "Module", "Level", "Password"],
-      ["Ogunleye Adewale Samuel", "STUDENT", "CSC/2022/001", "", "adewale@bytecraft.example", "Computer Science", "100", ""],
-      ["Ada Nwosu", "ADMIN", "", "STF/ADM/014", "ada.nwosu@bytecraft.example", "General Studies", "", ""],
-      ["Bello Kemi Victoria", "STUDENT", "CSC/2022/002", "", "kemi@bytecraft.example", "Computer Science", "100", ""],
+      ["Full Name", "Role", "Candidate Code", "Staff ID", "Email", "Password"],
+      ["Ogunleye Adewale Samuel", "STUDENT", "CSC/2022/001", "", "adewale@bytecraft.example", ""],
+      ["Ada Nwosu", "ADMIN", "", "STF/ADM/014", "ada.nwosu@bytecraft.example", ""],
+      ["Bello Kemi Victoria", "STUDENT", "CSC/2022/002", "", "kemi@bytecraft.example", ""],
     ]);
     downloadText("Byte Craft_Users_Import_Template.csv", csvContent);
   };
@@ -476,8 +441,6 @@ export default function UsersAndRoles() {
       const iStaff = index("staffid", "staff", "staffnumber", "staffno", "employeeno");
       const iEmail = index("email", "emailaddress");
       const iPhone = index("phone", "phonenumber", "mobile", "tel");
-      const iDept = index("module", "dept", "programme", "courseofstudy", "modulecode");
-      const iLevel = index("level", "academiclevel", "classlevel", "year");
       const iPassword = index("password");
       if (iName < 0) throw new Error("CSV needs at least a 'Name' or 'Full Name' column.");
 
@@ -486,7 +449,6 @@ export default function UsersAndRoles() {
         const candidate = iCandidate >= 0 ? r[iCandidate]?.trim() : undefined;
         const staff = iStaff >= 0 ? r[iStaff]?.trim() : undefined;
         const effectiveRole = rawRole || (candidate ? "STUDENT" : staff ? "ADMIN" : "STUDENT");
-        const rawLevel = iLevel >= 0 ? Number(r[iLevel]?.replace(/\D/g, "")) : undefined;
         return {
           names: r[iName]?.trim(),
           role: effectiveRole,
@@ -494,8 +456,6 @@ export default function UsersAndRoles() {
           staffId: staff,
           email: iEmail >= 0 ? r[iEmail]?.trim() : undefined,
           phone: iPhone >= 0 ? r[iPhone]?.trim() : undefined,
-          module: iDept >= 0 ? r[iDept]?.trim() : undefined,
-          level: rawLevel && !isNaN(rawLevel) ? rawLevel : undefined,
           password: iPassword >= 0 ? r[iPassword]?.trim() : undefined,
         };
       }).filter((u) => u.names);
@@ -510,8 +470,6 @@ export default function UsersAndRoles() {
         body: JSON.stringify({
           rows: body,
           dryRun: false,
-          defaultModuleId: importDefaultDept || undefined,
-          defaultLevel: importDefaultLevel || undefined,
         }),
         success: "Import completed",
         onSuccess: (data, meta) => {
@@ -675,7 +633,6 @@ export default function UsersAndRoles() {
                 </th>
                 <th className="px-6 py-3.5 text-[13px] font-semibold text-gray-900">Name &amp; ID</th>
                 <th className="px-6 py-3.5 text-[13px] font-semibold text-gray-900">Roles</th>
-                <th className="px-6 py-3.5 text-[13px] font-semibold text-gray-900">Module</th>
                 <th className="px-6 py-3.5 text-[13px] font-semibold text-gray-900">Status</th>
                 <th className="px-6 py-3.5 text-[13px] font-semibold text-gray-900">Last login</th>
                 <th className="px-6 py-3.5 w-14 text-right">Actions</th>
@@ -684,13 +641,13 @@ export default function UsersAndRoles() {
             <tbody className="divide-y divide-gray-100">
               {loading && users.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-gray-500 text-[14px]">
+                  <td colSpan={6} className="px-6 py-12 text-center text-gray-500 text-[14px]">
                     <Loader2 size={18} className="inline animate-spin mr-2" /> Loading users…
                   </td>
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-gray-400 text-[14px]">
+                  <td colSpan={6} className="px-6 py-12 text-center text-gray-400 text-[14px]">
                     No users found matching your filters.
                   </td>
                 </tr>
@@ -748,18 +705,9 @@ export default function UsersAndRoles() {
                             onClick={() => openEditUser(u)}
                             className="inline-flex items-center gap-1 text-[11px] text-blue-600 font-medium hover:text-blue-800 hover:underline cursor-pointer"
                           >
-                            <BookOpen size={11} /> {u.roles.includes("STUDENT") ? "Manage enrollments" : "Manage courses"}
+                            <BookOpen size={11} /> Edit
                           </button>
                         </div>
-                      </td>
-
-                      <td className="px-6 py-4 text-[14px] text-gray-700">
-                        <div>{u.module?.name ?? "—"}</div>
-                        {u.level && u.roles.includes("STUDENT") && (
-                          <span className="inline-block mt-0.5 text-[11px] font-semibold text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-200">
-                            {u.level} Level
-                          </span>
-                        )}
                       </td>
 
                       <td className="px-6 py-4">
@@ -905,206 +853,6 @@ export default function UsersAndRoles() {
                   {action.fieldErrors.email && <p className="mt-1 text-[12px] text-red-600">{action.fieldErrors.email}</p>}
                 </div>
               </div>
-
-              <div className={`grid gap-3 ${form.roles.includes("STUDENT") ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
-                <div>
-                  <label className="text-[13px] font-medium text-gray-700 block mb-1">Module</label>
-                  <select
-                    className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-[14px] text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    value={form.moduleId}
-                    onChange={(e) => {
-                      const deptId = e.target.value;
-                      setForm({ ...form, moduleId: deptId });
-                      if (deptId) {
-                        const targetLvl = form.roles.includes("STUDENT") ? Number(form.level) || 100 : undefined;
-                        const matching = allCourses.filter((c) => c.moduleId === deptId || c.module?.id === deptId);
-                        const lvlCourses = matching.filter((c) => !targetLvl || !c.level || c.level === targetLvl);
-                        const toAssign = lvlCourses.length > 0 ? lvlCourses : matching;
-                        if (toAssign.length > 0) {
-                          setAssignedCourseIds((prev) => Array.from(new Set([...prev, ...toAssign.map((c) => c.id)])));
-                        }
-                      }
-                    }}
-                  >
-                    <option value="">No module</option>
-                    {modules.map((d) => (
-                      <option key={d.id} value={d.id} disabled={!d.active}>
-                        {d.name} ({d.code}){d.active ? "" : " — archived"}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {form.roles.includes("STUDENT") && (
-                  <div>
-                    <label className="text-[13px] font-medium text-gray-700 block mb-1">
-                      Academic Level <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-[14px] text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
-                      value={form.level}
-                      onChange={(e) => {
-                        const newLvl = Number(e.target.value);
-                        setForm({ ...form, level: newLvl });
-                        if (form.moduleId) {
-                          const matching = allCourses
-                            .filter(
-                              (c) =>
-                                (c.moduleId === form.moduleId || c.module?.id === form.moduleId) &&
-                                (!c.level || c.level === newLvl)
-                            )
-                            .map((c) => c.id);
-                          if (matching.length > 0) {
-                            setAssignedCourseIds(matching);
-                          }
-                        }
-                      }}
-                    >
-                      <option value={100}>100 Level</option>
-                      <option value={200}>200 Level</option>
-                      <option value={300}>300 Level</option>
-                      <option value={400}>400 Level</option>
-                      <option value={500}>500 Level</option>
-                      <option value={600}>600 Level</option>
-                    </select>
-                  </div>
-                )}
-              </div>
-
-              {/* Course Assignment & Enrollment */}
-              <div className="pt-2 border-t border-gray-100">
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-[13px] font-medium text-gray-800 flex items-center gap-1.5">
-                    <BookOpen size={15} className="text-blue-600" />
-                    {form.roles.includes("STUDENT") ? "Enrolled Courses" : "Assigned Courses"} ({assignedCourseIds.length})
-                  </label>
-                  <span className="text-[11px] text-gray-500">
-                    {form.roles.includes("STUDENT")
-                      ? "Student will be registered for exams in selected courses"
-                      : "Staff will author & manage exams for selected courses"}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-blue-600 mb-1 px-1">
-                  <div className="flex items-center gap-2">
-                    {form.moduleId && form.roles.includes("STUDENT") && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const lvl = Number(form.level) || 100;
-                          const lvlCourses = allCourses
-                            .filter(
-                              (c) =>
-                                (c.moduleId === form.moduleId || c.module?.id === form.moduleId) &&
-                                (!c.level || c.level === lvl)
-                            )
-                            .map((c) => c.id);
-                          setAssignedCourseIds(lvlCourses.length > 0 ? lvlCourses : []);
-                        }}
-                        className="hover:underline font-semibold"
-                      >
-                        + Select {form.level}L dept courses
-                      </button>
-                    )}
-                    {form.moduleId && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const deptCourseIds = allCourses
-                            .filter((c) => c.moduleId === form.moduleId || c.module?.id === form.moduleId)
-                            .map((c) => c.id);
-                          setAssignedCourseIds((prev) => Array.from(new Set([...prev, ...deptCourseIds])));
-                        }}
-                        className="hover:underline text-gray-500 font-medium"
-                      >
-                        + All dept courses
-                      </button>
-                    )}
-                  </div>
-                  {assignedCourseIds.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setAssignedCourseIds([])}
-                      className="text-red-500 hover:underline ml-auto"
-                    >
-                      Clear selection
-                    </button>
-                  )}
-                </div>
-
-                  {loadingUserCourses ? (
-                    <div className="py-4 text-center text-xs text-gray-500 flex items-center justify-center gap-2">
-                      <Loader2 size={14} className="animate-spin text-blue-600" /> Loading assignments...
-                    </div>
-                  ) : (
-                    <div className="border border-gray-200 rounded-lg p-2.5 bg-gray-50/50 space-y-2">
-                      <div className="relative">
-                        <Search size={13} className="absolute left-2.5 top-2.5 text-gray-400" />
-                        <input
-                          type="text"
-                          placeholder="Search courses by code or title..."
-                          value={courseSearch}
-                          onChange={(e) => setCourseSearch(e.target.value)}
-                          className="w-full h-8 pl-8 pr-3 text-xs rounded border border-gray-200 bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
-                        />
-                      </div>
-
-                      <div className="max-h-36 overflow-y-auto space-y-1 pr-1">
-                        {allCourses
-                          .filter((c) => {
-                            if (!courseSearch.trim()) return true;
-                            const term = courseSearch.toLowerCase();
-                            return (
-                              c.code?.toLowerCase().includes(term) ||
-                              c.title?.toLowerCase().includes(term)
-                            );
-                          })
-                          .map((c) => {
-                            const isChecked = assignedCourseIds.includes(c.id);
-                            return (
-                              <label
-                                key={c.id}
-                                className={`flex items-center justify-between p-2 rounded text-xs transition-colors cursor-pointer border ${
-                                  isChecked
-                                    ? "bg-blue-50/70 border-blue-200 text-blue-900 font-medium"
-                                    : "bg-white border-gray-100 hover:bg-gray-50 text-gray-700"
-                                }`}
-                              >
-                                <div className="flex items-center gap-2">
-                                  <input
-                                    type="checkbox"
-                                    checked={isChecked}
-                                    onChange={() => {
-                                      setAssignedCourseIds((prev) =>
-                                        isChecked
-                                          ? prev.filter((id) => id !== c.id)
-                                          : [...prev, c.id]
-                                      );
-                                    }}
-                                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 h-3.5 w-3.5"
-                                  />
-                                  <span className="font-mono font-semibold">{c.code}</span>
-                                  <span className="truncate max-w-[200px] text-gray-600">
-                                    {c.title}
-                                  </span>
-                                </div>
-                                {c.level && (
-                                  <span className="text-[10px] text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded">
-                                    {c.level}L
-                                  </span>
-                                )}
-                              </label>
-                            );
-                          })}
-                        {allCourses.length === 0 && (
-                          <p className="text-[11px] text-gray-400 text-center py-2">
-                            No courses found. Add courses in Academic Structure.
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
 
               <div>
                 <label className="text-[13px] font-medium text-gray-700 block mb-1">Password</label>
@@ -1254,45 +1002,6 @@ export default function UsersAndRoles() {
                     </Button>
                   </div>
 
-                  {/* Optional Defaults */}
-                  <div className="bg-gray-50/70 border border-gray-200 rounded-lg p-3 space-y-3">
-                    <span className="text-[11px] font-semibold text-gray-700 uppercase tracking-wider block">
-                      Batch Defaults (used if column is missing in CSV)
-                    </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <div>
-                        <label className="text-[11px] font-medium text-gray-600 block mb-1">Default Module</label>
-                        <select
-                          value={importDefaultDept}
-                          onChange={(e) => setImportDefaultDept(e.target.value)}
-                          className="w-full h-8.5 rounded border border-gray-300 bg-white px-2 text-xs text-gray-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                        >
-                          <option value="">Auto-detect from CSV / Candidate Prefix</option>
-                          {modules.map((d) => (
-                            <option key={d.id} value={d.id} disabled={!d.active}>
-                              {d.name} ({d.code})
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="text-[11px] font-medium text-gray-600 block mb-1">Default Student Level</label>
-                        <select
-                          value={importDefaultLevel}
-                          onChange={(e) => setImportDefaultLevel(Number(e.target.value))}
-                          className="w-full h-8.5 rounded border border-gray-300 bg-white px-2 text-xs text-gray-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                        >
-                          <option value={100}>100 Level</option>
-                          <option value={200}>200 Level</option>
-                          <option value={300}>300 Level</option>
-                          <option value={400}>400 Level</option>
-                          <option value={500}>500 Level</option>
-                          <option value={600}>600 Level</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-
                   {/* Upload Box */}
                   <button
                     type="button"
@@ -1309,7 +1018,7 @@ export default function UsersAndRoles() {
                       {importing ? "Parsing and importing users..." : "Click to select a CSV file"}
                     </p>
                     <p className="text-[12px] text-gray-500 max-w-sm">
-                      Supports up to 2,000 records per upload with auto-enrollment in active courses.
+                      Supports up to 2,000 records per upload.
                     </p>
                   </button>
 
@@ -1320,9 +1029,7 @@ export default function UsersAndRoles() {
                       <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Role</code>,{" "}
                       <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Candidate Code</code>,{" "}
                       <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Staff ID</code>,{" "}
-                      <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Email</code>,{" "}
-                      <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Module</code>,{" "}
-                      <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Level</code>
+                      <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Email</code>
                     </p>
                   </div>
 
@@ -1438,206 +1145,6 @@ export default function UsersAndRoles() {
                   <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
                 </div>
               </div>
-
-              <div className={`grid gap-3 ${form.roles.includes("STUDENT") ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
-                <div>
-                  <label className="text-[13px] font-medium text-gray-700 block mb-1">Module</label>
-                  <select
-                    className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-[14px] text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    value={form.moduleId}
-                    onChange={(e) => {
-                      const deptId = e.target.value;
-                      setForm({ ...form, moduleId: deptId });
-                      if (deptId) {
-                        const targetLvl = form.roles.includes("STUDENT") ? Number(form.level) || 100 : undefined;
-                        const matching = allCourses.filter((c) => c.moduleId === deptId || c.module?.id === deptId);
-                        const lvlCourses = matching.filter((c) => !targetLvl || !c.level || c.level === targetLvl);
-                        const toAssign = lvlCourses.length > 0 ? lvlCourses : matching;
-                        if (toAssign.length > 0) {
-                          setAssignedCourseIds((prev) => Array.from(new Set([...prev, ...toAssign.map((c) => c.id)])));
-                        }
-                      }
-                    }}
-                  >
-                    <option value="">No module</option>
-                    {modules.map((d) => (
-                      <option key={d.id} value={d.id} disabled={!d.active}>
-                        {d.name} ({d.code}){d.active ? "" : " — archived"}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {form.roles.includes("STUDENT") && (
-                  <div>
-                    <label className="text-[13px] font-medium text-gray-700 block mb-1">
-                      Academic Level <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-[14px] text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
-                      value={form.level}
-                      onChange={(e) => {
-                        const newLvl = Number(e.target.value);
-                        setForm({ ...form, level: newLvl });
-                        if (form.moduleId) {
-                          const matching = allCourses
-                            .filter(
-                              (c) =>
-                                (c.moduleId === form.moduleId || c.module?.id === form.moduleId) &&
-                                (!c.level || c.level === newLvl)
-                            )
-                            .map((c) => c.id);
-                          if (matching.length > 0) {
-                            setAssignedCourseIds(matching);
-                          }
-                        }
-                      }}
-                    >
-                      <option value={100}>100 Level</option>
-                      <option value={200}>200 Level</option>
-                      <option value={300}>300 Level</option>
-                      <option value={400}>400 Level</option>
-                      <option value={500}>500 Level</option>
-                      <option value={600}>600 Level</option>
-                    </select>
-                  </div>
-                )}
-              </div>
-
-              {/* Course Assignment & Enrollment */}
-              <div className="pt-2 border-t border-gray-100">
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-[13px] font-medium text-gray-800 flex items-center gap-1.5">
-                    <BookOpen size={15} className="text-blue-600" />
-                    {form.roles.includes("STUDENT") ? "Enrolled Courses" : "Assigned Courses"} ({assignedCourseIds.length})
-                  </label>
-                  <span className="text-[11px] text-gray-500">
-                    {form.roles.includes("STUDENT")
-                      ? "Student will be registered for exams in selected courses"
-                      : "Staff will author & manage exams for selected courses"}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-blue-600 mb-1 px-1">
-                  <div className="flex items-center gap-2">
-                    {form.moduleId && form.roles.includes("STUDENT") && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const lvl = Number(form.level) || 100;
-                          const lvlCourses = allCourses
-                            .filter(
-                              (c) =>
-                                (c.moduleId === form.moduleId || c.module?.id === form.moduleId) &&
-                                (!c.level || c.level === lvl)
-                            )
-                            .map((c) => c.id);
-                          setAssignedCourseIds(lvlCourses.length > 0 ? lvlCourses : []);
-                        }}
-                        className="hover:underline font-semibold"
-                      >
-                        + Select {form.level}L dept courses
-                      </button>
-                    )}
-                    {form.moduleId && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const deptCourseIds = allCourses
-                            .filter((c) => c.moduleId === form.moduleId || c.module?.id === form.moduleId)
-                            .map((c) => c.id);
-                          setAssignedCourseIds((prev) => Array.from(new Set([...prev, ...deptCourseIds])));
-                        }}
-                        className="hover:underline text-gray-500 font-medium"
-                      >
-                        + All dept courses
-                      </button>
-                    )}
-                  </div>
-                  {assignedCourseIds.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setAssignedCourseIds([])}
-                      className="text-red-500 hover:underline ml-auto"
-                    >
-                      Clear selection
-                    </button>
-                  )}
-                </div>
-
-                  {loadingUserCourses ? (
-                    <div className="py-4 text-center text-xs text-gray-500 flex items-center justify-center gap-2">
-                      <Loader2 size={14} className="animate-spin text-blue-600" /> Loading assignments...
-                    </div>
-                  ) : (
-                    <div className="border border-gray-200 rounded-lg p-2.5 bg-gray-50/50 space-y-2">
-                      <div className="relative">
-                        <Search size={13} className="absolute left-2.5 top-2.5 text-gray-400" />
-                        <input
-                          type="text"
-                          placeholder="Search courses by code or title..."
-                          value={courseSearch}
-                          onChange={(e) => setCourseSearch(e.target.value)}
-                          className="w-full h-8 pl-8 pr-3 text-xs rounded border border-gray-200 bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
-                        />
-                      </div>
-
-                      <div className="max-h-36 overflow-y-auto space-y-1 pr-1">
-                        {allCourses
-                          .filter((c) => {
-                            if (!courseSearch.trim()) return true;
-                            const term = courseSearch.toLowerCase();
-                            return (
-                              c.code?.toLowerCase().includes(term) ||
-                              c.title?.toLowerCase().includes(term)
-                            );
-                          })
-                          .map((c) => {
-                            const isChecked = assignedCourseIds.includes(c.id);
-                            return (
-                              <label
-                                key={c.id}
-                                className={`flex items-center justify-between p-2 rounded text-xs transition-colors cursor-pointer border ${
-                                  isChecked
-                                    ? "bg-blue-50/70 border-blue-200 text-blue-900 font-medium"
-                                    : "bg-white border-gray-100 hover:bg-gray-50 text-gray-700"
-                                }`}
-                              >
-                                <div className="flex items-center gap-2">
-                                  <input
-                                    type="checkbox"
-                                    checked={isChecked}
-                                    onChange={() => {
-                                      setAssignedCourseIds((prev) =>
-                                        isChecked
-                                          ? prev.filter((id) => id !== c.id)
-                                          : [...prev, c.id]
-                                      );
-                                    }}
-                                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500 h-3.5 w-3.5"
-                                  />
-                                  <span className="font-mono font-semibold">{c.code}</span>
-                                  <span className="truncate max-w-[200px] text-gray-600">
-                                    {c.title}
-                                  </span>
-                                </div>
-                                {c.level && (
-                                  <span className="text-[10px] text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded">
-                                    {c.level}L
-                                  </span>
-                                )}
-                              </label>
-                            );
-                          })}
-                        {allCourses.length === 0 && (
-                          <p className="text-[11px] text-gray-400 text-center py-2">
-                            No courses found. Add courses in Academic Structure.
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
 
               <div>
                 <label className="text-[13px] font-medium text-gray-700 block mb-1">

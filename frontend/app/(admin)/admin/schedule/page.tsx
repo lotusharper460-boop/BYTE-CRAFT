@@ -91,7 +91,7 @@ const STATUS_VARIANT: Record<SittingStatus, "blue-tint" | "success" | "gray-tint
 };
 
 const KIND_LABEL: Record<string, string> = {
-  MID_SEMESTER: "Mid-semester",
+  MID_SEMESTER: "Interim",
   END_OF_SEMESTER: "Final quiz",
   MOCK: "Mock",
   QUIZ: "Quiz",
@@ -288,7 +288,7 @@ export default function AdminExamSchedule() {
               <thead className="sticky top-0 bg-white z-0 outline outline-1 outline-gray-200 shadow-sm">
                 <tr>
                   <th className="px-6 py-3 text-[12px] font-semibold text-gray-500 uppercase">Date &amp; Time</th>
-                  <th className="px-6 py-3 text-[12px] font-semibold text-gray-500 uppercase">Course Details</th>
+                  <th className="px-6 py-3 text-[12px] font-semibold text-gray-500 uppercase">Quiz Details</th>
                   <th className="px-6 py-3 text-[12px] font-semibold text-gray-500 uppercase">Venue &amp; Capacity</th>
                   <th className="px-6 py-3 text-[12px] font-semibold text-gray-500 uppercase">Status</th>
                   <th className="px-6 py-3 w-16"></th>
@@ -700,7 +700,7 @@ export default function AdminExamSchedule() {
       {accessCode && (
         <Modal
           title="Quiz Access Code & Schedule Dispatch"
-          subtitle="This access code has been dispatched to candidates, invigilators, and the course lead."
+          subtitle="This access code has been dispatched to candidates, invigilators, and the quiz owner."
           onClose={() => setAccessCode(null)}
           footer={
             <Button onClick={() => setAccessCode(null)}>Done</Button>
