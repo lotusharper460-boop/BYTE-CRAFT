@@ -360,7 +360,7 @@ export default function ExamPreview() {
                   </div>
                   <p className="text-[13px] text-amber-800 mt-1">
                     {exam.status === "APPROVED"
-                      ? "This quiz is timetabled and scheduled for enrolled students."
+                      ? "This quiz is timetabled and scheduled for its students."
                       : "This quiz paper is awaiting scheduling by an Administrator. Access code is generated upon scheduling."}
                   </p>
                 </div>
@@ -392,7 +392,7 @@ export default function ExamPreview() {
                   </div>
                 </div>
                 <p className="text-[12px] text-amber-700">
-                  Hosts and enrolled candidates use this code to unlock the quiz attempt.
+                  Hosts and candidates use this code to unlock the quiz attempt.
                 </p>
               </div>
             )}

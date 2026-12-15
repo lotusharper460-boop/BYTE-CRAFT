@@ -61,7 +61,7 @@ export function ErrorPageLayout({
               Byte Craft
             </span>
             <span className="text-[10px] font-semibold text-blue-300 tracking-widest uppercase leading-none mt-1">
-              CBT EXAMINATION PORTAL
+              ONLINE QUIZ PORTAL
             </span>
           </div>
         </Link>

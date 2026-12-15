@@ -32,7 +32,6 @@ interface AttendanceRecord {
     studentId: string;
     candidateCode: string;
     names: string;
-    module: string;
     seatNumber?: string;
     status: "PRESENT" | "ABSENT";
     startedAt: string | null;
@@ -71,10 +70,10 @@ export function ExamAttendanceModal({ sittingId, onClose }: ExamAttendanceModalP
           endsAt: raw.endsAt || new Date().toISOString(),
           status: raw.status || "SCHEDULED",
           venue: raw.venue || "CBT Centre",
-          courseCode: raw.courseCode || "EXAM",
+          courseCode: raw.courseCode || "QUIZ",
           courseTitle: raw.courseTitle || raw.examTitle || "Quiz",
           session: raw.sessionName || raw.session || "Current period",
-          lead: raw.lead || "Course Lead",
+          lead: raw.lead || "Quiz Owner",
           invigilators: Array.isArray(raw.invigilators)
             ? raw.invigilators.map((i: any) => (typeof i === "string" ? i : i.names || i.id || ""))
             : [],
@@ -93,7 +92,6 @@ export function ExamAttendanceModal({ sittingId, onClose }: ExamAttendanceModalP
           studentId: a.studentId,
           candidateCode: a.candidateCode || "—",
           names: a.names,
-          module: a.module || "—",
           seatNumber: a.seatLabel || a.seatNumber,
           status: a.isPresent ? "PRESENT" : "ABSENT",
           startedAt: a.startedAt,
@@ -216,19 +214,19 @@ export function ExamAttendanceModal({ sittingId, onClose }: ExamAttendanceModalP
                       Byte Craft
                     </h1>
                     <p className="text-xs font-semibold uppercase tracking-wider text-gray-700">
-                      Ikorodu, Lagos State, Nigeria • Directorate of Academic Affairs & ICT
+                      Online Quiz Platform • Operations & Support Team
                     </p>
                   </div>
                 </div>
                 <div className="inline-block bg-gray-900 text-white px-4 py-1 rounded text-sm font-bold tracking-wide uppercase mt-2">
-                  Official Quiz Attendance & Verification Register
+                  Quiz Attendance & Verification Register
                 </div>
               </div>
 
               {/* Quiz Metadata Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-gray-50/50 dark:bg-slate-800/40 p-4 rounded-lg border border-gray-200 dark:border-slate-800 text-xs">
                 <div>
-                  <span className="text-gray-500 block font-medium">Course Code & Title:</span>
+                  <span className="text-gray-500 block font-medium">Quiz Code & Title:</span>
                   <span className="font-bold text-gray-900 text-sm">
                     {data.sitting.courseCode} - {data.sitting.courseTitle}
                   </span>
@@ -252,7 +250,7 @@ export function ExamAttendanceModal({ sittingId, onClose }: ExamAttendanceModalP
                   </span>
                 </div>
                 <div className="col-span-2">
-                  <span className="text-gray-500 block font-medium">Course Lead:</span>
+                  <span className="text-gray-500 block font-medium">Quiz Owner:</span>
                   <span className="font-semibold text-gray-900">{data.sitting.lead}</span>
                 </div>
                 <div className="col-span-2">
@@ -292,10 +290,9 @@ export function ExamAttendanceModal({ sittingId, onClose }: ExamAttendanceModalP
                   <thead>
                     <tr className="bg-gray-100 border-b border-gray-400 text-gray-800 font-bold uppercase text-[11px]">
                       <th className="py-2.5 px-2 border-r border-gray-300 w-10 text-center">S/N</th>
-                      <th className="py-2.5 px-3 border-r border-gray-300 w-32">Candidate / Reg No</th>
+                      <th className="py-2.5 px-3 border-r border-gray-300 w-32">Candidate Code</th>
                       <th className="py-2.5 px-3 border-r border-gray-300">Candidate Full Name</th>
-                      <th className="py-2.5 px-3 border-r border-gray-300 w-36">Module</th>
-                      <th className="py-2.5 px-2 border-r border-gray-300 w-20 text-center">Terminal</th>
+                                            <th className="py-2.5 px-2 border-r border-gray-300 w-20 text-center">Terminal</th>
                       <th className="py-2.5 px-2 border-r border-gray-300 w-20 text-center">Time In</th>
                       <th className="py-2.5 px-2 border-r border-gray-300 w-20 text-center">Time Out</th>
                       <th className="py-2.5 px-4 w-40 text-center">Candidate Signature</th>
@@ -304,8 +301,8 @@ export function ExamAttendanceModal({ sittingId, onClose }: ExamAttendanceModalP
                   <tbody className="divide-y divide-gray-300">
                     {data.candidates.length === 0 ? (
                       <tr>
-                        <td colSpan={8} className="py-8 text-center text-gray-500 italic">
-                          No candidates enrolled in this sitting.
+                        <td colSpan={7} className="py-8 text-center text-gray-500 italic">
+                          No candidates in this sitting.
                         </td>
                       </tr>
                     ) : (
@@ -328,9 +325,6 @@ export function ExamAttendanceModal({ sittingId, onClose }: ExamAttendanceModalP
                             <td className="py-2 px-3 border-r border-gray-300 font-semibold text-gray-900">
                               {c.names}
                             </td>
-                            <td className="py-2 px-3 border-r border-gray-300 text-gray-700 truncate">
-                              {c.module || "General"}
-                            </td>
                             <td className="py-2 px-2 border-r border-gray-300 text-center font-mono text-gray-700">
                               {c.seatNumber || `T-${String(c.sn).padStart(3, "0")}`}
                             </td>
@@ -351,7 +345,7 @@ export function ExamAttendanceModal({ sittingId, onClose }: ExamAttendanceModalP
                 </table>
               </div>
 
-              {/* Invigilation Certification Docket */}
+              {/* Host Certification Docket */}
               <div className="border border-gray-300 dark:border-slate-800 rounded-sm p-4 bg-gray-50/50 dark:bg-slate-800/40 print:bg-transparent text-xs space-y-4 break-inside-avoid">
                 <div className="font-bold uppercase tracking-wider text-gray-900 border-b border-gray-300 pb-1">
                   Host Certification & Handover
@@ -359,7 +353,7 @@ export function ExamAttendanceModal({ sittingId, onClose }: ExamAttendanceModalP
                 <p className="text-gray-700 leading-relaxed italic">
                   I/We hereby certify that the candidates listed above were present/absent as indicated, their identity was
                   verified before entry, and the quiz was conducted strictly in compliance with Byte Craft Quiz
-                  Codes and Academic Regulations.
+                  Rules.
                 </p>
                 <div className="grid grid-cols-2 gap-8 pt-4">
                   <div className="border-t border-gray-800 pt-2">
@@ -367,7 +361,7 @@ export function ExamAttendanceModal({ sittingId, onClose }: ExamAttendanceModalP
                     <span className="block text-gray-500 text-[11px] mt-1">Name: _____________________________________</span>
                   </div>
                   <div className="border-t border-gray-800 pt-2">
-                    <span className="block font-bold text-gray-900">Faculty Quiz Officer / Rep Signature & Date</span>
+                    <span className="block font-bold text-gray-900">Quiz Officer / Host Signature & Date</span>
                     <span className="block text-gray-500 text-[11px] mt-1">Name: _____________________________________</span>
                   </div>
                 </div>

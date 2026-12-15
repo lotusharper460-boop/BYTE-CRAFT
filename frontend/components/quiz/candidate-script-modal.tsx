@@ -209,7 +209,7 @@ export function CandidateScriptModal({
         }
         subtitle={
           data
-            ? `Candidate Code: ${data.student.candidateCode} · ${data.student.module} · Quiz: ${data.exam.title}`
+            ? `Candidate Code: ${data.student.candidateCode} · Quiz: ${data.exam.title}`
             : "Review question-by-question responses and grading breakdown."
         }
         onClose={onClose}

@@ -203,9 +203,9 @@ export default function QuestionBank() {
               setPage(1);
             }}
           >
-            <option value="">All courses and subjects</option>
+            <option value="">All subjects</option>
             {!!courses.data?.length && (
-              <optgroup label="Courses">
+              <optgroup label="Byte Craft Subjects">
                 {courses.data.map((course) => (
                   <option key={course.id} value={`course:${course.id}`}>
                     {course.code} — {course.title}
@@ -288,7 +288,7 @@ export default function QuestionBank() {
               <tr className="bg-white border-b border-gray-200">
                 <th className="px-4 py-3 text-[12px] font-semibold text-gray-500 uppercase w-14"></th>
                 <th className="px-4 py-3 text-[12px] font-semibold text-gray-500 uppercase">Question</th>
-                <th className="px-4 py-3 text-[12px] font-semibold text-gray-500 uppercase">Course / subject</th>
+                <th className="px-4 py-3 text-[12px] font-semibold text-gray-500 uppercase">Subject</th>
                 <th className="px-4 py-3 text-[12px] font-semibold text-gray-500 uppercase">Topic</th>
                 <th className="px-4 py-3 text-[12px] font-semibold text-gray-500 uppercase">Difficulty</th>
                 <th className="px-4 py-3 text-[12px] font-semibold text-gray-500 uppercase">Marks</th>
