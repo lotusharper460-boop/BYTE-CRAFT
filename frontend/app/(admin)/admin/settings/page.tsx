@@ -450,7 +450,7 @@ export default function SystemSettings() {
         {/* Tab Content */}
         <div className="flex-1 w-full space-y-6">
           {/* TAB 1: GENERAL SETTINGS */}
-          {activeTab === "general" && (
+          <div className={activeTab === "general" ? "tab-panel" : "hidden"}>
             <>
               <Card title="Platform Identity & Localization">
                 <div className="space-y-4 mt-2">
@@ -500,10 +500,10 @@ export default function SystemSettings() {
                 </div>
               </Card>
             </>
-          )}
+          </div>
 
           {/* TAB 2: SECURITY SETTINGS */}
-          {activeTab === "security" && (
+          <div className={activeTab === "security" ? "tab-panel" : "hidden"}>
             <>
               <Card title="Authentication & Access Control">
                 <div className="space-y-4 mt-2">
@@ -585,10 +585,10 @@ export default function SystemSettings() {
               </Card>
 
             </>
-          )}
+          </div>
 
           {/* TAB 3: QUIZ ENGINE DEFAULTS */}
-          {activeTab === "exam" && (
+          <div className={activeTab === "exam" ? "tab-panel" : "hidden"}>
             <>
               <Card title="Engine Configuration & Realtime Sync">
                 <p className="text-[13px] text-gray-500 mb-4 pb-3 border-b border-gray-100">
@@ -717,10 +717,10 @@ export default function SystemSettings() {
                 </div>
               </Card>
             </>
-          )}
+          </div>
 
           {/* TAB 4: NOTIFICATIONS */}
-          {activeTab === "notifications" && (
+          <div className={activeTab === "notifications" ? "tab-panel" : "hidden"}>
             <>
               <Card title="Notification Channels">
                 <div className="space-y-4 mt-2">
@@ -788,11 +788,11 @@ export default function SystemSettings() {
                 </div>
               </Card>
             </>
-          )}
+          </div>
 
           {/* TAB 5: DATA & BACKUPS */}
-          {activeTab === "data" && (
-            <Card title="Database Snapshots & Maintenance">
+          <div className={activeTab === "data" ? "tab-panel" : "hidden"}>
+              <Card title="Database Snapshots & Maintenance">
               <div className="space-y-4 mt-2">
                 <Toggle
                   checked={forms.data.autoDailyBackup}
@@ -821,7 +821,7 @@ export default function SystemSettings() {
                 </div>
               </div>
             </Card>
-          )}
+          </div>
         </div>
       </div>
 
