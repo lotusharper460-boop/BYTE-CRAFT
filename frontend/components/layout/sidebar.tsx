@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, Users, ScrollText, Settings,
-  Library, FileCheck, BarChart3, CalendarClock,
+  Library, Upload, FileCheck, BarChart3, CalendarClock,
   LogOut, Loader2,
   PanelLeftClose, PanelLeftOpen, X, ShieldCheck, AlertCircle, Bell,
   SlidersHorizontal,
@@ -21,6 +21,7 @@ const roleMenus = {
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
     { name: "Quiz schedule", href: "/admin/schedule", icon: CalendarClock },
     { name: "Question bank", href: "/admin/questions", icon: Library },
+    { name: "Upload", href: "/admin/import", icon: Upload },
     { name: "Quizzes", href: "/admin/quizzes", icon: FileCheck },
     { name: "Quiz results", href: "/admin/quiz-results", icon: BarChart3 },
     { name: "Results", href: "/admin/results", icon: BarChart3 },

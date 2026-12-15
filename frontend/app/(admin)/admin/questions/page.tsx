@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
-  Search, Plus, MoreHorizontal, Image as ImageIcon, CheckCircle2, Loader2, Sparkles, X, Trash2, Edit, Eye,
+  Search, Plus, Upload, MoreHorizontal, Image as ImageIcon, CheckCircle2, Loader2, Sparkles, X, Trash2, Edit, Eye,
 } from "lucide-react";
 import { useApi, useDebounced, type PageMeta } from "@/lib/useApi";
 import { mediaSrc, apiClient } from "@/lib/apiClient";
@@ -173,6 +173,9 @@ export default function QuestionBank() {
             </p>
           </div>
           <div className="flex items-center gap-2.5">
+            <Button variant="secondary" onClick={() => router.push("/admin/import")}>
+              <Upload className="mr-2" size={17} /> Upload
+            </Button>
             <Button onClick={() => router.push("/admin/questions/new")}>
               <Plus className="mr-2" size={18} /> Add question
             </Button>
@@ -308,6 +311,9 @@ export default function QuestionBank() {
                     </p>
                     {!hasFilters && (
                       <div className="mt-4 flex justify-center gap-2">
+                        <Button variant="secondary" onClick={() => router.push("/admin/import")}>
+                          <Upload size={16} className="mr-2" /> Upload
+                        </Button>
                         <Button onClick={() => router.push("/admin/questions/new")}>
                           <Plus size={16} className="mr-2" /> Add question
                         </Button>
