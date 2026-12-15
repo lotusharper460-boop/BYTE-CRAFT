@@ -63,7 +63,7 @@ function refreshAccessToken(): Promise<string | null> {
 function endSession() {
   if (typeof window === "undefined") return;
   // Never redirect candidates out of an ongoing examination attempt on transient auth issues
-  if (window.location.pathname.startsWith("/student/exam")) {
+  if (window.location.pathname.startsWith("/student/quiz")) {
     return;
   }
   safeLocalStorage.removeItem("accessToken");

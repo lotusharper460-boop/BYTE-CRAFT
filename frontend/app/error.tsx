@@ -58,7 +58,7 @@ export default function RootError({
           </h1>
 
           <p className="text-base sm:text-lg font-medium text-slate-200 mb-4 leading-relaxed">
-            An unexpected error occurred while processing this page. Your examination records remain safe.
+            An unexpected error occurred while processing this page. Your quiz records remain safe.
           </p>
 
           {error?.message && (
@@ -96,8 +96,8 @@ export default function RootError({
 
         <p className="mt-6 text-xs font-medium text-slate-500">
           Need immediate assistance?{" "}
-          <Link href="/support" className="text-blue-400 hover:text-blue-300 underline font-semibold">
-            Contact Support Desk
+          <Link href="/rules" className="text-blue-400 hover:text-blue-300 underline font-semibold">
+            View help
           </Link>
         </p>
       </div>

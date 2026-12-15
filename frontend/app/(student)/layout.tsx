@@ -5,7 +5,7 @@ import { RoleArea } from "@/components/layout/role-area";
 
 export default function StudentLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "";
-  const isExam = pathname.includes("/exam/");
+  const isExam = pathname.includes("/quiz/");
 
   if (isExam) {
     // html/body are overflow:hidden globally, so this wrapper is the exam page's
@@ -14,7 +14,7 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
     return (
       <RoleArea
         area="student"
-        title="Exam"
+        title="Quiz"
         bare
         bareClassName="page-scroll flex flex-col bg-gray-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans min-h-screen"
       >

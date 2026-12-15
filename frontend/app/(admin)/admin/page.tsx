@@ -41,7 +41,7 @@ import {
 import {
   CandidateParticipationModal,
   type CandidateParticipationExam,
-} from "@/components/exam/candidate-participation-modal";
+} from "@/components/quiz/candidate-participation-modal";
 import { copyToClipboard } from "@/lib/browser";
 import { apiClient } from "@/lib/apiClient";
 import {
@@ -144,11 +144,9 @@ export default function AdminDashboard() {
   const { data, loading, error, reload } = useApi<DashboardData>("/admin/dashboard");
   const { toast } = useToast();
   const createUserAction = useAction();
-  const createSessionAction = useAction();
 
   // Quick action modals
   const [isAddUserOpen, setIsAddUserOpen] = useState(false);
-  const [isCreateSessionOpen, setIsCreateSessionOpen] = useState(false);
   const [selectedExamForParticipation, setSelectedExamForParticipation] = useState<CandidateParticipationExam | null>(null);
   const [maskedCodes, setMaskedCodes] = useState<Record<string, boolean>>({});
   const [revealedCodes, setRevealedCodes] = useState<Record<string, string>>({});
@@ -177,13 +175,6 @@ export default function AdminDashboard() {
     email: "",
     role: "STUDENT" as (typeof ROLE_OPTIONS)[number]["key"],
     password: "",
-  });
-
-  // POST /admin/sessions takes a consecutive-year name plus the two dates.
-  const [newSession, setNewSession] = useState({
-    name: "",
-    startsOn: "",
-    endsOn: "",
   });
 
   useEffect(() => {
@@ -250,24 +241,6 @@ export default function AdminDashboard() {
     });
   };
 
-  const handleCreateSession = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    await createSessionAction.run("/admin/sessions", {
-      method: "POST",
-      body: JSON.stringify({
-        name: newSession.name,
-        startsOn: newSession.startsOn,
-        endsOn: newSession.endsOn,
-      }),
-      success: `Session ${newSession.name} created`,
-      onSuccess: () => {
-        setIsCreateSessionOpen(false);
-        setNewSession({ name: "", startsOn: "", endsOn: "" });
-        void reload();
-      },
-    });
-  };
 
   return (
     <div className="space-y-6 pb-12 relative">
@@ -275,7 +248,7 @@ export default function AdminDashboard() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h2 className="text-[20px] font-semibold text-gray-900 tracking-tight">System overview</h2>
-          <p className="text-gray-500 text-[14px] mt-0.5">Monitor platform health and active sessions.</p>
+          <p className="text-gray-500 text-[14px] mt-0.5">Monitor platform health and quiz activity.</p>
         </div>
         <div className="flex items-center gap-2 text-[12px] text-gray-500 bg-white border border-gray-200 px-3 py-1.5 rounded-md shadow-xs">
           <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -308,13 +281,13 @@ export default function AdminDashboard() {
           }
         />
 
-        {/* Exams today */}
+        {/* Quizzes today */}
         <StatCard
-          label="Exams today"
+          label="Quizzes today"
           value={stats ? String(stats.examsToday.total) : "—"}
           delta={stats ? `${stats.examsToday.inProgress} in progress` : ""}
           trendType="neutral"
-          href="/admin/sessions"
+          href="/admin/schedule"
           chart={
             <div className="w-16 h-8 flex items-center justify-end pb-1">
               <span className="text-[13px] font-semibold text-gray-500">today</span>
@@ -328,7 +301,7 @@ export default function AdminDashboard() {
           value={stats ? String(stats.openAlerts.total) : "—"}
           delta={stats ? `${stats.openAlerts.high} high severity` : ""}
           trendType={stats && stats.openAlerts.high > 0 ? "down" : "neutral"}
-          href="/admin/incidents"
+          href="/admin/controls"
           chart={
             <div className="w-16 h-8 flex items-center justify-end pb-1">
               <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-50 text-amber-600 border border-amber-200 text-[11px] font-bold">
@@ -417,7 +390,7 @@ export default function AdminDashboard() {
                       : "text-gray-600 hover:text-gray-900"
                   }`}
                 >
-                  Exams
+                  Quizzes
                 </button>
               </div>
 
@@ -529,7 +502,7 @@ export default function AdminDashboard() {
                               <div className="flex items-center justify-between gap-3">
                                 <span className="flex items-center gap-1.5 text-gray-600">
                                   <span className="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
-                                  {metric === "logins" ? "Logins" : "Exams"}
+                                  {metric === "logins" ? "Logins" : "Quizzes"}
                                 </span>
                                 <span className="font-bold text-gray-900">{val.toLocaleString()}</span>
                               </div>
@@ -607,7 +580,7 @@ export default function AdminDashboard() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-blue-50/70 border-b border-gray-200">
-                <th className="px-4 py-3 text-[13px] font-semibold text-gray-900">Exam & Course</th>
+                <th className="px-4 py-3 text-[13px] font-semibold text-gray-900">Quiz & Course</th>
                 <th className="px-4 py-3 text-[13px] font-semibold text-gray-900">Type</th>
                 <th className="px-4 py-3 text-[13px] font-semibold text-gray-900">Schedule (WAT)</th>
                 <th className="px-4 py-3 text-[13px] font-semibold text-gray-900">Status</th>
@@ -756,7 +729,7 @@ export default function AdminDashboard() {
                             variant="tertiary"
                             className="h-8 px-2 text-[12px] text-gray-600 hover:text-gray-900"
                             onClick={() => {
-                              const url = exam.publicUrl || `/exam/${exam.publicSlug || exam.id}`;
+                              const url = exam.publicUrl || `/quiz/${exam.publicSlug || exam.id}`;
                               window.open(url, "_blank", "noopener");
                             }}
                             title="Open candidate entrance page"
@@ -864,27 +837,9 @@ export default function AdminDashboard() {
               <ArrowRight size={16} className="text-gray-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
             </button>
 
-            {/* Action 2: Create session */}
-            <button
-              type="button"
-              onClick={() => setIsCreateSessionOpen(true)}
-              className="w-full flex items-center justify-between p-3.5 rounded-lg border border-gray-200 bg-white hover:border-blue-500 hover:bg-blue-50/30 text-gray-900 transition-all text-left group shadow-2xs cursor-pointer"
-            >
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-md bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
-                  <CalendarPlus size={18} />
-                </div>
-                <div>
-                  <div className="text-[14px] font-semibold text-gray-900 group-hover:text-indigo-700">Create session</div>
-                  <div className="text-[12px] text-gray-500">Academic semester schedule</div>
-                </div>
-              </div>
-              <ArrowRight size={16} className="text-gray-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all" />
-            </button>
-
-            {/* Action 3: Live Invigilation */}
+            {/* Action 3: Quiz Controls */}
             <Link
-              href="/admin/live"
+              href="/admin/controls"
               className="w-full flex items-center justify-between p-3.5 rounded-lg border border-gray-200 bg-white hover:border-emerald-500 hover:bg-emerald-50/30 text-gray-900 transition-all text-left group shadow-2xs"
             >
               <div className="flex items-center gap-3">
@@ -892,14 +847,14 @@ export default function AdminDashboard() {
                   <Radio size={18} />
                 </div>
                 <div>
-                  <div className="text-[14px] font-semibold text-gray-900 group-hover:text-emerald-700">Live invigilation</div>
-                  <div className="text-[12px] text-gray-500">Monitor workstations & candidate states</div>
+                  <div className="text-[14px] font-semibold text-gray-900 group-hover:text-emerald-700">Quiz controls</div>
+                  <div className="text-[12px] text-gray-500">Grant retakes & manage quiz windows</div>
                 </div>
               </div>
               <ArrowRight size={16} className="text-gray-400 group-hover:text-emerald-700 group-hover:translate-x-0.5 transition-all" />
             </Link>
 
-            {/* Action 4: Exam Schedule */}
+            {/* Action 4: Quiz Schedule */}
             <Link
               href="/admin/schedule"
               className="w-full flex items-center justify-between p-3.5 rounded-lg border border-gray-200 bg-white hover:border-blue-500 hover:bg-blue-50/30 text-gray-900 transition-all text-left group shadow-2xs"
@@ -909,8 +864,8 @@ export default function AdminDashboard() {
                   <Calendar size={18} />
                 </div>
                 <div>
-                  <div className="text-[14px] font-semibold text-gray-900 group-hover:text-blue-700">Exam schedule</div>
-                  <div className="text-[12px] text-gray-500">Allocate dates, venues &amp; session windows</div>
+                  <div className="text-[14px] font-semibold text-gray-900 group-hover:text-blue-700">Quiz schedule</div>
+                  <div className="text-[12px] text-gray-500">Set quiz windows, venues &amp; access codes</div>
                 </div>
               </div>
               <ArrowRight size={16} className="text-gray-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
@@ -920,9 +875,6 @@ export default function AdminDashboard() {
           <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-[12px] text-gray-500">
             <span>Administration:</span>
             <div className="flex gap-3">
-              <Link href="/admin/structure" className="text-blue-600 hover:underline font-medium">
-                Tracks & Depts &rarr;
-              </Link>
               <Link href="/admin/results" className="text-blue-600 hover:underline font-medium">
                 Results &rarr;
               </Link>
@@ -1063,102 +1015,6 @@ export default function AdminDashboard() {
       )}
 
       {/* SIDE PANEL 2: CREATE SESSION */}
-      {isCreateSessionOpen && (
-        <div className="fixed inset-0 z-50 overflow-hidden">
-          <div
-            className="absolute inset-0 bg-gray-900/40 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
-            onClick={() => setIsCreateSessionOpen(false)}
-            aria-hidden="true"
-          />
-          <section className="absolute inset-y-0 right-0 flex max-w-full pl-10">
-            <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col h-full animate-in slide-in-from-right duration-200">
-              <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/70 shrink-0">
-                <div className="flex items-center gap-2.5">
-                  <div className="p-2 rounded-lg bg-indigo-50 text-indigo-600">
-                    <CalendarPlus size={18} />
-                  </div>
-                  <div>
-                    <h3 className="text-[17px] font-semibold text-gray-900">Create session</h3>
-                    <p className="text-[12px] text-gray-500">Define an academic calendar & exam term</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsCreateSessionOpen(false)}
-                  className="text-gray-400 hover:text-gray-600 p-1.5 rounded-md hover:bg-gray-100 transition-colors cursor-pointer"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-
-              <form id="createSessionSideForm" onSubmit={handleCreateSession} className="flex-1 overflow-y-auto p-6 space-y-4">
-                <div>
-                  <label className="text-[13px] font-medium text-gray-700 block mb-1">
-                    Academic Session Name <span className="text-red-500">*</span>
-                  </label>
-                  <Input
-                    required
-                    placeholder="e.g. 2027/2028 Academic Session"
-                    value={newSession.name}
-                    onChange={(e) => setNewSession({ ...newSession, name: e.target.value })}
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-[13px] font-medium text-gray-700 block mb-1">
-                      Start Date <span className="text-red-500">*</span>
-                    </label>
-                    <Input
-                      type="date"
-                      required
-                      value={newSession.startsOn}
-                      onChange={(e) => setNewSession({ ...newSession, startsOn: e.target.value })}
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[13px] font-medium text-gray-700 block mb-1">
-                      End Date <span className="text-red-500">*</span>
-                    </label>
-                    <Input
-                      type="date"
-                      required
-                      value={newSession.endsOn}
-                      onChange={(e) => setNewSession({ ...newSession, endsOn: e.target.value })}
-                    />
-                  </div>
-                </div>
-                <p className="text-[12px] text-gray-500">
-                  Semester dates can be configured after the session is created.
-                </p>
-              </form>
-
-              <div className="p-4 border-t border-gray-100 bg-gray-50/50 flex items-center justify-between gap-3 shrink-0">
-                <Link
-                  href="/admin/sessions"
-                  className="text-[13px] text-blue-600 hover:underline font-medium"
-                  onClick={() => setIsCreateSessionOpen(false)}
-                >
-                  View sessions schedule &rarr;
-                </Link>
-                <div className="flex gap-2">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={() => setIsCreateSessionOpen(false)}
-                  >
-                    Cancel
-                  </Button>
-                  <Button type="submit" form="createSessionSideForm">
-                    Save session
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </section>
-        </div>
-      )}
-
       {selectedExamForParticipation && (
         <CandidateParticipationModal
           exam={selectedExamForParticipation}

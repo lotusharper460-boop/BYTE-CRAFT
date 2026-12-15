@@ -520,7 +520,7 @@ export default function QuestionEditor() {
             <Card title="Explanation (optional)">
               <textarea
                 className="w-full h-24 resize-none rounded-md border border-gray-300 p-3 text-[14px] text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Shown with the answer after the exam, or used for AI-suggested answers."
+                placeholder="Shown with the answer after the quiz, or used for AI-suggested answers."
                 value={explanation}
                 onChange={(e) => setExplanation(e.target.value)}
               />
@@ -563,7 +563,7 @@ export default function QuestionEditor() {
                   </select>
                   {!subjects.data?.length && (
                     <p className="text-[12px] text-gray-500 mt-1">
-                      Need an external subject? Create one from the exam builder.
+                      Need an external subject? Create one from the quiz builder.
                     </p>
                   )}
                 </div>
@@ -683,7 +683,7 @@ export default function QuestionEditor() {
         {showDeleteModal && (
           <ConfirmModal
             title="Delete question"
-            body="Are you sure you want to delete this question? This will permanently remove it from the question bank. If it is already bound to candidate examination attempts, deletion will be blocked."
+            body="Are you sure you want to delete this question? This will permanently remove it from the question bank. If it is already bound to candidate quiz attempts, deletion will be blocked."
             confirmLabel="Delete question"
             danger
             onConfirm={handleDelete}

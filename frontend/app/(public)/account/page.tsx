@@ -13,7 +13,7 @@ import { BRAND_NAME } from "@/lib/brand";
 const inputClass = [
   "h-12 rounded-lg text-base font-mono tracking-wider",
   "!bg-[#0f1d3d] border border-white/30 text-white placeholder:text-slate-400 placeholder:font-sans placeholder:tracking-normal",
-  "focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:border-sky-400",
+  "focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:border-blue-400",
   "[&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_#0f1d3d]",
   "[&:-webkit-autofill]:[-webkit-text-fill-color:#ffffff]",
   "[&:-webkit-autofill]:caret-white",
@@ -70,7 +70,7 @@ export default function AccountSetupPage() {
         aria-hidden="true"
         className="relative hidden lg:flex flex-col items-center justify-center overflow-hidden px-6 py-10 text-center bg-[radial-gradient(ellipse_at_center,_#14285a_0%,_#081229_70%)]"
       >
-        <div className="flex h-36 w-36 items-center justify-center rounded-3xl bg-white/10 border border-sky-400/30 shadow-[0_0_50px_rgba(56,189,248,0.25)] backdrop-blur-md mb-6 p-4">
+        <div className="flex h-36 w-36 items-center justify-center rounded-3xl bg-white/10 border border-blue-400/30 shadow-[0_0_50px_rgba(56,189,248,0.25)] backdrop-blur-md mb-6 p-4">
           <Image
             src="/bytecraft-logo.png"
             alt="Byte Craft Logo"
@@ -82,14 +82,14 @@ export default function AccountSetupPage() {
         <p className="text-2xl xl:text-3xl font-semibold text-white text-balance max-w-md">
           {BRAND_NAME}
         </p>
-        <p className="mt-2 text-base text-sky-200">Computer Based Test System</p>
+        <p className="mt-2 text-base text-blue-200">Quiz Platform</p>
       </section>
 
       {/* RIGHT: form panel */}
       <section className="flex items-center justify-center px-4 py-8 sm:px-8 bg-[#0b1733] lg:border-l lg:border-white/10">
         <div className="w-full max-w-[400px]">
           {/* Small emblem for mobile */}
-          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-white/10 border border-sky-400/30 lg:hidden shadow-[0_0_24px_rgba(56,189,248,0.25)] p-2">
+          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-white/10 border border-blue-400/30 lg:hidden shadow-[0_0_24px_rgba(56,189,248,0.25)] p-2">
             <Image
               src="/bytecraft-logo.png"
               alt="Byte Craft Logo"
@@ -99,7 +99,7 @@ export default function AccountSetupPage() {
             />
           </div>
 
-          <p className="inline-flex items-center rounded-full border border-sky-300/30 bg-sky-400/10 px-3 py-1 text-sm font-medium text-sky-200 mb-3">
+          <p className="inline-flex items-center rounded-full border border-blue-300/30 bg-blue-400/10 px-3 py-1 text-sm font-medium text-blue-200 mb-3">
             Step {step} of 2
           </p>
 
@@ -142,10 +142,10 @@ export default function AccountSetupPage() {
                   <p id="code-help" className="text-sm text-slate-300">
                     Can&apos;t find your code?{" "}
                     <Link
-                      href="/support"
-                      className="text-sky-300 underline underline-offset-4 hover:text-white rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                      href="/rules"
+                      className="text-blue-300 underline underline-offset-4 hover:text-white rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                     >
-                      Contact ICT Support
+                      View help &amp; rules
                     </Link>
                   </p>
                 </div>
@@ -197,7 +197,7 @@ export default function AccountSetupPage() {
 
               <Link
                 href="/login"
-                className="inline-flex w-full items-center justify-center min-h-12 rounded-lg bg-white px-6 text-sm font-semibold text-[#081229] transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1733]"
+                className="inline-flex w-full items-center justify-center min-h-12 rounded-lg bg-white px-6 text-sm font-semibold text-[#081229] transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1733]"
               >
                 Continue to login
               </Link>

@@ -1,14 +1,13 @@
-# Byte Craft CBT
+# Byte Craft Quizzes
 
-**Byte Craft** is a strictly computer-based-testing (CBT) platform.
-Administrators author questions, moderate exam papers, schedule sittings and
-invigilate; candidates sit exams online or in the hall and get released
-results with appeals.
+**Byte Craft** is a quiz platform for learning groups — not a school.
+Administrators author questions, schedule quiz windows and control quizzes
+(grant retakes, extend windows, open/close) from **Controls**; candidates take
+quizzes online and get released results with appeals.
 
-This repository is a conversion of the original LASUSTECH university CBT
-monorepo: two roles only (**Administrator** and **Student**), no live video
-streaming, and a training-organisation structure (tracks → modules →
-programmes → courses).
+Two roles only (**Administrator** and **Student**), no live video streaming,
+no academic sessions/tracks/departments, and no question file import —
+questions are authored manually in the question bank.
 
 ## Repository layout
 
@@ -23,12 +22,14 @@ frontend/  Next.js 16 app router                    :3000
 
 ## Features kept from the original platform
 
-- Question bank with versioning, bulk import (CSV + AI-assisted media import)
-- Moderation workflow, exam authoring, scheduling/sittings, access codes
+- Question bank with versioning and manual authoring (no file upload/import)
+- Quiz authoring, scheduling/sittings, access codes
+- Quiz Controls: grant retakes, extend windows, open/close quizzes
+  (invigilation without the live stream)
 - Scoring with grade bands, results, result slips, appeals
-- Text-based proctoring: heartbeat, tab-switch flags, interventions,
-  broadcasts, incidents (live camera streaming was **removed**)
-- Audit log, reports, support desk, academic sessions
+- Text-based proctoring signals: heartbeat, tab-switch flags, interventions,
+  broadcasts (live camera streaming was **removed**)
+- Audit log and reports
 
 ## Quick start
 
@@ -57,7 +58,7 @@ Seeded accounts (password `ChangeMe123!` unless `SEED_PASSWORD` is set):
 
 | Role          | Email                     | Notes                    |
 | ------------- | ------------------------- | ------------------------ |
-| Administrator | `admin@bytecraft.example` | course lead of all courses |
+| Administrator | `admin@bytecraft.example` | platform administrator |
 | Student       | `casey@bytecraft.example` | `CAND-0001`              |
 | Student       | `robin@bytecraft.example` | `CAND-0002`              |
 

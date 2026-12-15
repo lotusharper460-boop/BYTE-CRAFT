@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
-import { useRoleTheme } from "@/components/role-theme";
 import { useApi } from "@/lib/useApi";
-import { Settings, User, Sun, Moon } from "lucide-react";
+import { Settings, User } from "lucide-react";
 
 type Me = {
   names?: string;
@@ -15,7 +14,6 @@ type Me = {
 };
 
 const TABS = [
-  { id: "general", label: "Appearance", icon: Settings },
   { id: "profile", label: "My Profile", icon: User },
 ] as const;
 
@@ -29,20 +27,15 @@ function Field({ label, value }: { label: string; value: string }) {
 }
 
 export default function AdminProfile() {
-  const [activeTab, setActiveTab] = useState<"general" | "profile">("general");
-
-  // Admin's own theme and profile. `theme` is null until the
-  // provider has read storage, which is what keeps the server and first client
-  // render in agreement.
-  const { theme, setTheme } = useRoleTheme();
+  const [activeTab, setActiveTab] = useState<"profile">("profile");
   const me = useApi<Me>("/me");
 
   return (
     <div className="space-y-6 pb-12 flex flex-col h-full max-w-5xl mx-auto relative">
       <div>
-        <h2 className="text-[24px] font-semibold text-gray-900 tracking-tight">Settings</h2>
+        <h2 className="text-[24px] font-semibold text-gray-900 tracking-tight">Profile</h2>
         <p className="text-[14px] text-gray-500 mt-1">
-          Manage your workspace appearance and review your account.
+          Review your account details.
         </p>
       </div>
 
@@ -71,60 +64,6 @@ export default function AdminProfile() {
 
         {/* Tab Content */}
         <div className="flex-1 w-full space-y-6">
-          {activeTab === "general" && (
-            <Card title="Appearance">
-              <div className="space-y-3 mt-2">
-                <label className="text-[15px] font-semibold text-gray-900">Interface Theme</label>
-                <p className="text-[13px] text-gray-500">
-                  Customize the appearance of your dashboard. This preference is private to you — it
-                  is not affected by the theme the admin sets for the rest of the portal.
-                </p>
-
-                <div className="flex flex-wrap gap-4 mt-4">
-                  <button
-                    type="button"
-                    onClick={() => setTheme("light")}
-                    aria-pressed={theme === "light"}
-                    className={`flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all w-[120px] cursor-pointer ${
-                      theme === "light"
-                        ? "border-blue-600 bg-blue-50/50"
-                        : "border-gray-200 bg-white hover:border-blue-300"
-                    }`}
-                  >
-                    <Sun size={28} className={theme === "light" ? "text-blue-600" : "text-gray-400"} />
-                    <span
-                      className={`mt-3 text-[13px] font-medium ${
-                        theme === "light" ? "text-blue-900" : "text-gray-600"
-                      }`}
-                    >
-                      Deep Navy
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setTheme("dark")}
-                    aria-pressed={theme === "dark"}
-                    className={`flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all w-[120px] cursor-pointer ${
-                      theme === "dark"
-                        ? "border-blue-600 bg-blue-50/50"
-                        : "border-gray-200 bg-white hover:border-blue-300"
-                    }`}
-                  >
-                    <Moon size={28} className={theme === "dark" ? "text-blue-600" : "text-gray-400"} />
-                    <span
-                      className={`mt-3 text-[13px] font-medium ${
-                        theme === "dark" ? "text-blue-900" : "text-gray-600"
-                      }`}
-                    >
-                      Space Black
-                    </span>
-                  </button>
-                </div>
-              </div>
-            </Card>
-          )}
-
           {activeTab === "profile" && (
             <Card title="My Profile">
               {me.loading ? (

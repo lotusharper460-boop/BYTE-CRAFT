@@ -5,8 +5,8 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
-        source: "/public/exam/:path*",
-        destination: "/exam/:path*",
+        source: "/public/quiz/:path*",
+        destination: "/quiz/:path*",
       },
     ];
   },
