@@ -23,6 +23,23 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "Byte Craft Quizzes",
   description: "Quiz platform for learning groups",
+  icons: {
+    icon: "/bytecraft-logo.png",
+    shortcut: "/bytecraft-logo.png",
+    apple: "/bytecraft-logo.png",
+  },
+  openGraph: {
+    title: "Byte Craft Quizzes",
+    description: "Quiz platform for learning groups",
+    images: ["/bytecraft-logo.png"],
+    siteName: "Byte Craft Quizzes",
+  },
+  twitter: {
+    card: "summary",
+    title: "Byte Craft Quizzes",
+    description: "Quiz platform for learning groups",
+    images: ["/bytecraft-logo.png"],
+  },
   formatDetection: {
     telephone: false,
     date: false,

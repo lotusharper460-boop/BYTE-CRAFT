@@ -127,33 +127,6 @@ export function Sidebar({
         )}
       </div>
 
-      {user?.me.roles && user.me.roles.length > 1 && (
-        <div className={cn("mt-2 pt-2 border-t border-blue-800/40 space-y-1", !isDrawer && isCollapsed ? "w-full" : "")}>
-          {user.me.roles
-            .filter((r) => r.toLowerCase() !== role)
-            .map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => {
-                  if (isDrawer) onCloseMobile?.();
-                  window.location.assign(
-                    r === "ADMIN" ? "/admin" : "/student"
-                  );
-                }}
-                className={cn(
-                  "flex items-center text-[11.5px] text-blue-200 hover:text-white hover:bg-blue-800/80 rounded px-2 py-1 transition-colors w-full cursor-pointer",
-                  !isDrawer && isCollapsed ? "justify-center px-0 text-[10px]" : ""
-                )}
-                title={`Switch to ${roleLabel(r)}`}
-              >
-                {!isDrawer && isCollapsed
-                  ? r.slice(0, 3)
-                  : `Switch to ${r === "ADMIN" ? "Admin" : "Student"}`}
-              </button>
-            ))}
-        </div>
-      )}
 
       <button
         type="button"
