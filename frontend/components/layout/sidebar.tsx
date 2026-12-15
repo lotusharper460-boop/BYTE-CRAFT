@@ -9,7 +9,7 @@ import {
   LayoutDashboard, Users, ScrollText, Settings,
   Library, Upload, FileCheck, BarChart3, CalendarClock,
   LogOut, Loader2,
-  PanelLeftClose, PanelLeftOpen, X, ShieldCheck, AlertCircle, Bell,
+  PanelLeftClose, PanelLeftOpen, X, ShieldCheck, Bell,
   SlidersHorizontal, User,
 } from "lucide-react";
 import { initialsOf, useUser } from "@/components/auth/user-context";
@@ -35,7 +35,6 @@ const roleMenus = {
     { name: "My quizzes", href: "/student", icon: FileCheck },
     { name: "Results", href: "/student/results", icon: BarChart3 },
     { name: "Notifications", href: "#notifications", icon: Bell },
-    { name: "Quiz rules", href: "/rules", icon: AlertCircle },
   ]
 };
 
