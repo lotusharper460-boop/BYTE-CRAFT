@@ -186,8 +186,19 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
               {BRAND_NAME}
             </h1>
             <p className="text-[#FF9A3D] text-lg font-semibold tracking-wide">
-              Quiz Platform for Learning Groups
+              Learning platform for study groups
             </p>
+
+            <div className="rounded-2xl border border-[#262626] overflow-hidden shadow-lg shadow-black/50">
+              <Image
+                src="/learning-project.jpg"
+                alt="A hands-on project built by a Byte Craft learning group"
+                width={1448}
+                height={1086}
+                priority
+                className="w-full h-auto max-h-[240px] object-cover"
+              />
+            </div>
             <ul className="space-y-2.5 text-sm text-[#C7C7D6] pt-2">
               <li className="flex items-center gap-2.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#FF7A1A]" />
@@ -226,7 +237,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                 }}
               />
               <p className="text-[#FF9A3D] text-xs font-semibold tracking-wide uppercase">
-                Quiz Platform for Learning Groups
+                Learning platform for study groups
               </p>
             </div>
 

@@ -52,6 +52,19 @@ export function Sidebar({
   const router = useRouter();
   const menu = roleMenus[role] || roleMenus.admin;
   const [isCollapsed, setIsCollapsed] = React.useState(false);
+  // Persist the collapsed state so navigating between tabs (or a reload)
+  // never pops the rail back open.
+  React.useEffect(() => {
+    try {
+      const stored = localStorage.getItem("bc-sidebar-collapsed");
+      if (stored === "1") setIsCollapsed(true);
+    } catch {}
+  }, []);
+  React.useEffect(() => {
+    try {
+      localStorage.setItem("bc-sidebar-collapsed", isCollapsed ? "1" : "0");
+    } catch {}
+  }, [isCollapsed]);
 
   // Find the most specific match to prevent multiple active buttons
   const bestMatch = React.useMemo(() => {
@@ -117,9 +130,19 @@ export function Sidebar({
   const renderUserSection = (isDrawer = false) => (
     <div className={cn("border-t border-blue-800/50 flex flex-col pb-8", !isDrawer && isCollapsed ? "p-3 items-center" : "p-4")}>
       <div className={cn("flex items-center rounded-md text-left group", !isDrawer && isCollapsed ? "p-1 justify-center" : "p-2 -mx-2 w-full")}>
-        <div className="w-9 h-9 rounded-full bg-blue-800 flex items-center justify-center text-[#ffffff] font-bold text-xs shrink-0">
-          {userInitials}
-        </div>
+        {user?.me.image ? (
+          <Image
+            src={user.me.image}
+            alt={userName}
+            width={36}
+            height={36}
+            className="w-9 h-9 rounded-full object-cover shrink-0 border border-blue-700/60"
+          />
+        ) : (
+          <div className="w-9 h-9 rounded-full bg-blue-800 flex items-center justify-center text-[#ffffff] font-bold text-xs shrink-0">
+            {userInitials}
+          </div>
+        )}
         {(isDrawer || !isCollapsed) && (
           <div className="ml-3 overflow-hidden flex-1">
             <p className="text-[13.5px] font-semibold text-[#ffffff] truncate">{userName}</p>
@@ -168,7 +191,7 @@ export function Sidebar({
                 <div className="bg-[#ffffff] p-1 rounded-md shrink-0 shadow-xs flex items-center justify-center">
                   <Image src="/bytecraft-logo.png" alt="Byte Craft Logo" width={30} height={30} className="w-7 h-7 object-contain" />
                 </div>
-                <span className="font-bold text-[16px] tracking-tight ml-3 truncate">Byte Craft CBT</span>
+                <span className="font-bold text-[16px] tracking-tight ml-3 truncate">Byte Craft</span>
               </div>
               <button 
                 onClick={onCloseMobile} 
@@ -198,7 +221,7 @@ export function Sidebar({
           <div className="bg-[#ffffff] p-1 rounded-md shrink-0 shadow-xs flex items-center justify-center">
             <Image src="/bytecraft-logo.png" alt="Byte Craft Logo" width={30} height={30} className="w-7 h-7 object-contain" />
           </div>
-          {!isCollapsed && <span className="font-bold text-[16px] tracking-tight ml-3 truncate">Byte Craft CBT</span>}
+          {!isCollapsed && <span className="font-bold text-[16px] tracking-tight ml-3 truncate">Byte Craft</span>}
           
           <button 
             onClick={() => setIsCollapsed(!isCollapsed)}

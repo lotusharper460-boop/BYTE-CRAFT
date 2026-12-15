@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
+import { initialsOf } from "@/components/auth/user-context";
 import { Card } from "@/components/ui/card";
 import { useApi } from "@/lib/useApi";
 import { Settings, User } from "lucide-react";
@@ -11,6 +13,7 @@ type Me = {
   staffId?: string | null;
   primaryRole?: string | null;
   roles?: string[];
+  image?: string | null;
 };
 
 const TABS = [
@@ -72,6 +75,26 @@ export default function AdminProfile() {
                 <p className="text-sm text-red-600">{me.error.message}</p>
               ) : (
                 <div className="space-y-6 mt-2">
+                  <div className="flex items-center gap-4 pb-2">
+                    {me.data?.image ? (
+                      <Image
+                        src={me.data.image}
+                        alt={me.data.names ?? "Avatar"}
+                        width={64}
+                        height={64}
+                        className="w-16 h-16 rounded-full object-cover border border-gray-200 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-16 h-16 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xl shrink-0">
+                        {initialsOf(me.data?.names ?? "?")}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-[16px] font-semibold text-gray-900 truncate">{me.data?.names ?? "—"}</p>
+                      <p className="text-[13px] text-gray-500">{me.data?.primaryRole ?? ""}</p>
+                    </div>
+                  </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <Field label="Full name" value={me.data?.names ?? "—"} />
                     <Field label="Email" value={me.data?.email ?? "—"} />

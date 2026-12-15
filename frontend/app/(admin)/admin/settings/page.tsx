@@ -24,7 +24,6 @@ import {
 
 type GeneralSettings = {
   platformName: string;
-  institutionShort: string;
   timezone: "Africa/Lagos" | "UTC";
   defaultSession: string;
   supportPhone: string;
@@ -39,7 +38,6 @@ type SecuritySettings = {
   lockoutDurationMins: number;
   passwordExpiryDays: number;
   enforceSingleSession: boolean;
-  cbtSubnets: string[];
 };
 
 type DisconnectPolicy = "RUNNING" | "PAUSE_ON_DISCONNECT";
@@ -96,7 +94,6 @@ type FormState = {
     lockoutDurationMins: string;
     passwordExpiryDays: string;
     enforceSingleSession: boolean;
-    cbtSubnets: string;
   };
   exam: {
     autosaveSeconds: string;
@@ -137,7 +134,6 @@ const toForms = (s: AllSettings): FormState => ({
     lockoutDurationMins: String(s.security.lockoutDurationMins),
     passwordExpiryDays: String(s.security.passwordExpiryDays),
     enforceSingleSession: s.security.enforceSingleSession,
-    cbtSubnets: s.security.cbtSubnets.join(", "),
   },
   exam: {
     autosaveSeconds: String(s.exam.autosaveSeconds),
@@ -176,10 +172,6 @@ function toPayload(group: Group, form: FormState): unknown {
         lockoutDurationMins: num(form.security.lockoutDurationMins),
         passwordExpiryDays: num(form.security.passwordExpiryDays),
         enforceSingleSession: form.security.enforceSingleSession,
-        cbtSubnets: form.security.cbtSubnets
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
       };
     case "exam":
       return {
@@ -470,14 +462,7 @@ export default function SystemSettings() {
                     />
                   </Field>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <Field label="Institution Short Code">
-                      <Input
-                        value={forms.general.institutionShort}
-                        maxLength={20}
-                        onChange={(e) => setGroup("general", { institutionShort: e.target.value })}
-                      />
-                    </Field>
+                  <div>
                     <Field label="System Timezone">
                       <select
                         value={forms.general.timezone}
@@ -582,21 +567,6 @@ export default function SystemSettings() {
                     title="Enforce Single Concurrent Login"
                     description="Terminates any older active session if a student logs in from another workstation/device."
                   />
-                </div>
-              </Card>
-
-              <Card title="CBT Centre Network & Whitelist">
-                <div className="space-y-4 mt-2">
-                  <Field
-                    label="Whitelisted Subnets (Quiz Venues)"
-                    hint="Comma-separated IPv4 addresses or CIDR ranges, e.g. 192.168.1.0/24, 10.0.0.0/16. Leave empty to allow any network."
-                  >
-                    <Input
-                      value={forms.security.cbtSubnets}
-                      onChange={(e) => setGroup("security", { cbtSubnets: e.target.value })}
-                      placeholder="e.g. 192.168.1.0/24, 10.0.0.0/16"
-                    />
-                  </Field>
 
                   <div className="flex flex-wrap gap-3 pt-3 border-t border-gray-100">
                     <Button
@@ -608,20 +578,21 @@ export default function SystemSettings() {
                       <RotateCcw size={15} className="mr-1.5" /> Flush Active Sessions
                     </Button>
                     <p className="self-center text-[12px] text-gray-500">
-                      Signs out every non-admin user. Blocked while exams are open unless forced.
+                      Signs out every non-admin user. Blocked while quizzes are open unless forced.
                     </p>
                   </div>
                 </div>
               </Card>
+
             </>
           )}
 
-          {/* TAB 3: EXAM ENGINE DEFAULTS */}
+          {/* TAB 3: QUIZ ENGINE DEFAULTS */}
           {activeTab === "exam" && (
             <>
               <Card title="Engine Configuration & Realtime Sync">
                 <p className="text-[13px] text-gray-500 mb-4 pb-3 border-b border-gray-100">
-                  Global defaults applied when new exams are created. Admins can override rules per quiz.
+                  Global defaults applied when new quizzes are created. Admins can override rules per quiz.
                 </p>
 
                 <div className="space-y-4">
@@ -770,13 +741,6 @@ export default function SystemSettings() {
                       }
                     />
                   </Field>
-
-                  <Toggle
-                    checked={forms.notifications.smsAlertsEnabled}
-                    onChange={(value) => setGroup("notifications", { smsAlertsEnabled: value })}
-                    title="SMS Alerts"
-                    description="Send critical alerts to candidates and invigilators by text message."
-                  />
 
                   <Toggle
                     checked={forms.notifications.inAppBanners}
