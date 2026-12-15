@@ -159,6 +159,19 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
       <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
         {/* BRAND PANEL — transparent logo on true black with an orange spill */}
         <section className="relative hidden lg:flex flex-col justify-between p-12 xl:p-16 overflow-hidden border-r border-[#1A1A1A]">
+          {/* Project photo as the section background */}
+          <Image
+            src="/learning-project.jpg"
+            alt=""
+            aria-hidden
+            fill
+            priority
+            sizes="55vw"
+            className="object-cover brand-bg"
+          />
+          {/* Scrims keep every line of copy readable over the photo */}
+          <div className="absolute inset-0 bg-[linear-gradient(100deg,#050505_0%,#050505_42%,rgba(5,5,5,0.88)_64%,rgba(5,5,5,0.55)_100%)]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-[#050505]/65" />
           <div
             aria-hidden="true"
             className="absolute inset-0 pointer-events-none"
@@ -189,17 +202,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
               Learning platform for study groups
             </p>
 
-            <div className="rounded-2xl border border-[#262626] overflow-hidden shadow-lg shadow-black/50">
-              <Image
-                src="/learning-project.jpg"
-                alt="A hands-on project built by a Byte Craft learning group"
-                width={1448}
-                height={1086}
-                priority
-                className="w-full h-auto max-h-[240px] object-cover"
-              />
-            </div>
-            <ul className="space-y-2.5 text-sm text-[#C7C7D6] pt-2">
+            <ul className="space-y-3.5 text-[15px] leading-relaxed text-[#C7C7D6] pt-3">
               <li className="flex items-center gap-2.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#FF7A1A]" />
                 One account, one role — no portal switching
