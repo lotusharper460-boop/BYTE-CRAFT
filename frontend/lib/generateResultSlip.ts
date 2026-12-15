@@ -18,23 +18,18 @@ export type SlipCourse = {
   percent?: number;
   scoreLabel?: string;
   remark?: "Pass" | "Fail" | "Withheld";
-  semester: string;
   session: string;
 };
 
 export type SlipStudent = {
   names: string;
   candidateCode: string;
-  level: string;
-  module: { name: string };
-  track: { name: string };
 };
 
 export type SlipOptions = {
   student: SlipStudent;
   results: SlipCourse[];
   session: string;
-  semester: string; // "All" | "Harmattan" | "Rain"
   logoUrl?: string; // defaults to /bytecraft-logo.png or /logo.png
 };
 
@@ -107,7 +102,7 @@ function remarkOf(r: SlipCourse): "Pass" | "Fail" | "Withheld" {
 }
 
 export async function generateResultSlip(opts: SlipOptions) {
-  const { student, results, session, semester } = opts;
+  const { student, results, session } = opts;
 
   // Loaded on demand so the PDF libraries stay out of the main bundle
   const [{ jsPDF }, { default: autoTable }] = await Promise.all([
@@ -170,7 +165,7 @@ export async function generateResultSlip(opts: SlipOptions) {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
   doc.setTextColor(191, 219, 254);
-  doc.text("Academic Registry  |  Computer Based Testing (CBT) Portal", textX, 22.5);
+  doc.text("Byte Craft  |  Quiz Records Portal", textX, 22.5);
   doc.setFontSize(8);
   doc.setTextColor(...BRAND.gold);
   doc.text(`${SHORT_NAME}  -  OFFICIAL EXAMINATION RECORD`, textX, 29);
@@ -183,8 +178,7 @@ export async function generateResultSlip(opts: SlipOptions) {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   doc.setTextColor(...BRAND.muted);
-  const semLabel = semester === "All" ? "All Semesters" : `${semester} Semester`;
-  doc.text(`Academic Session ${session}  |  ${semLabel}`, pageW / 2, 60, {
+  doc.text(session ? `Period ${session}` : "Quiz Records", pageW / 2, 60, {
     align: "center",
   });
 
@@ -213,10 +207,8 @@ export async function generateResultSlip(opts: SlipOptions) {
   const halfW = pageW / 2 - M - 12;
   field("Student Name", student.names, colA, panelY + 9, halfW);
   field("Candidate Code", student.candidateCode, colB, panelY + 9, halfW);
-  field("Module", student.module.name, colA, panelY + 21, halfW);
-  field("Level", student.level, colB, panelY + 21, halfW);
-  field("Track", student.track.name, colA, panelY + 33, halfW);
-  field("Slip Reference", slipRef, colB, panelY + 33, halfW);
+  field("Role", "Student", colA, panelY + 21, halfW);
+  field("Slip Reference", slipRef, colB, panelY + 21, halfW);
 
   /* ---------------------------------- Table --------------------------------- */
   const body = results.map((r, i) => [
@@ -321,8 +313,8 @@ export async function generateResultSlip(opts: SlipOptions) {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
   doc.setTextColor(...BRAND.muted);
-  doc.text("Examination Officer", M, y + 17);
-  doc.text("Registrar / Academic Registry", pageW - M - sigW, y + 17);
+  doc.text("Quiz Administrator", M, y + 17);
+  doc.text("Byte Craft Team", pageW - M - sigW, y + 17);
 
   /* ------------------------- Watermark + footer per page -------------------- */
   const pages = doc.getNumberOfPages();

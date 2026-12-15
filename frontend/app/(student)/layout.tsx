@@ -24,7 +24,7 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
   }
 
   return (
-    <RoleArea area="student" title="Student Dashboard">
+    <RoleArea area="student" title="Student">
       {children}
     </RoleArea>
   );

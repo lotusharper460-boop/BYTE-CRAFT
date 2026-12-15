@@ -492,7 +492,7 @@ export default function RulesPage() {
               href="/student"
               className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 text-[13.5px] font-semibold text-slate-700 dark:text-slate-200 shadow-sm transition hover:bg-slate-50 dark:hover:bg-slate-700"
             >
-              Student Dashboard
+              Student Portal
             </Link>
             <Link
               href="/student"
