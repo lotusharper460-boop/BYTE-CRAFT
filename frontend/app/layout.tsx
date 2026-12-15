@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "katex/dist/katex.min.css";
-// Self-hosted IBM Plex Sans (no runtime dependency on Google Fonts).
-import "@fontsource/ibm-plex-sans/400.css";
-import "@fontsource/ibm-plex-sans/500.css";
-import "@fontsource/ibm-plex-sans/600.css";
-import "@fontsource/ibm-plex-sans/700.css";
+// Self-hosted Inter (no runtime dependency on Google Fonts).
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/inter/700.css";
 import { SystemWarmup } from "@/components/system-warmup";
 import { MockFetchBoot } from "@/components/mock-fetch-boot";
 

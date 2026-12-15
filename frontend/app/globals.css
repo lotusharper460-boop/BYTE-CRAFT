@@ -10,8 +10,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Self-hosted primary stack (see @fontsource/ibm-plex-sans in layout.tsx). */
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Self-hosted primary stack (see @fontsource/inter in layout.tsx). */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* Map Tailwind's names onto the tokens in styles/tokens.css.
 
@@ -252,35 +252,44 @@ html.dark body {
 .dark .text-blue-900,
 .dark .text-blue-950 { color: #EAFCFF; }
 .dark .text-blue-800,
-.dark .text-blue-700 { color: #FFD199; }
+.dark .text-blue-700 { color: #C6D6F7; }
 .dark .hover\:text-blue-900:hover,
 .dark .hover\:text-blue-950:hover { color: #EAFCFF; }
+.dark .hover\:text-blue-400:hover { color: #7BA1EA; }
+.dark .hover\:text-blue-600:hover { color: #A9C0F2; }
+.dark .hover\:text-blue-700:hover,
+.dark .hover\:text-blue-800:hover { color: #C6D6F7; }
 
 /* blue-600 is a button fill (stays) and an icon/link colour (must lift).
    7.86:1 on a card, 8.66:1 on the page — both AAA. */
-.dark .text-blue-600 { color: #FF7A1A; }
+/* 400/500 are dark navy tokens too — lift the text role. */
+.dark .text-blue-400,
+.dark .text-blue-500 { color: #7BA1EA; }
 
-/* Neon fills (Neon Duality): bright cyan surfaces carry near-black labels —
-   white on #FF7A1A would sit at ~1.9:1. Covers rest, hover and press states,
-   plus the danger fill (#FB7185). Unlayered, so it beats the utility layer. */
+.dark .text-blue-600 { color: #8FB0F0; }
+
+/* Navy fills carry white labels; the danger fill (#FB7185) keeps its
+   near-black label (white on rose would sit at ~2:1). Unlayered, so it
+   beats the utility layer. */
 .dark .bg-blue-400,
 .dark .bg-blue-500,
 .dark .bg-blue-600,
 .dark .bg-blue-700,
-.dark .bg-danger,
 .dark .hover\:bg-blue-500:hover,
 .dark .hover\:bg-blue-600:hover,
 .dark .hover\:bg-blue-700:hover,
 :where(.dark, .dark *) .bg-blue-400,
 :where(.dark, .dark *) .bg-blue-500,
 :where(.dark, .dark *) .bg-blue-600,
-:where(.dark, .dark *) .bg-blue-700,
+:where(.dark, .dark *) .bg-blue-700 { color: #FFFFFF !important; }
+
+.dark .bg-danger,
 :where(.dark, .dark *) .bg-danger { color: #140900 !important; }
 
 /* The primary button presses to `active:bg-blue-900` (the rail colour) —
    near-black labels would vanish on it. Press deepens to the 700 cyan instead. */
 .dark .active\:bg-blue-900:active,
-:where(.dark, .dark *) .active\:bg-blue-900:active { background-color: #E85D04 !important; }
+:where(.dark, .dark *) .active\:bg-blue-900:active { background-color: #1D3F96 !important; }
 
 /* blue-100 is sidebar text (stays light) and the active-tab pill (goes dark). */
 .dark .bg-blue-100 { background-color: #1A1A1A; }
@@ -437,17 +446,16 @@ html.dark body {
 .dark .text-indigo-900 { color: #F3E8FF !important; }
 .dark .text-indigo-950 { color: #FAF5FF !important; }
 
-.dark .text-violet-600 { color: #FF9A3D !important; }
-.dark .text-violet-700 { color: #FFD199 !important; }
-.dark .text-violet-800 { color: #FFE9D2 !important; }
+.dark .text-violet-600 { color: #7BA1EA !important; }
+.dark .text-violet-700 { color: #C6D6F7 !important; }
+.dark .text-violet-800 { color: #E4ECFD !important; }
 .dark .text-violet-900 { color: #FAF5FF !important; }
 
 .dark .text-slate-950 { color: #FAFAFF !important; }
 
-.dark .text-orange-800 { color: #FDBA74; }
 
-.dark .text-purple-600 { color: #FFD199; }
-.dark .text-purple-700 { color: #FFE9D2; }
+.dark .text-purple-600 { color: #C6D6F7; }
+.dark .text-purple-700 { color: #E4ECFD; }
 .dark .text-purple-900 { color: #FAF5FF; }
 
 /* gray-300 stays a *border* in the remapped ramp, but it is also body text on
@@ -475,10 +483,10 @@ html.dark body {
 .dark .hover\:text-emerald-950:hover { color: #A7F3D0; }
 .dark .hover\:text-indigo-700:hover,
 .dark .hover\:text-indigo-900:hover { color: #F3E8FF; }
-.dark .hover\:text-blue-700:hover { color: #FFD199 !important; }
-.dark .hover\:border-blue-700:hover { border-color: #FF7A1A !important; }
+.dark .hover\:text-blue-700:hover { color: #C6D6F7 !important; }
+.dark .hover\:border-blue-700:hover { border-color: #3D66D4 !important; }
 .dark .group:hover .group-hover\:text-emerald-700 { color: #6EE7B7; }
-.dark .group:hover .group-hover\:text-blue-700 { color: #FFD199; }
+.dark .group:hover .group-hover\:text-blue-700 { color: #C6D6F7; }
 .dark .group:hover .group-hover\:text-indigo-600,
 .dark .group:hover .group-hover\:text-indigo-700 { color: #E9D5FF; }
 
@@ -734,8 +742,8 @@ table tbody tr:hover td,
 /* 1. Backdrop: layered radial neon spill over a faint circuit grid. */
 body {
   background-image:
-    radial-gradient(1100px 520px at 85% -8%, rgba(255, 122, 26, 0.16), transparent 62%),
-    radial-gradient(760px 420px at -8% 28%, rgba(255, 163, 77, 0.10), transparent 58%),
+    radial-gradient(1100px 520px at 85% -8%, rgba(46, 91, 196, 0.24), transparent 62%),
+    radial-gradient(760px 420px at -8% 28%, rgba(140, 175, 240, 0.12), transparent 58%),
     repeating-linear-gradient(0deg, rgba(190, 210, 235, 0.035) 0 1px, transparent 1px 56px),
     repeating-linear-gradient(90deg, rgba(190, 210, 235, 0.035) 0 1px, transparent 1px 56px);
   background-attachment: fixed;
@@ -790,14 +798,14 @@ button:not(:disabled):active,
 .dark textarea:focus-visible {
   box-shadow:
     inset 0 1px 3px rgba(0, 0, 0, 0.30),
-    0 0 0 3px rgba(255, 122, 26, 0.35),
-    0 0 16px rgba(255, 122, 26, 0.35);
-  border-color: #FF7A1A;
+    0 0 0 3px rgba(46, 91, 196, 0.45),
+    0 0 16px rgba(46, 91, 196, 0.45);
+  border-color: #3D66D4;
 }
 
 /* 5. Neon selection + caret accent. */
 ::selection {
-  background: rgba(255, 122, 26, 0.35);
+  background: rgba(46, 91, 196, 0.45);
   color: #FAFAFF;
 }
 

@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { Card, StatCard } from "@/components/ui/card";
 import { useApi } from "@/lib/useApi";
+import { useUser } from "@/components/auth/user-context";
 import { useAction } from "@/lib/useAction";
 import { actionLabel } from "@/lib/format";
 import { useToast } from "@/components/ui/toast";
@@ -139,6 +140,8 @@ export default function AdminDashboard() {
   const [metric, setMetric] = useState<"logins" | "exams">("logins");
 
   const { data, loading, error, reload } = useApi<DashboardData>("/admin/dashboard");
+  const user = useUser();
+  const firstName = user?.me.names?.split(" ")[0] ?? "there";
   const { toast } = useToast();
   const createUserAction = useAction();
 
@@ -244,8 +247,10 @@ export default function AdminDashboard() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 className="text-[20px] font-semibold text-gray-900 tracking-tight">Quiz platform overview</h2>
-          <p className="text-gray-500 text-[14px] mt-0.5">Monitor platform health and quiz activity.</p>
+          <h2 className="text-[20px] font-semibold text-gray-900 tracking-tight">
+            Welcome back, {firstName}
+          </h2>
+          <p className="text-gray-500 text-[14px] mt-0.5">Here's what's happening on your quiz platform today.</p>
         </div>
         <div className="flex items-center gap-2 text-[12px] text-gray-500 bg-white border border-gray-200 px-3 py-1.5 rounded-md shadow-xs">
           <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -272,7 +277,7 @@ export default function AdminDashboard() {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-                <circle cx="54" cy="3" r="2.5" fill="#FF7A1A" />
+                <circle cx="54" cy="3" r="2.5" fill="#6E93E0" />
               </svg>
             </div>
           }
@@ -469,8 +474,8 @@ export default function AdminDashboard() {
                   <AreaChart data={visibleData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
                     <defs>
                       <linearGradient id="activityGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#FF7A1A" stopOpacity={0.35} />
-                        <stop offset="95%" stopColor="#FF7A1A" stopOpacity={0.0} />
+                        <stop offset="5%" stopColor="#6E93E0" stopOpacity={0.35} />
+                        <stop offset="95%" stopColor="#6E93E0" stopOpacity={0.0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="#262626" vertical={false} />
@@ -488,7 +493,7 @@ export default function AdminDashboard() {
                       tickFormatter={(val) => (val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val)}
                     />
                     <Tooltip
-                      cursor={{ stroke: '#FF7A1A', strokeWidth: 1.5, strokeDasharray: '4 4' }}
+                      cursor={{ stroke: '#6E93E0', strokeWidth: 1.5, strokeDasharray: '4 4' }}
                       content={({ active, payload }) => {
                         if (active && payload && payload.length) {
                           const data = payload[0].payload;
@@ -512,11 +517,11 @@ export default function AdminDashboard() {
                     <Area
                       type="monotone"
                       dataKey={metric}
-                      stroke="#FF7A1A"
+                      stroke="#6E93E0"
                       strokeWidth={2.5}
                       fillOpacity={1}
                       fill="url(#activityGradient)"
-                      activeDot={{ r: 6, fill: '#E85D04', stroke: '#FFFFFF', strokeWidth: 2 }}
+                      activeDot={{ r: 6, fill: '#1D3F96', stroke: '#FFFFFF', strokeWidth: 2 }}
                     />
                   </AreaChart>
                 ) : (
@@ -536,7 +541,7 @@ export default function AdminDashboard() {
                       tickFormatter={(val) => (val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val)}
                     />
                     <Tooltip
-                      cursor={{ fill: '#1A0E04' }}
+                      cursor={{ fill: '#0B1530' }}
                       contentStyle={{
                         borderRadius: '8px',
                         border: '1px solid #262626',
@@ -551,7 +556,7 @@ export default function AdminDashboard() {
                         return (
                           <Cell
                             key={`cell-${index}`}
-                            fill={isPeak ? '#E85D04' : '#FF7A1A'}
+                            fill={isPeak ? '#1D3F96' : '#6E93E0'}
                           />
                         );
                       })}

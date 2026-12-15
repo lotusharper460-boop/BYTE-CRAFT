@@ -347,7 +347,7 @@ export default function ExamPreview() {
         )}
 
         {exam.audience === "INSTITUTIONAL" && (
-          <div className="p-4 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl space-y-3">
+          <div className="p-4 bg-gradient-to-r from-blue-950 to-blue-900 border border-blue-700 rounded-xl space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-3">
                 <Building2 size={20} className="text-amber-700 shrink-0 mt-0.5" />

@@ -177,7 +177,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
             className="absolute inset-0 pointer-events-none"
             style={{
               background:
-                "radial-gradient(900px 520px at 18% 12%, rgba(255,122,26,0.16), transparent 62%), radial-gradient(700px 420px at 90% 85%, rgba(255,163,77,0.10), transparent 58%)",
+                "radial-gradient(900px 520px at 18% 12%, rgba(46,91,196,0.16), transparent 62%), radial-gradient(700px 420px at 90% 85%, rgba(140,175,240,0.10), transparent 58%)",
             }}
           />
           <div className="relative">
@@ -198,21 +198,21 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
             <h1 className="font-extrabold tracking-tight text-5xl xl:text-6xl leading-[1.05]">
               {BRAND_NAME}
             </h1>
-            <p className="text-[#FF9A3D] text-lg font-semibold tracking-wide">
+            <p className="text-[#7BA1EA] text-lg font-semibold tracking-wide">
               Learning platform for study groups
             </p>
 
             <ul className="space-y-3.5 text-[15px] leading-relaxed text-[#C7C7D6] pt-3">
               <li className="flex items-center gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF7A1A]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#2E5BC4]" />
                 One account, one role — no portal switching
               </li>
               <li className="flex items-center gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF7A1A]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#2E5BC4]" />
                 Schedule quizzes, take them, get results
               </li>
               <li className="flex items-center gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF7A1A]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#2E5BC4]" />
                 Access codes, retakes and appeals in one place
               </li>
             </ul>
@@ -239,15 +239,15 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                   e.currentTarget.style.display = "none";
                 }}
               />
-              <p className="text-[#FF9A3D] text-xs font-semibold tracking-wide uppercase">
+              <p className="text-[#7BA1EA] text-xs font-semibold tracking-wide uppercase">
                 Learning platform for study groups
               </p>
             </div>
 
             <div className="mb-7">
               {portal ? (
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[#1A0E04] text-[#FFB366] border border-[#FF7A1A]/40 mb-4">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF7A1A] animate-pulse" />
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[#0B1530] text-[#A9C0F2] border border-[#2E5BC4]/40 mb-4">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#2E5BC4] animate-pulse" />
                   {PORTAL_LABEL[portal]}
                 </div>
               ) : null}
@@ -382,8 +382,8 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
               {/* Demo accounts (mock mode): one button per role-account */}
               <div className="pt-2 space-y-2.5">
                 {MOCK_ENABLED && (
-                  <div className="space-y-2.5 rounded-xl border border-[#FF7A1A]/30 bg-[#1A0E04] p-3" data-testid="mock-login-hint">
-                    <p className="text-[11px] font-semibold leading-relaxed text-[#FFB366]">
+                  <div className="space-y-2.5 rounded-xl border border-[#2E5BC4]/30 bg-[#0B1530] p-3" data-testid="mock-login-hint">
+                    <p className="text-[11px] font-semibold leading-relaxed text-[#A9C0F2]">
                       ⚡ Demo accounts — the backend isn&apos;t connected yet. Each account has a
                       single role; pick yours, or use any password below.
                     </p>
@@ -433,14 +433,14 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
             <footer className="mt-8 text-center text-xs text-[#A8A8B8]">
               <Link
                 href="/rules"
-                className="text-[#FFB366] hover:text-white font-bold underline underline-offset-4 transition-colors"
+                className="text-[#A9C0F2] hover:text-white font-bold underline underline-offset-4 transition-colors"
               >
                 Quiz rules &amp; help
               </Link>
               <span className="mx-2">&bull;</span>
               <Link
                 href="/reset"
-                className="text-[#FFB366] hover:text-white font-bold underline underline-offset-4 transition-colors"
+                className="text-[#A9C0F2] hover:text-white font-bold underline underline-offset-4 transition-colors"
               >
                 Reset password
               </Link>

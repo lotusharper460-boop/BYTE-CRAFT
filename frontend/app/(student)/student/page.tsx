@@ -8,7 +8,6 @@ import {
   ArrowRight,
   CheckCircle2,
   Award,
-  ExternalLink,
   Calendar,
   AlertCircle,
   Loader2,
@@ -199,24 +198,24 @@ export default function StudentDashboard() {
     <div className="mx-auto w-full max-w-4xl space-y-6 pb-12 pt-2 text-slate-900 dark:text-slate-100 font-sans">
       {/* ----------------- Blinking Red Line: Ongoing Quiz Alert ----------------- */}
       {live.length > 0 && (
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-red-700 text-white p-4 shadow-lg border-2 border-red-500 animate-pulse">
+        <div className="relative overflow-hidden rounded-2xl bg-[#170A0C] text-white p-4 shadow-lg shadow-red-950/40 border border-red-500/60">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="flex h-3.5 w-3.5 relative shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-white" />
+              <span className="flex h-3.5 w-3.5 relative shrink-0 mt-0.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-60" />
+                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-red-500" />
               </span>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-extrabold text-[11px] uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded text-white">
+                  <span className="font-extrabold text-[11px] uppercase tracking-wider bg-red-500/15 border border-red-500/50 text-red-200 px-2 py-0.5 rounded">
                     Ongoing Quiz
                   </span>
                   <span className="font-bold text-sm">
                     {live[0].code} — {live[0].title}
                   </span>
                 </div>
-                <p className="text-xs text-red-100 mt-0.5">
-                  Your quiz is currently LIVE. Please enter the quiz hall immediately.
+                <p className="text-xs text-red-200/90 mt-0.5">
+                  Your quiz is live right now — head into the quiz hall to take part.
                 </p>
               </div>
             </div>
@@ -228,7 +227,7 @@ export default function StudentDashboard() {
                     ? `/student/quiz/${live[0].id}/start?code=${encodeURIComponent(live[0].accessCode)}`
                     : `/student/quiz/${live[0].id}/start`
               }
-              className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-white text-red-700 hover:bg-red-50 text-xs font-bold rounded-xl shadow-xs transition-colors"
+              className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-red-600 text-white hover:bg-red-500 text-xs font-bold rounded-xl shadow-xs transition-colors"
             >
               {live[0].attemptStatus === "IN_PROGRESS" ? "Resume Quiz Now" : "Enter Quiz Now"} &rarr;
             </Link>
@@ -243,7 +242,7 @@ export default function StudentDashboard() {
             Student Quiz Portal
           </span>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Welcome, {student.firstName}
+            Welcome back, {student.firstName} 👋
           </h1>
           <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
             {student.candidateCode} • {student.module.name} ({student.level})
@@ -258,12 +257,6 @@ export default function StudentDashboard() {
           >
             <Award size={16} />
             View Results
-          </Link>
-          <Link
-            href="/rules"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors hover:bg-slate-50 dark:hover:bg-slate-700/60"
-          >
-            Quiz rules <ExternalLink size={14} className="text-slate-400" />
           </Link>
         </div>
       </div>
