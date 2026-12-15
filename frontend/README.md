@@ -1,14 +1,14 @@
-# Byte Craft CBT — frontend
+# Byte Craft Quizzes — frontend
 
-Next.js 16 (App Router) single-page client for the Byte Craft CBT platform.
-All pages live under two role areas plus public exam flows:
+Next.js 16 (App Router) single-page client for the Byte Craft quiz platform.
+All pages live under two role areas plus public quiz flows:
 
-- `(public)` — landing, login (admin/student), rules, support, public exam
-  pages (`/exam/[slug]`, `/exam/[slug]/attempt`, results, reset)
-- `(admin)` — `/admin/*` dashboard: question bank, exams, import, moderation,
-  exam results, scheduling, live invigilation console (flags/interventions —
-  no video), users, structure, reports, audit, appeals, incidents, support
-- `(student)` — `/student/*` dashboard, exam runner, results
+- `(public)` — landing, login (admin/student), rules, public quiz pages
+  (`/quiz/[slug]`, `/quiz/[slug]/attempt`, results, reset)
+- `(admin)` — `/admin/*` dashboard: question bank, quizzes, quiz results,
+  scheduling, quiz controls (grant retakes / open-close / extend — no live
+  stream), users, audit, settings, profile
+- `(student)` — `/student/*` dashboard, quiz runner, results
 
 ## Develop
 

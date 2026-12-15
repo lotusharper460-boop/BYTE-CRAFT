@@ -15,11 +15,11 @@ import { useRealtimeEvent } from "@/lib/realtime";
 import { fmtDateTime } from "@/lib/format";
 import { copyToClipboard } from "@/lib/browser";
 import { ConfirmModal, ErrorBanner, Modal, Pagination, errMessage, selectCls, useToast } from "@/components/admin/ui";
-import { ExamAttendanceModal } from "@/components/admin/exam-attendance-modal";
+import { ExamAttendanceModal } from "@/components/admin/quiz-attendance-modal";
 import {
   CandidateParticipationModal,
   type CandidateParticipationExam,
-} from "@/components/exam/candidate-participation-modal";
+} from "@/components/quiz/candidate-participation-modal";
 
 type SittingStatus = "SCHEDULED" | "OPEN" | "CLOSED" | "CANCELLED";
 
@@ -92,7 +92,7 @@ const STATUS_VARIANT: Record<SittingStatus, "blue-tint" | "success" | "gray-tint
 
 const KIND_LABEL: Record<string, string> = {
   MID_SEMESTER: "Mid-semester",
-  END_OF_SEMESTER: "Final exam",
+  END_OF_SEMESTER: "Final quiz",
   MOCK: "Mock",
   QUIZ: "Quiz",
   RESIT: "Resit",
@@ -214,20 +214,20 @@ export default function AdminExamSchedule() {
       <div className="space-y-6 pb-12 flex flex-col h-full relative">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-[24px] font-semibold text-gray-900 tracking-tight">Exam Schedule</h2>
+            <h2 className="text-[24px] font-semibold text-gray-900 tracking-tight">Quiz Schedule</h2>
             <p className="text-[14px] text-gray-500 mt-1">
-              Admin &amp; CBT Officer timetable. Schedule and manage multiple concurrent internal or public examinations.
+              Schedule and manage concurrent quiz windows for your learning group.
             </p>
           </div>
           <div className="flex items-center gap-3">
             <Link
-              href="/admin/live"
+              href="/admin/controls"
               className="inline-flex h-10 items-center justify-center rounded-md border border-blue-200 bg-white px-4 text-[15px] font-medium text-blue-600 transition-colors hover:bg-blue-50"
             >
-              <Radio className="mr-2" size={15} /> Open Live Monitor
+              <Radio className="mr-2" size={15} /> Quiz Controls
             </Link>
             <Button onClick={() => setPanel({ mode: "create" })}>
-              <Plus className="mr-2" size={16} /> Schedule Exam
+              <Plus className="mr-2" size={16} /> Schedule Quiz
             </Button>
           </div>
         </div>
@@ -248,7 +248,7 @@ export default function AdminExamSchedule() {
             <div className="relative flex-1 min-w-[240px] max-w-md">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
               <Input
-                placeholder="Search schedule by course or exam..."
+                placeholder="Search schedule by course or quiz..."
                 className="pl-9 h-9"
                 value={search}
                 onChange={(e) => {
@@ -344,7 +344,7 @@ export default function AdminExamSchedule() {
                         {(() => {
                           const isPublic = slot.audience === "PUBLIC" || slot.isPublic;
                           const examSlug = slot.examSlug || slot.examId;
-                          const candidatePath = isPublic ? `/exam/${examSlug}` : `/student/exam/${slot.id}/start`;
+                          const candidatePath = isPublic ? `/quiz/${examSlug}` : `/student/quiz/${slot.id}/start`;
                           const fullUrl = typeof window !== "undefined" ? `${window.location.origin}${candidatePath}` : candidatePath;
 
                           return (
@@ -365,10 +365,10 @@ export default function AdminExamSchedule() {
                                 onClick={async (e) => {
                                   e.stopPropagation();
                                   await copyToClipboard(fullUrl);
-                                  toast.show("Candidate exam link copied to clipboard.");
+                                  toast.show("Candidate quiz link copied to clipboard.");
                                 }}
                                 className="text-gray-500 hover:text-gray-800 p-0.5 cursor-pointer"
-                                title="Copy full exam link"
+                                title="Copy full quiz link"
                               >
                                 <Copy size={12} />
                               </button>
@@ -394,7 +394,7 @@ export default function AdminExamSchedule() {
                             const isMasked = maskedCodes[slot.id] ?? false;
                             const isPublic = slot.audience === "PUBLIC" || slot.isPublic;
                             const examSlug = slot.examSlug || slot.examId;
-                            const candidatePath = isPublic ? `/exam/${examSlug}` : `/student/exam/${slot.id}/start`;
+                            const candidatePath = isPublic ? `/quiz/${examSlug}` : `/student/quiz/${slot.id}/start`;
 
                             return (
                               <>
@@ -477,7 +477,7 @@ export default function AdminExamSchedule() {
                       <td className="px-6 py-4">
                         <div className="space-y-1.5">
                           <div className="flex items-center gap-1.5 text-[13px] text-gray-700 font-medium">
-                            <Monitor size={14} className="text-gray-400" /> {slot.venue ?? "Online examination"}
+                            <Monitor size={14} className="text-gray-400" /> {slot.venue ?? "Online quiz"}
                           </div>
                           <div className="flex items-center gap-1.5 text-[13px] text-gray-500">
                             <User size={14} className="text-gray-400" />
@@ -559,7 +559,7 @@ export default function AdminExamSchedule() {
                               {(() => {
                                 const isPublic = slot.audience === "PUBLIC" || slot.isPublic;
                                 const examSlug = slot.examSlug || slot.examId;
-                                const candidatePath = isPublic ? `/exam/${examSlug}` : `/student/exam/${slot.id}/start`;
+                                const candidatePath = isPublic ? `/quiz/${examSlug}` : `/student/quiz/${slot.id}/start`;
                                 return (
                                   <>
                                     <button
@@ -595,7 +595,7 @@ export default function AdminExamSchedule() {
                                       onClick={async () => {
                                         setMenu(null);
                                         await copyToClipboard(`${window.location.origin}${candidatePath}`);
-                                        toast.show("Exam entrance link copied to clipboard.");
+                                        toast.show("Quiz entrance link copied to clipboard.");
                                       }}
                                       className="w-full text-left px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer flex items-center gap-1.5"
                                     >
@@ -639,7 +639,7 @@ export default function AdminExamSchedule() {
                                     }}
                                     className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                                   >
-                                    Cancel Exam
+                                    Cancel Quiz
                                   </button>
                                 </>
                               )}
@@ -699,7 +699,7 @@ export default function AdminExamSchedule() {
 
       {accessCode && (
         <Modal
-          title="Exam Access Code & Schedule Dispatch"
+          title="Quiz Access Code & Schedule Dispatch"
           subtitle="This access code has been dispatched to candidates, invigilators, and the course lead."
           onClose={() => setAccessCode(null)}
           footer={
@@ -708,10 +708,10 @@ export default function AdminExamSchedule() {
         >
           <div className="text-center py-4 space-y-4">
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-5">
-              <span className="text-xs uppercase font-bold text-slate-500 tracking-wider">Exam Access Unlock Code</span>
+              <span className="text-xs uppercase font-bold text-slate-500 tracking-wider">Quiz Access Unlock Code</span>
               <div className="font-mono text-[42px] tracking-[0.25em] font-bold text-blue-600 mt-1 select-all">{accessCode}</div>
               <p className="text-[12px] text-slate-500 mt-2">
-                Candidates use this code to unlock the examination attempt.
+                Candidates use this code to unlock the quiz attempt.
               </p>
             </div>
             <Button
@@ -861,7 +861,7 @@ function SchedulePanel({
     setPending(true);
     setError(null);
     try {
-      if (!examId) throw { message: "Choose an exam to schedule." };
+      if (!examId) throw { message: "Choose a quiz to schedule." };
       if (!date || !time) throw { message: "Enter the date and start time." };
       const startsAt = new Date(`${date}T${time}:00+01:00`).toISOString();
       const endsAt = endTime ? new Date(`${date}T${endTime}:00+01:00`).toISOString() : undefined;
@@ -905,10 +905,10 @@ function SchedulePanel({
             <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 shrink-0 bg-white">
               <div>
                 <h2 className="text-lg font-semibold text-slate-900">
-                  {mode === "create" ? "Schedule Exam" : "Edit Schedule"}
+                  {mode === "create" ? "Schedule Quiz" : "Edit Schedule"}
                 </h2>
                 <p className="text-sm text-slate-500">
-                  {mode === "create" ? "Pick an exam and set its time window." : `${sitting?.courseCode ?? sitting?.examTitle ?? ""}`}
+                  {mode === "create" ? "Pick a quiz and set its time window." : `${sitting?.courseCode ?? sitting?.examTitle ?? ""}`}
                 </p>
               </div>
               <button
@@ -923,7 +923,7 @@ function SchedulePanel({
             <div className="relative flex-1 px-6 py-6 overflow-y-auto space-y-6 bg-white">
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Exam</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Quiz</label>
                   <select
                     className={selectCls}
                     value={examId}
@@ -933,19 +933,19 @@ function SchedulePanel({
                     {!exams.length && <option value="">No exams available for scheduling</option>}
                     {exams.map((e) => (
                       <option key={e.id} value={e.id}>
-                        {e.audience === "PUBLIC" ? "[Public Exam] " : ""}{e.courseCode ?? "Exam"} — {e.title}
+                        {e.audience === "PUBLIC" ? "[Public Quiz] " : ""}{e.courseCode ?? "Quiz"} — {e.title}
                         {e.sessionName ? ` (${e.sessionName})` : ""}
                       </option>
                     ))}
                   </select>
                   {exam && (
                     <p className="text-[12px] text-gray-500 mt-1">
-                      {exam.audience === "PUBLIC" ? "Public / External Exam · " : ""}{exam.courseTitle ?? ""} · {exam.courseLevel ? `${exam.courseLevel} level · ` : ""}{exam.status}
+                      {exam.audience === "PUBLIC" ? "Public / External Quiz · " : ""}{exam.courseTitle ?? ""} · {exam.courseLevel ? `${exam.courseLevel} level · ` : ""}{exam.status}
                     </p>
                   )}
                   {!exams.length && (
                     <p className="text-[12px] text-amber-700 mt-1">
-                      Exams created by leads (internal and public) appear here for administrator scheduling.
+                      Quizzes created by leads (internal and public) appear here for administrator scheduling.
                     </p>
                   )}
                 </div>
@@ -994,7 +994,7 @@ function SchedulePanel({
                       onChange={(e) => setEndTime(e.target.value)}
                     />
                     <p className="text-[11px] text-slate-500 mt-1">
-                      Exam window end time (WAT UTC+1).
+                      Quiz window end time (WAT UTC+1).
                     </p>
                   </div>
                 </div>

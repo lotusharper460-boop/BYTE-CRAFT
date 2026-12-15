@@ -127,30 +127,6 @@ export default function QuestionBank() {
 
   const hasFilters = !!(search || scope || difficulty || status);
 
-  const handleBulkApprove = async () => {
-    if (approvingAll) return;
-    setApprovingAll(true);
-    try {
-      const payload: { courseId?: string; subjectId?: string } = {};
-      if (scopeType === "course" && scopeId) payload.courseId = scopeId;
-      if (scopeType === "subject" && scopeId) payload.subjectId = scopeId;
-
-      const res = await apiClient<{ data: { count: number; message: string } }>(
-        "/content/questions/bulk-approve",
-        {
-          method: "POST",
-          body: JSON.stringify(payload),
-        }
-      );
-      toast.show(res.data.message || `Approved ${res.data.count} questions.`);
-      await reload();
-    } catch (e: any) {
-      toast.show(e?.message ?? "Failed to approve questions.", "err");
-    } finally {
-      setApprovingAll(false);
-    }
-  };
-
   const handleToggleStatus = async (row: QuestionRow) => {
     if (togglingId) return;
     const currentStatus = row.version?.status;
@@ -193,23 +169,10 @@ export default function QuestionBank() {
           <div>
             <h2 className="text-[24px] font-semibold text-gray-900 tracking-tight">Question bank</h2>
             <p className="text-[14px] text-gray-500 mt-1">
-              Questions and photos you have added or imported. New questions are approved immediately.
+              Questions and photos you have added. Everything you save is available to quizzes immediately.
             </p>
           </div>
           <div className="flex items-center gap-2.5">
-            <Button
-              variant="secondary"
-              onClick={() => void handleBulkApprove()}
-              disabled={approvingAll || loading}
-              title="Approve all draft questions at once"
-            >
-              {approvingAll ? (
-                <Loader2 className="mr-2 animate-spin" size={16} />
-              ) : (
-                <CheckCircle2 className="mr-2 text-emerald-600" size={16} />
-              )}
-              Approve all drafts
-            </Button>
             <Button onClick={() => router.push("/admin/questions/new")}>
               <Plus className="mr-2" size={18} /> Add question
             </Button>
@@ -348,9 +311,6 @@ export default function QuestionBank() {
                         <Button onClick={() => router.push("/admin/questions/new")}>
                           <Plus size={16} className="mr-2" /> Add question
                         </Button>
-                        <Button variant="secondary" onClick={() => router.push("/admin/import")}>
-                          Import a document
-                        </Button>
                       </div>
                     )}
                   </td>
@@ -432,31 +392,6 @@ export default function QuestionBank() {
                           <Badge variant={STATUS_VARIANT[version?.status ?? ""] ?? "gray-tint"}>
                             {(version?.status ?? "—").toLowerCase()}
                           </Badge>
-                          {version && (
-                            <button
-                              type="button"
-                              onClick={() => void handleToggleStatus(row)}
-                              disabled={togglingId === row.id}
-                              className={`text-[11px] font-medium px-2 py-0.5 rounded transition-colors cursor-pointer border ${
-                                version.status === "APPROVED"
-                                    ? "border-amber-200 text-amber-700 bg-amber-50 hover:bg-amber-100"
-                                    : "border-emerald-200 text-emerald-700 bg-emerald-50 hover:bg-emerald-100"
-                              } disabled:opacity-50`}
-                              title={
-                                version.status === "APPROVED"
-                                  ? "Click to switch to Draft"
-                                  : "Click to Approve"
-                              }
-                            >
-                              {togglingId === row.id ? (
-                                <Loader2 size={12} className="animate-spin inline" />
-                              ) : version.status === "APPROVED" ? (
-                                "Set to Draft"
-                              ) : (
-                                "Approve"
-                              )}
-                            </button>
-                          )}
                         </div>
                       </td>
                       <td className="px-4 py-3">
@@ -505,13 +440,13 @@ export default function QuestionBank() {
 
       <div className="flex items-center gap-2 text-[12px] text-gray-500">
         <CheckCircle2 size={14} />
-        <span>A question must have at least two options and one correct answer before it can be used in an exam.</span>
+        <span>A question must have at least two options and one correct answer before it can be used in a quiz.</span>
       </div>
 
       {deletingQuestion && (
         <ConfirmModal
           title="Delete question"
-          body="Are you sure you want to delete this question? This will remove it from the question bank. If it is already bound to active candidate examination attempts, deletion will be blocked."
+          body="Are you sure you want to delete this question? This will remove it from the question bank. If it is already bound to active candidate quiz attempts, deletion will be blocked."
           confirmLabel="Delete question"
           danger
           onConfirm={handleDeleteQuestion}

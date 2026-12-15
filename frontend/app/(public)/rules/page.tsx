@@ -48,7 +48,7 @@ export default function RulesPage() {
   const faqs = [
     {
       q: "What happens if NEPA takes light or my computer turns off suddenly?",
-      a: "Don't panic! The Byte Craft CBT engine automatically saves your selected answer every 3 seconds to our server. If the power blinks or your computer restarts, simply raise your hand. The invigilator will log you back in on the same workstation (or move you to a standby machine), and your exam and timer will resume exactly where you stopped."
+      a: "Don't panic! The Byte Craft CBT engine automatically saves your selected answer every 3 seconds to our server. If the power blinks or your computer restarts, simply raise your hand. The host will log you back in on the same workstation (or move you to a standby machine), and your quiz and timer will resume exactly where you stopped."
     },
     {
       q: "Can I review or change my answers before final submission?",
@@ -60,7 +60,7 @@ export default function RulesPage() {
     },
     {
       q: "Can I bring my own scientific calculator or rough sheet?",
-      a: "No outside paper or physical calculators are permitted. For calculations, an on-screen scientific calculator is built right into the exam interface. The invigilator will also hand you official, stamped blank sheets for your calculations before the test begins."
+      a: "No outside paper or physical calculators are permitted. For calculations, an on-screen scientific calculator is built right into the quiz interface. The host will also hand you official, stamped blank sheets for your calculations before the test begins."
     },
     {
       q: "What if my mouse freezes or the questions won't load?",
@@ -85,7 +85,7 @@ export default function RulesPage() {
               Byte Craft CBT
             </span>
             <span className="text-[11px] text-slate-500 dark:text-slate-400 block leading-tight">
-              Academic Examination Portal
+              Quiz Rules Portal
             </span>
           </div>
         </div>
@@ -122,12 +122,12 @@ export default function RulesPage() {
         </div>
 
         {/* Hero Banner */}
-        <div className="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 rounded-2xl p-6 sm:p-8 text-white shadow-sm mb-8 relative overflow-hidden">
+        <div className="bg-gradient-to-r from-blue-900 via-blue-800 to-blue-900 rounded-2xl p-6 sm:p-8 text-white shadow-sm mb-8 relative overflow-hidden">
           <div className="absolute right-0 top-0 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none -mr-16 -mt-16"></div>
           
           <div className="relative z-10 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-200 text-[12px] font-semibold mb-3 border border-blue-400/20">
-              <Sparkles size={14} /> Official Examination Protocol • 2026/2027
+              <Sparkles size={14} /> Official Quiz Protocol • 2026/2027
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2">
               Byte Craft CBT Student Guide & Hall Rules
@@ -145,7 +145,7 @@ export default function RulesPage() {
                 <ShieldCheck size={16} className="text-blue-300" /> Server-Synchronized Timer
               </span>
               <span className="flex items-center gap-1.5">
-                <Zap size={16} className="text-amber-300" /> Instant Technical Support in Hall
+                <Zap size={16} className="text-amber-300" /> Instant help when you need it
               </span>
             </div>
           </div>
@@ -206,7 +206,7 @@ export default function RulesPage() {
                     <FileText size={16} className="text-blue-600 dark:text-blue-400" /> Hold Your Student ID & Docket
                   </span>
                   <p className="text-slate-600 dark:text-slate-300 leading-relaxed text-[13px]">
-                    Your physical Byte Craft Student Identity Card (or verified exam docket) is strictly required for biometric hall clearance. Digital phone screenshots will not be accepted.
+                    Your physical Byte Craft Student Identity Card (or verified quiz docket) is strictly required for biometric hall clearance. Digital phone screenshots will not be accepted.
                   </p>
                 </div>
 
@@ -236,7 +236,7 @@ export default function RulesPage() {
           {(activeCategory === "all" || activeCategory === "workstation") && (
             <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xs">
               <div className="flex items-center gap-3 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
-                <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 flex items-center justify-center">
                   <Monitor size={20} />
                 </div>
                 <div>
@@ -285,7 +285,7 @@ export default function RulesPage() {
                 <div className="flex items-start gap-3 p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
                   <span className="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400 mt-2 shrink-0"></span>
                   <div className="text-slate-700 dark:text-slate-300">
-                    <strong className="text-slate-900 dark:text-slate-100">Review Before You Submit:</strong> When you finish, check the summary palette. Any questions colored gray are unanswered. When you are 100% satisfied, click <strong>Submit Exam</strong>.
+                    <strong className="text-slate-900 dark:text-slate-100">Review Before You Submit:</strong> When you finish, check the summary palette. Any questions colored gray are unanswered. When you are 100% satisfied, click <strong>Submit Quiz</strong>.
                   </div>
                 </div>
               </div>
@@ -322,16 +322,16 @@ export default function RulesPage() {
                     If the Screen Freezes or Won&apos;t Click
                   </div>
                   <p className="text-blue-900 dark:text-blue-300 leading-relaxed">
-                    <strong>Do NOT press the CPU power button or unplug cables.</strong> Simply raise your hand quietly. An invigilator or IT assistant will refresh the secure workstation or provide an instant mouse swap.
+                    <strong>Do NOT press the CPU power button or unplug cables.</strong> Simply raise your hand quietly. An host or IT assistant will refresh the secure workstation or provide an instant mouse swap.
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl border border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/50 dark:bg-indigo-950/40 space-y-2">
-                  <div className="font-bold text-indigo-950 dark:text-indigo-200 text-[14px]">
+                <div className="p-4 rounded-xl border border-blue-100 dark:border-blue-900/60 bg-blue-50/50 dark:bg-blue-950/40 space-y-2">
+                  <div className="font-bold text-blue-950 dark:text-blue-200 text-[14px]">
                     If You Need to Relocate Systems
                   </div>
-                  <p className="text-indigo-900 dark:text-indigo-300 leading-relaxed">
-                    If any workstation has a hardware fault, the invigilator can immediately transfer your session to a hot-standby machine. You will never lose answers or test minutes.
+                  <p className="text-blue-900 dark:text-blue-300 leading-relaxed">
+                    If any workstation has a hardware fault, the host can immediately transfer your session to a hot-standby machine. You will never lose answers or test minutes.
                   </p>
                 </div>
               </div>
@@ -374,7 +374,7 @@ export default function RulesPage() {
                   <span className="text-red-600 dark:text-red-400 font-bold text-base leading-none mt-0.5">&times;</span>
                   <div>
                     <strong className="text-red-950 dark:text-red-200 block">Physical Calculators:</strong>
-                    <span className="text-slate-700 dark:text-slate-300">Use the on-screen digital calculator provided within the exam screen.</span>
+                    <span className="text-slate-700 dark:text-slate-300">Use the on-screen digital calculator provided within the quiz screen.</span>
                   </div>
                 </div>
 
@@ -399,7 +399,7 @@ export default function RulesPage() {
                 <h2 className="text-[17px] font-bold text-slate-900 dark:text-slate-100">
                   5. Frequently Asked Questions by Byte Craft Students
                 </h2>
-                <p className="text-[12.5px] text-slate-500 dark:text-slate-400">Quick answers to common exam concerns</p>
+                <p className="text-[12.5px] text-slate-500 dark:text-slate-400">Quick answers to common quiz concerns</p>
               </div>
             </div>
 
@@ -439,7 +439,7 @@ export default function RulesPage() {
             <div className="flex items-center gap-2.5 mb-4">
               <CheckCircle2 size={20} className="text-emerald-400" />
               <h3 className="font-bold text-[17px] text-white">
-                Exam Day Readiness Checklist
+                Quiz Day Readiness Checklist
               </h3>
             </div>
             <p className="text-[13px] text-slate-300 mb-4">
@@ -448,7 +448,7 @@ export default function RulesPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13.5px]">
               {[
-                { id: "c1", label: "Byte Craft Student ID Card / Verified Exam Docket in hand" },
+                { id: "c1", label: "Your quiz access code ready before you start" },
                 { id: "c2", label: "2 working blue or black ballpoint pens for rough work" },
                 { id: "c3", label: "Confirmed CBT Hall assignment (Hall 1, 2, or 3) and batch time" },
                 { id: "c4", label: "Phone powered OFF before stepping into the verification queue" },
@@ -498,7 +498,7 @@ export default function RulesPage() {
               href="/student"
               className="inline-flex h-10 items-center justify-center rounded-lg bg-blue-600 px-4 text-[13.5px] font-semibold text-white shadow-sm transition hover:bg-blue-700"
             >
-              Open CBT Examination &rarr;
+              Open CBT Quiz &rarr;
             </Link>
           </div>
         </div>

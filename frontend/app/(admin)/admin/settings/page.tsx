@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useRoleTheme } from "@/components/role-theme";
 import { useApi } from "@/lib/useApi";
 import { apiClient } from "@/lib/apiClient";
 import { ConfirmModal, errMessage } from "@/components/admin/ui";
@@ -19,8 +18,6 @@ import {
   CheckCircle2,
   RotateCcw,
   Save,
-  Sun,
-  Moon,
   Loader2,
   AlertCircle,
 } from "lucide-react";
@@ -126,7 +123,7 @@ type FormState = {
 const GROUP_LABEL: Record<Group, string> = {
   general: "General",
   security: "Security & access",
-  exam: "Exam engine",
+  exam: "Quiz engine",
   notifications: "Notifications",
   data: "Data & backups",
 };
@@ -271,10 +268,6 @@ export default function SystemSettings() {
   const [flushOpen, setFlushOpen] = useState(false);
   const [forceFlush, setForceFlush] = useState(false);
 
-  // Appearance is stored per *scope*, not per role: this choice is the one the
-  // student portal reads too; admins share the platform-wide look.
-  const { theme, setTheme } = useRoleTheme();
-
   const { data, error, loading, reload } = useApi<AllSettings>("/admin/settings");
 
   const [forms, setForms] = useState<FormState | null>(null);
@@ -357,7 +350,7 @@ export default function SystemSettings() {
   const tabs: { id: Group; label: string; icon: typeof Settings }[] = [
     { id: "general", label: "General", icon: Settings },
     { id: "security", label: "Security & Access", icon: Shield },
-    { id: "exam", label: "Exam Engine Defaults", icon: Server },
+    { id: "exam", label: "Quiz Engine Defaults", icon: Server },
     { id: "notifications", label: "Notifications & Alerts", icon: Bell },
     { id: "data", label: "Data & Backups", icon: Database },
   ];
@@ -467,62 +460,9 @@ export default function SystemSettings() {
           {/* TAB 1: GENERAL SETTINGS */}
           {activeTab === "general" && (
             <>
-              <Card title="Appearance">
-                <div className="space-y-3 mt-2">
-                  <label className="text-[15px] font-semibold text-gray-900">Interface Theme</label>
-                  <p className="text-[13px] text-gray-500">
-                    Sets the theme for the admin dashboard <strong>and</strong> the student portal. It
-                    saves immediately. The theme is applied platform-wide and keeps
-                    it whatever you pick here.
-                  </p>
-
-                  <div className="flex flex-wrap gap-4 mt-4">
-                    <button
-                      type="button"
-                      onClick={() => setTheme("light")}
-                      aria-pressed={theme === "light"}
-                      className={`flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all w-[120px] cursor-pointer ${
-                        theme === "light"
-                          ? "border-blue-600 bg-blue-50/50"
-                          : "border-gray-200 bg-white hover:border-blue-300"
-                      }`}
-                    >
-                      <Sun size={28} className={theme === "light" ? "text-blue-600" : "text-gray-400"} />
-                      <span
-                        className={`mt-3 text-[13px] font-medium ${
-                          theme === "light" ? "text-blue-900" : "text-gray-600"
-                        }`}
-                      >
-                        Deep Navy
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setTheme("dark")}
-                      aria-pressed={theme === "dark"}
-                      className={`flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all w-[120px] cursor-pointer ${
-                        theme === "dark"
-                          ? "border-blue-600 bg-blue-50/50"
-                          : "border-gray-200 bg-white hover:border-blue-300"
-                      }`}
-                    >
-                      <Moon size={28} className={theme === "dark" ? "text-blue-600" : "text-gray-400"} />
-                      <span
-                        className={`mt-3 text-[13px] font-medium ${
-                          theme === "dark" ? "text-blue-900" : "text-gray-600"
-                        }`}
-                      >
-                        Space Black
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              </Card>
-
               <Card title="Platform Identity & Localization">
                 <div className="space-y-4 mt-2">
-                  <Field label="CBT Portal Title">
+                  <Field label="Quiz Platform Title">
                     <Input
                       value={forms.general.platformName}
                       maxLength={120}
@@ -554,27 +494,6 @@ export default function SystemSettings() {
                     </Field>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <Field
-                      label="Default Academic Session"
-                      hint="Shown on dashboards and used as the default for new exams."
-                    >
-                      <Input
-                        value={forms.general.defaultSession}
-                        maxLength={60}
-                        placeholder="e.g. 2026/2027"
-                        onChange={(e) => setGroup("general", { defaultSession: e.target.value })}
-                      />
-                    </Field>
-                    <Field label="Emergency Support Helpline">
-                      <Input
-                        value={forms.general.supportPhone}
-                        maxLength={30}
-                        placeholder="+234 …"
-                        onChange={(e) => setGroup("general", { supportPhone: e.target.value })}
-                      />
-                    </Field>
-                  </div>
                 </div>
               </Card>
 
@@ -583,7 +502,7 @@ export default function SystemSettings() {
                   <Toggle
                     checked={forms.general.liveExamMode}
                     onChange={(value) => setGroup("general", { liveExamMode: value })}
-                    title="Live Exam Mode (High Performance)"
+                    title="Live Quiz Mode (High Performance)"
                     description="Optimizes database connection pool and disables non-essential background jobs during testing hours."
                   />
                   <Toggle
@@ -669,7 +588,7 @@ export default function SystemSettings() {
               <Card title="CBT Centre Network & Whitelist">
                 <div className="space-y-4 mt-2">
                   <Field
-                    label="Whitelisted Subnets (Exam Centers)"
+                    label="Whitelisted Subnets (Quiz Venues)"
                     hint="Comma-separated IPv4 addresses or CIDR ranges, e.g. 192.168.1.0/24, 10.0.0.0/16. Leave empty to allow any network."
                   >
                     <Input
@@ -702,7 +621,7 @@ export default function SystemSettings() {
             <>
               <Card title="Engine Configuration & Realtime Sync">
                 <p className="text-[13px] text-gray-500 mb-4 pb-3 border-b border-gray-100">
-                  Global defaults applied when new exams are created. Admins can override rules per exam.
+                  Global defaults applied when new exams are created. Admins can override rules per quiz.
                 </p>
 
                 <div className="space-y-4">
@@ -737,7 +656,7 @@ export default function SystemSettings() {
                       }
                       className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-[14px] text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
                     >
-                      <option value="RUNNING">Keep timer running (Strict CBT exam time)</option>
+                      <option value="RUNNING">Keep timer running (Strict CBT quiz time)</option>
                       <option value="PAUSE_ON_DISCONNECT">
                         Pause timer until reconnect (Graceful recovery)
                       </option>
@@ -748,7 +667,7 @@ export default function SystemSettings() {
                     checked={forms.exam.autoSubmitOnExpiry}
                     onChange={(value) => setGroup("exam", { autoSubmitOnExpiry: value })}
                     title="Auto-submit on expiry"
-                    description="Submits saved answers automatically when the exam clock reaches zero."
+                    description="Submits saved answers automatically when the quiz clock reaches zero."
                   />
                 </div>
               </Card>
@@ -815,7 +734,7 @@ export default function SystemSettings() {
                       checked={forms.exam.immediateResultDisplay}
                       onChange={(value) => setGroup("exam", { immediateResultDisplay: value })}
                       title="Instant Student Result Display"
-                      description="When enabled, students see results upon completion. When disabled, results require admin moderation and release before publishing."
+                      description="When enabled, students see results upon completion. When disabled, results are held until an admin releases them."
                     />
                     <Toggle
                       checked={forms.exam.negativeMarking}
@@ -838,7 +757,7 @@ export default function SystemSettings() {
                     checked={forms.notifications.emailEnabled}
                     onChange={(value) => setGroup("notifications", { emailEnabled: value })}
                     title="Email Dispatch Gateway"
-                    description="Transmits exam invitations, schedule notifications, and password reset links."
+                    description="Transmits quiz invitations, schedule notifications, and password reset links."
                   />
 
                   <Field label="SMTP Relay Host">
@@ -884,23 +803,23 @@ export default function SystemSettings() {
                       setGroup("notifications", { studentDisconnectAlerts: value })
                     }
                     title="Candidate Disconnection Alarms"
-                    description="Notify the invigilator dashboard if a student drops offline for > 60 seconds."
+                    description="Notify the host dashboard if a student drops offline for > 60 seconds."
                   />
                   <Toggle
                     checked={forms.notifications.officerApprovalAlerts}
                     onChange={(value) =>
                       setGroup("notifications", { officerApprovalAlerts: value })
                     }
-                    title="Exam Officer Approval Alerts"
-                    description="Notify administrators when an exam needs approval before it can open."
+                    title="Host Approval Alerts"
+                    description="Notify administrators when a quiz needs approval before it can open."
                   />
                   <Toggle
                     checked={forms.notifications.examDeadlineReminders}
                     onChange={(value) =>
                       setGroup("notifications", { examDeadlineReminders: value })
                     }
-                    title="Exam Deadline Reminders"
-                    description="Remind candidates and administrators as an exam window approaches its close."
+                    title="Quiz Deadline Reminders"
+                    description="Remind candidates and administrators as a quiz window approaches its close."
                   />
                 </div>
               </Card>
@@ -982,7 +901,7 @@ export default function SystemSettings() {
           body={
             <div className="space-y-3">
               <p>
-                This signs out every non-admin user immediately. Candidates with an exam open will
+                This signs out every non-admin user immediately. Candidates with a quiz open will
                 lose their active session.
               </p>
               <label className="flex items-start gap-2 text-[13px] text-gray-700">
@@ -993,7 +912,7 @@ export default function SystemSettings() {
                   className="mt-0.5 h-4 w-4"
                 />
                 <span>
-                  Force the sign-out even while exam sittings are open. Without this, the request is
+                  Force the sign-out even while quiz sittings are open. Without this, the request is
                   refused if any sitting is currently live.
                 </span>
               </label>

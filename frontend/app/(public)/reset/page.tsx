@@ -13,7 +13,7 @@ import { BRAND_NAME } from "@/lib/brand";
 const inputClass = [
   "h-12 rounded-lg text-base",
   "!bg-[#0f1d3d] border border-white/30 text-white placeholder:text-slate-400",
-  "focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:border-sky-400",
+  "focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:border-blue-400",
   "[&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_#0f1d3d]",
   "[&:-webkit-autofill]:[-webkit-text-fill-color:#ffffff]",
   "[&:-webkit-autofill]:caret-white",
@@ -76,7 +76,7 @@ export default function ResetPasswordPage() {
         aria-hidden="true"
         className="relative hidden lg:flex flex-col items-center justify-center overflow-hidden px-6 py-10 text-center bg-[radial-gradient(ellipse_at_center,_#14285a_0%,_#081229_70%)]"
       >
-        <div className="flex h-36 w-36 items-center justify-center rounded-3xl bg-white/10 border border-sky-400/30 shadow-[0_0_50px_rgba(56,189,248,0.25)] backdrop-blur-md mb-6 p-4">
+        <div className="flex h-36 w-36 items-center justify-center rounded-3xl bg-white/10 border border-blue-400/30 shadow-[0_0_50px_rgba(56,189,248,0.25)] backdrop-blur-md mb-6 p-4">
           <Image
             src="/bytecraft-logo.png"
             alt="Byte Craft Logo"
@@ -88,14 +88,14 @@ export default function ResetPasswordPage() {
         <p className="mt-6 text-2xl xl:text-3xl font-semibold text-white text-balance max-w-md">
           {BRAND_NAME}
         </p>
-        <p className="mt-2 text-base text-sky-200">Computer Based Test System</p>
+        <p className="mt-2 text-base text-blue-200">Quiz Platform</p>
       </section>
 
       {/* RIGHT: form panel */}
       <section className="flex items-center justify-center px-4 py-8 sm:px-8 bg-[#0b1733] lg:border-l lg:border-white/10">
         <div className="w-full max-w-[400px]">
           {/* Small emblem for mobile */}
-          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-white/10 border border-sky-400/30 lg:hidden shadow-[0_0_24px_rgba(56,189,248,0.25)] p-2">
+          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-white/10 border border-blue-400/30 lg:hidden shadow-[0_0_24px_rgba(56,189,248,0.25)] p-2">
             <Image
               src="/bytecraft-logo.png"
               alt="Byte Craft Logo"
@@ -119,16 +119,16 @@ export default function ResetPasswordPage() {
               <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-3.5 text-xs text-amber-200 space-y-2 mb-5">
                 <div className="flex items-center gap-1.5 font-bold text-amber-100">
                   <ShieldAlert size={14} className="text-amber-400 shrink-0" />
-                  Examination Candidate Notice
+                  Quiz Candidate Notice
                 </div>
                 <p className="leading-relaxed text-slate-300">
-                  Per Byte Craft examination security policy, student accounts cannot self-reset passwords online. Student credentials are maintained and reset solely by the ICT CBT Center.
+                  Per Byte Craft quiz security policy, student accounts cannot self-reset passwords online. Student credentials are maintained and reset solely by the ICT CBT Center.
                 </p>
                 <Link
-                  href="/support"
+                  href="/rules"
                   className="inline-flex items-center gap-1 font-semibold text-amber-300 underline underline-offset-4 hover:text-white"
                 >
-                  Submit Official Support Request <ArrowRight size={12} />
+                  View help &amp; rules <ArrowRight size={12} />
                 </Link>
               </div>
 
@@ -204,10 +204,10 @@ export default function ResetPasswordPage() {
                 Nothing yet? Check your spam folder and wait a few minutes. If you have no access to
                 that email,{" "}
                 <Link
-                  href="/support"
-                  className="text-sky-300 underline underline-offset-4 hover:text-white rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                  href="/rules"
+                  className="text-blue-300 underline underline-offset-4 hover:text-white rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                 >
-                  contact ICT Support
+                  check the rules
                 </Link>
                 .
               </p>
@@ -215,7 +215,7 @@ export default function ResetPasswordPage() {
               <button
                 type="button"
                 onClick={reset}
-                className="inline-flex w-full items-center justify-center min-h-12 rounded-lg border border-white/30 bg-white/5 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1733]"
+                className="inline-flex w-full items-center justify-center min-h-12 rounded-lg border border-white/30 bg-white/5 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1733]"
               >
                 Use a different candidate number or email
               </button>
@@ -225,7 +225,7 @@ export default function ResetPasswordPage() {
           <div className="mt-8 pt-5 border-t border-white/10 text-center">
             <Link
               href="/login"
-              className="inline-flex items-center justify-center min-h-11 text-sm font-medium text-sky-300 hover:text-white underline-offset-4 hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+              className="inline-flex items-center justify-center min-h-11 text-sm font-medium text-blue-300 hover:text-white underline-offset-4 hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
             >
               <ArrowLeft className="mr-2" size={16} aria-hidden="true" />
               Back to sign in

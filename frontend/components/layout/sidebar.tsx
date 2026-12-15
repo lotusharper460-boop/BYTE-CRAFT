@@ -6,10 +6,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
-  LayoutDashboard, Network, Users, CalendarRange, ScrollText, Settings,
-  Library, Upload, FileCheck, BarChart3, CalendarClock,
-  Radio, LogOut, Loader2, Headphones,
-  PanelLeftClose, PanelLeftOpen, ShieldAlert, X, ShieldCheck, AlertCircle, Bell, BookOpen
+  LayoutDashboard, Users, ScrollText, Settings,
+  Library, FileCheck, BarChart3, CalendarClock,
+  LogOut, Loader2,
+  PanelLeftClose, PanelLeftOpen, X, ShieldCheck, AlertCircle, Bell,
+  SlidersHorizontal,
 } from "lucide-react";
 import { initialsOf, useUser } from "@/components/auth/user-context";
 import { roleLabel, type UiRole } from "@/lib/roles";
@@ -18,28 +19,22 @@ import { signOut } from "@/lib/me";
 const roleMenus = {
   admin: [
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
-    { name: "Exam schedule", href: "/admin/schedule", icon: CalendarClock },
-    { name: "Live invigilation", href: "/admin/live", icon: Radio },
-    { name: "Incident reports", href: "/admin/incidents", icon: ShieldAlert },
-    { name: "Support desk", href: "/admin/support", icon: Headphones },
-    { name: "Tracks & Depts", href: "/admin/structure", icon: Network },
-    { name: "Course management", href: "/admin/courses", icon: BookOpen },
+    { name: "Quiz schedule", href: "/admin/schedule", icon: CalendarClock },
     { name: "Question bank", href: "/admin/questions", icon: Library },
-    { name: "Exams", href: "/admin/exams", icon: FileCheck },
-    { name: "Import", href: "/admin/import", icon: Upload },
-    { name: "Moderation", href: "/admin/moderation", icon: ShieldCheck },
-    { name: "Exam results", href: "/admin/exam-results", icon: BarChart3 },
-    { name: "Users and roles", href: "/admin/users", icon: Users },
+    { name: "Quizzes", href: "/admin/quizzes", icon: FileCheck },
+    { name: "Quiz results", href: "/admin/quiz-results", icon: BarChart3 },
     { name: "Results", href: "/admin/results", icon: BarChart3 },
-    { name: "Sessions", href: "/admin/sessions", icon: CalendarRange },
+    { name: "Users and roles", href: "/admin/users", icon: Users },
+    { name: "Controls", href: "/admin/controls", icon: SlidersHorizontal },
     { name: "Audit logs", href: "/admin/audit", icon: ScrollText },
     { name: "Settings", href: "/admin/settings", icon: Settings },
+    { name: "Profile", href: "/admin/profile", icon: Settings },
   ],
   student: [
-    { name: "My exams", href: "/student", icon: FileCheck },
+    { name: "My quizzes", href: "/student", icon: FileCheck },
     { name: "Results", href: "/student/results", icon: BarChart3 },
     { name: "Notifications", href: "#notifications", icon: Bell },
-    { name: "Help & Support", href: "/support", icon: Headphones },
+    { name: "Quiz rules", href: "/rules", icon: AlertCircle },
   ]
 };
 
@@ -147,7 +142,7 @@ export function Sidebar({
                   );
                 }}
                 className={cn(
-                  "flex items-center text-[11.5px] text-sky-200 hover:text-white hover:bg-blue-800/80 rounded px-2 py-1 transition-colors w-full cursor-pointer",
+                  "flex items-center text-[11.5px] text-blue-200 hover:text-white hover:bg-blue-800/80 rounded px-2 py-1 transition-colors w-full cursor-pointer",
                   !isDrawer && isCollapsed ? "justify-center px-0 text-[10px]" : ""
                 )}
                 title={`Switch to ${roleLabel(r)}`}

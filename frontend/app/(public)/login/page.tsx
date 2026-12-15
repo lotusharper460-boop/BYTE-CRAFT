@@ -165,7 +165,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
         });
       } else if (err.name === "TypeError" || msg.toLowerCase().includes("network") || msg.toLowerCase().includes("fetch")) {
         setError({
-          message: "Cannot communicate with the CBT examination server. Please verify your network or LAN connection.",
+          message: "Cannot communicate with the CBT quiz server. Please verify your network or LAN connection.",
           isLocked: false,
         });
       } else {
@@ -192,13 +192,13 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
 
   return (
     <main
-      className={`min-h-screen relative flex flex-col items-center justify-center w-full bg-[#07070C] overflow-x-hidden px-4 py-8 selection:bg-blue-600 selection:text-white`}
+      className={`min-h-screen relative flex flex-col items-center justify-center w-full bg-[#050505] overflow-x-hidden px-4 py-8 selection:bg-blue-600 selection:text-white`}
     >
       {/* Top Floating Tips Trigger */}
       <button
         type="button"
         onClick={() => setTipsOpen(true)}
-        className="fixed top-5 right-5 z-30 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#14141D] text-slate-100 hover:text-white hover:bg-blue-600 border border-blue-500/30 transition-all cursor-pointer shadow-lg"
+        className="fixed top-5 right-5 z-30 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#141414] text-slate-100 hover:text-white hover:bg-blue-600 border border-blue-500/30 transition-all cursor-pointer shadow-lg"
       >
         <HelpCircle size={15} className="text-blue-400" />
         <span>Tips for Login</span>
@@ -226,12 +226,12 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
           </h1>
 
           <p className="text-blue-300 mt-1.5 text-xs md:text-sm font-semibold tracking-wide">
-            Computer Based Test Examination Portal
+            Quiz Platform for Learning Groups
           </p>
         </header>
 
         {/* FORM CARD - HIGH CONTRAST SOLID DESIGN */}
-        <div className="w-full rounded-2xl border border-[#2A2A3A] bg-[#14141D] p-6 sm:p-8 shadow-2xl">
+        <div className="w-full rounded-2xl border border-[#2A2A3A] bg-[#141414] p-6 sm:p-8 shadow-2xl">
           <div className="flex items-center justify-between gap-2 mb-5">
             {portal ? (
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-600/20 text-blue-200 border border-blue-400/40">
@@ -278,7 +278,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                   }}
                   autoComplete="username"
                   aria-invalid={!!error}
-                  className={`w-full h-11 px-3.5 pl-10 rounded-xl bg-[#0F0F16] border text-white placeholder:text-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all ${
+                  className={`w-full h-11 px-3.5 pl-10 rounded-xl bg-[#0D0D0D] border text-white placeholder:text-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all ${
                     error ? "border-rose-500 focus:border-rose-400" : "border-slate-500 focus:border-blue-400"
                   }`}
                 />
@@ -303,7 +303,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                   id="password"
                   name="password"
                   type={showPassword ? "text" : "password"}
-                  placeholder={MOCK_ENABLED ? "Any password — even blank" : "Enter your examination password"}
+                  placeholder={MOCK_ENABLED ? "Any password — even blank" : "Enter your quiz password"}
                   required={!MOCK_ENABLED}
                   value={password}
                   onChange={(e) => {
@@ -314,7 +314,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                   onBlur={() => setCapsLock(false)}
                   autoComplete="current-password"
                   aria-invalid={!!error}
-                  className={`w-full h-11 px-3.5 pl-10 pr-10 rounded-xl bg-[#0F0F16] border text-white placeholder:text-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all ${
+                  className={`w-full h-11 px-3.5 pl-10 pr-10 rounded-xl bg-[#0D0D0D] border text-white placeholder:text-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all ${
                     error ? "border-rose-500 focus:border-rose-400" : "border-slate-500 focus:border-blue-400"
                   }`}
                 />
@@ -358,10 +358,10 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                     <HelpCircle size={12} /> View Login Tips & Formats
                   </button>
                   <Link
-                    href="/support"
+                    href="/rules"
                     className="text-slate-200 hover:text-white underline underline-offset-2 font-semibold"
                   >
-                    Helpdesk Support &rarr;
+                    Quiz rules &rarr;
                   </Link>
                 </div>
               </div>
@@ -378,7 +378,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-400 bg-[#0F0F16] text-blue-600 focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                  className="h-4 w-4 rounded border-slate-400 bg-[#0D0D0D] text-blue-600 focus:ring-1 focus:ring-blue-500 cursor-pointer"
                 />
                 <span className="text-xs font-semibold text-slate-100 group-hover:text-white transition-colors">
                   Keep me signed in
@@ -387,7 +387,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
 
               <Link
                 href="/reset"
-                className="text-xs font-bold text-sky-300 hover:text-white hover:underline underline-offset-4 transition-colors"
+                className="text-xs font-bold text-blue-300 hover:text-white hover:underline underline-offset-4 transition-colors"
               >
                 Forgot password?
               </Link>
@@ -416,7 +416,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                     <button
                       type="button"
                       onClick={() => mockSignIn("STUDENT")}
-                      className="flex items-center justify-center gap-1.5 h-10 rounded-lg bg-cyan-600 hover:bg-cyan-500 active:bg-cyan-700 text-white text-xs font-bold tracking-wide shadow-lg shadow-cyan-600/30 transition-all cursor-pointer"
+                      className="flex items-center justify-center gap-1.5 h-10 rounded-lg bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-xs font-bold tracking-wide shadow-lg shadow-blue-600/30 transition-all cursor-pointer"
                     >
                       <GraduationCap size={15} aria-hidden="true" />
                       Student
@@ -445,10 +445,10 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
 
         {/* Footer */}
         <footer className="mt-5 text-center text-xs text-slate-200">
-          <span>Official Byte Craft CBT System &bull; </span>
+          <span>Official Byte Craft Quiz Platform &bull; </span>
           <Link
-            href="/support"
-            className="text-sky-300 hover:text-white font-bold underline underline-offset-4 transition-colors ml-0.5"
+            href="/rules"
+            className="text-blue-300 hover:text-white font-bold underline underline-offset-4 transition-colors ml-0.5"
           >
             Technical Helpdesk
           </Link>
@@ -470,7 +470,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
             role="dialog"
             aria-modal="true"
             aria-labelledby="tips-title"
-            className="relative z-10 w-full max-w-md bg-[#14141D] border-l border-[#2A2A3A] shadow-2xl p-6 sm:p-7 flex flex-col justify-between overflow-y-auto animate-in slide-in-from-right duration-250 text-white"
+            className="relative z-10 w-full max-w-md bg-[#141414] border-l border-[#2A2A3A] shadow-2xl p-6 sm:p-7 flex flex-col justify-between overflow-y-auto animate-in slide-in-from-right duration-250 text-white"
           >
             <div className="space-y-6">
               {/* Header */}
@@ -483,7 +483,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                     Login Tips & Guidance
                   </h2>
                   <p className="text-xs text-slate-300">
-                    Step-by-step instructions for seamless access to your CBT examination.
+                    Step-by-step instructions for seamless access to your CBT quiz.
                   </p>
                 </div>
                 <button
@@ -497,7 +497,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
               </div>
 
               {/* Student Guide */}
-              <div className="p-4 rounded-xl bg-[#0F0F16] border border-slate-700 space-y-3">
+              <div className="p-4 rounded-xl bg-[#0D0D0D] border border-slate-700 space-y-3">
                 <div className="flex items-center gap-2 text-sm font-bold text-blue-200">
                   <GraduationCap size={18} className="text-blue-400" />
                   <span>Student Credentials Format</span>
@@ -517,7 +517,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
               </div>
 
               {/* Password Tips */}
-              <div className="p-4 rounded-xl bg-[#0F0F16] border border-slate-700 space-y-3">
+              <div className="p-4 rounded-xl bg-[#0D0D0D] border border-slate-700 space-y-3">
                 <div className="flex items-center gap-2 text-sm font-bold text-amber-300">
                   <KeyRound size={17} className="text-amber-400" />
                   <span>Password Rules & Advice</span>
@@ -536,7 +536,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
               </div>
 
               {/* Troubleshooting */}
-              <div className="p-4 rounded-xl bg-[#0F0F16] border border-slate-700 space-y-3">
+              <div className="p-4 rounded-xl bg-[#0D0D0D] border border-slate-700 space-y-3">
                 <div className="flex items-center gap-2 text-sm font-bold text-rose-300">
                   <ShieldAlert size={17} className="text-rose-400" />
                   <span>Troubleshooting Common Errors</span>
@@ -549,9 +549,9 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                     </p>
                   </div>
                   <div>
-                    <strong className="text-white">Exam Hall Disconnects:</strong>
+                    <strong className="text-white">Quiz Hall Disconnects:</strong>
                     <p className="text-slate-300 text-[11px] mt-0.5">
-                      If your computer rebooted during an active test, re-enter your candidate number and password immediately. The exam timer and your saved answers will resume seamlessly.
+                      If your computer rebooted during an active test, re-enter your candidate number and password immediately. The quiz timer and your saved answers will resume seamlessly.
                     </p>
                   </div>
                 </div>
@@ -560,19 +560,19 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
               {/* Action Links */}
               <div className="space-y-2 pt-1">
                 <Link
-                  href="/support"
+                  href="/rules"
                   onClick={() => setTipsOpen(false)}
                   className="w-full py-2.5 px-4 rounded-xl border border-blue-400/50 bg-blue-600/30 hover:bg-blue-600 hover:text-white text-blue-200 text-xs font-bold flex items-center justify-between transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
-                    <HelpCircle size={14} /> Open Support / In-Hall Ticket
+                    <HelpCircle size={14} /> Quiz rules &amp; help
                   </span>
                   <ChevronRight size={14} />
                 </Link>
                 <Link
                   href="/reset"
                   onClick={() => setTipsOpen(false)}
-                  className="w-full py-2.5 px-4 rounded-xl border border-slate-700 bg-[#0F0F16] hover:bg-slate-800 text-slate-200 text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer"
+                  className="w-full py-2.5 px-4 rounded-xl border border-slate-700 bg-[#0D0D0D] hover:bg-slate-800 text-slate-200 text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
                     <KeyRound size={14} /> Request Password Reset
@@ -599,7 +599,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
       {/* Role Selection Modal for accounts with multiple roles */}
       {roleModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="bg-[#12121A] border border-slate-700/90 rounded-2xl max-w-md w-full p-6 text-white shadow-2xl space-y-5">
+          <div className="bg-[#121212] border border-slate-700/90 rounded-2xl max-w-md w-full p-6 text-white shadow-2xl space-y-5">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-blue-400">
                 Multiple Roles Detected

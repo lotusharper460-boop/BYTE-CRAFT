@@ -21,8 +21,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Byte Craft CBT",
-  description: "Digital Exam Platform for Byte Craft",
+  title: "Byte Craft Quizzes",
+  description: "Quiz platform for learning groups",
   formatDetection: {
     telephone: false,
     date: false,
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Byte Craft CBT",
+    title: "Byte Craft Quizzes",
   },
 };
 

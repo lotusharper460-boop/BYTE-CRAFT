@@ -9,7 +9,7 @@ import { ToastProvider } from "@/components/ui/toast";
 import { AREA_ROLES, type UiRole } from "@/lib/roles";
 
 /**
- * Theme scopes are keyed by the two Byte Craft roles. Exam-office,
+ * Theme scopes are keyed by the two Byte Craft roles. Quiz-office,
  * invigilation and content-authoring screens all live inside the admin area,
  * so they share its `admin` scope.
  */

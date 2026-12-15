@@ -10,7 +10,7 @@ import { apiClient, apiDownload } from "@/lib/apiClient";
 import { useApi, useDebounced, type PageMeta } from "@/lib/useApi";
 import { fmtDateTime } from "@/lib/format";
 import { ConfirmModal, ErrorBanner, Modal, Pagination, errMessage, useToast } from "@/components/admin/ui";
-import { CandidateScriptModal } from "@/components/exam/candidate-script-modal";
+import { CandidateScriptModal } from "@/components/quiz/candidate-script-modal";
 
 type ResultStatus = "PENDING" | "SUBMITTED" | "APPROVED" | "RELEASED";
 
@@ -336,13 +336,13 @@ export default function ResultsProcessing() {
                             onClick={() => setReleasing(row)}
                             title={
                               row.sittingStatus !== "CLOSED" && Boolean(row.endsAt && new Date() < new Date(row.endsAt))
-                                ? `Examination is currently ongoing until ${fmtDateTime(row.endsAt)}. Results can only be released after the exam concludes.`
+                                ? `Quiz is currently ongoing until ${fmtDateTime(row.endsAt)}. Results can only be released after the exam concludes.`
                                 : undefined
                             }
                           >
                             <Send size={14} className="mr-2" />
                             {row.sittingStatus !== "CLOSED" && Boolean(row.endsAt && new Date() < new Date(row.endsAt))
-                              ? "Exam Ongoing"
+                              ? "Quiz Ongoing"
                               : "Publish"}
                           </Button>
                         ) : (
@@ -390,13 +390,13 @@ export default function ResultsProcessing() {
                 <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[13px] leading-relaxed flex items-start gap-2.5">
                   <ShieldAlert size={18} className="text-amber-600 shrink-0 mt-0.5" />
                   <div>
-                    <strong className="block font-bold mb-1">Examination In Progress:</strong>
+                    <strong className="block font-bold mb-1">Quiz In Progress:</strong>
                     This examination sitting is scheduled until{" "}
-                    <strong>{fmtDateTime(releasing.endsAt)}</strong>. Results cannot be published to student portals while the exam is still active.
+                    <strong>{fmtDateTime(releasing.endsAt)}</strong>. Results cannot be published to student portals while the quiz is still active.
                   </div>
                 </div>
                 <p className="text-xs text-gray-500">
-                  Please wait until the examination window has officially elapsed before releasing results.
+                  Please wait until the quiz window has officially elapsed before releasing results.
                 </p>
               </div>
             ) : (

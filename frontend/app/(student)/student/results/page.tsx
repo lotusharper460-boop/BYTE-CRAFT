@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useApi } from "@/lib/useApi";
 import { generateResultSlip } from "@/lib/generateResultSlip";
-import { CandidateScriptModal } from "@/components/exam/candidate-script-modal";
+import { CandidateScriptModal } from "@/components/quiz/candidate-script-modal";
 
 import { useUser } from "@/components/auth/user-context";
 
@@ -59,7 +59,7 @@ export default function StudentResultsPage() {
 
   const allResults = React.useMemo(() => data?.results ?? [], [data?.results]);
 
-  // Dynamically derive existing academic sessions from the API or from released results.
+  // Dynamically derive quiz periods from the API or from released results.
   // Never hardcode or display unreleased / non-existent sessions.
   const availableSessions = React.useMemo(() => {
     if (data?.availableSessions && data.availableSessions.length > 0) {
@@ -103,7 +103,7 @@ export default function StudentResultsPage() {
         <div className="p-6 rounded-3xl border border-rose-200 bg-rose-50 text-rose-800 space-y-3">
           <div className="flex items-center gap-2 font-bold text-base">
             <AlertCircle size={20} className="text-rose-600" />
-            Unable to load examination results
+            Unable to load quiz results
           </div>
           <p className="text-sm">{error.message || "Failed to load grade transcript."}</p>
           <button
@@ -157,7 +157,7 @@ export default function StudentResultsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-            Examination Results
+            Quiz Results
           </h1>
           <p className="text-sm text-slate-500 mt-1">
             Official semester assessment records for Byte Craft
@@ -198,7 +198,7 @@ export default function StudentResultsPage() {
       )}
 
       {/* Student Transcript Overview Card */}
-      <div className="relative overflow-hidden rounded-3xl bg-linear-to-r from-blue-900 via-blue-800 to-indigo-900 text-white p-6 sm:p-8 shadow-md">
+      <div className="relative overflow-hidden rounded-3xl bg-linear-to-r from-blue-900 via-blue-800 to-blue-900 text-white p-6 sm:p-8 shadow-md">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
@@ -241,7 +241,7 @@ export default function StudentResultsPage() {
                 Byte Craft CBT
               </span>
               <span className="text-sm font-semibold text-white block mt-0.5">
-                Official Examination Records
+                Official Quiz Records
               </span>
             </div>
           </div>
@@ -273,7 +273,7 @@ export default function StudentResultsPage() {
 
         {availableSessions.length > 0 && (
           <div className="flex items-center gap-2 self-end sm:self-auto">
-            <span className="text-xs text-slate-500 font-medium">Academic Session:</span>
+            <span className="text-xs text-slate-500 font-medium">Period:</span>
             <select
               value={selectedSession}
               onChange={(e) => setSelectedSession(e.target.value)}
@@ -294,7 +294,7 @@ export default function StudentResultsPage() {
         <div className="p-4 sm:px-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
           <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
             <BookOpen size={18} className="text-blue-600" />
-            CBT Examination Results
+            CBT Quiz Results
           </h3>
           <span className="text-xs font-semibold text-slate-500">
             {filteredResults.length} Papers Completed
@@ -306,7 +306,7 @@ export default function StudentResultsPage() {
             <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3">
               <BookOpen size={24} />
             </div>
-            <h4 className="font-bold text-slate-800 text-base">No Examination Results Released Yet</h4>
+            <h4 className="font-bold text-slate-800 text-base">No Quiz Results Released Yet</h4>
             <p className="text-sm text-slate-500 max-w-md mx-auto mt-1 leading-relaxed">
               You haven&apos;t completed any published CBT examinations for this session yet. As your
               papers are vetted and released by administrators, your official scores and remarks will
@@ -401,7 +401,7 @@ export default function StudentResultsPage() {
                           )}
                           {isHeld && (
                             <span
-                              title="Script review is disabled while examination result is under malpractice review"
+                              title="Script review is disabled while quiz result is under malpractice review"
                               className="text-[11px] text-slate-400 italic font-medium"
                             >
                               Review Locked
@@ -420,7 +420,7 @@ export default function StudentResultsPage() {
         {/* Footer Summary Bar */}
         <div className="p-4 sm:px-6 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600">
           <div className="font-semibold text-slate-700">
-            Byte Craft Computer Based Testing (CBT) Portal
+            Byte Craft Quiz Portal
           </div>
           <div className="font-semibold text-slate-800">Byte Craft Academic Registry</div>
         </div>

@@ -98,6 +98,35 @@ const RULES: Rule[] = [
   { p: /^\/admin\/schedule\/[^/]+\/attendance$/, h: () => ({ data: F.MOCK_ATTENDANCE }) },
   { m: ["POST"], p: /^\/admin\/schedule\/[^/]+\/[^/]+$/, h: () => ({ data: { accessCode: "H4XK-92", ok: true } }) },
 
+  // --- quiz controls (invigilation minus the live stream) -------------------
+  { m: ["GET"], p: /^\/admin\/controls$/, h: () => ({
+    data: F.MOCK_SITTINGS.map((sit) => ({
+      id: sit.id,
+      title: sit.examTitle,
+      kind: sit.examKind,
+      status: sit.status,
+      startsAt: sit.startsAt,
+      endsAt: sit.endsAt,
+      venue: sit.venue ?? "Online",
+      registered: sit.registered,
+      attempts: sit.attempts ?? 0,
+      openForRetakes: true,
+      isPublic: sit.isPublic,
+    })),
+  }) },
+  { m: ["POST"], p: /^\/admin\/controls\/(retake|extend|reset)$/, h: (m) => ({
+    data: {
+      ok: true,
+      action: m[1],
+      message:
+        m[1] === "retake"
+          ? "Retake granted — the candidate can retake this quiz now."
+          : m[1] === "extend"
+            ? "Window extended."
+            : "Attempt state reset.",
+    },
+  }) },
+
   // --- results --------------------------------------------------------------
   { p: /^\/admin\/results\/[^/]+\/export/, h: () => ({ __csv: F.MOCK_CSV([
     ["Course", "Exam", "Scripts", "Flags", "Status"],
@@ -217,9 +246,6 @@ const RULES: Rule[] = [
   { m: ["POST"], p: /^\/public\/attempts\/[^/]+\/(answers|events|flag)$/, h: () => ({ data: { ok: true } }) },
   { p: /^\/public\/attempts\/[^/]+$/, h: () => ({ data: F.MOCK_PUBLIC_ATTEMPT }) },
 
-  // --- public support form (raw fetch from the page) ---------------------------
-  { p: /^\/support$/, h: () => ({ data: { ok: true, referenceNo: "SUP-2026-089" } }) },
-  { p: /^\/support\/[^/]+$/, h: () => ({ data: { referenceNo: "SUP-2026-088", status: "OPEN", createdAt: "2026-12-14T08:00:00.000Z", updatedAt: "2026-12-14T08:00:00.000Z", adminReply: null } }) },
 ];
 
 /** Build a mock Response for an API request, or null to pass through. */

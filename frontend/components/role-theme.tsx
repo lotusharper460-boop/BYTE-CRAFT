@@ -3,166 +3,51 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
+/**
+ * Role theming for the Byte Craft quiz platform.
+ *
+ * Light/dark mode was removed — the product ships one theme (ink black).
+ * This provider pins the dark theme and keeps the previous API shape so
+ * consumers keep compiling while the toggle UI is gone.
+ */
 export type ThemeRole = "admin" | "student";
 export type RoleTheme = "light" | "dark";
 
-/**
- * A *scope* is who shares a preference, which is not the same question as who is
- * looking at the screen. The admin's choice governs the student portal too — one
- * institution-wide look — while the student keeps a private one that the admin
- * cannot reach.
- */
-export type ThemeScope = "site" | "student";
-
-const ROLE_SCOPE: Record<ThemeRole, ThemeScope> = {
-  admin: "site",
-  student: "student",
-};
-
-/** Namespaced so it cannot collide with the `accessToken` key in lib/apiClient.ts. */
-const STORAGE_PREFIX = "bytecraft-theme:";
-
-const STORAGE_KEYS: Record<ThemeScope, string[]> = {
-  site: [STORAGE_PREFIX + "site", STORAGE_PREFIX + "admin"],
-  student: [STORAGE_PREFIX + "student", STORAGE_PREFIX + "site", STORAGE_PREFIX + "admin"],
-};
-
-/**
- * The device's own preference, consulted only when no key holds a value — and
- * also when storage is unreadable, since from here "cannot read a preference"
- * and "no preference stored" are the same situation.
- *
- * This is a *fallback*, never a setting. An explicit choice always wins, and the
- * admin's `site` scope still governs the student portal; this only decides the
- * case where nobody has chosen, so an unset portal follows the device instead of
- * forcing light on a visitor whose OS is dark. Because nothing offers it as a
- * choice, no picker needs a "System" option kept in sync — the resolved theme is
- * always "light" or "dark", which is what the pickers compare `aria-pressed`
- * against.
- *
- * Read once per mount, so an OS change mid-session lands on the next load; a
- * `matchMedia` change listener would be needed to follow it live.
- */
-function preferredTheme(): RoleTheme {
-  try {
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  } catch {
-    /* No matchMedia — a very old browser. Light is the CSS default anyway. */
-    return "light";
-  }
-}
-
-/** The client-side half of BOOT_SCRIPT; the two must agree on every key. */
-function readStoredTheme(keys: string[]): RoleTheme {
-  try {
-    for (const key of keys) {
-      const value = window.localStorage.getItem(key);
-      if (value === "dark") return "dark";
-      if (value === "light") return "light";
-    }
-  } catch {
-    /* Private mode or blocked storage. Nothing readable is the same as nothing
-       set, so this falls through to the device rather than short-circuiting. */
-  }
-  return preferredTheme();
-}
-
-type RoleThemeContextValue = {
-  /** `null` until mounted, so the server and the first client render agree. */
+type Ctx = {
   theme: RoleTheme | null;
-  setTheme: (theme: RoleTheme) => void;
+  setTheme: (t: RoleTheme) => void;
 };
 
-const RoleThemeContext = React.createContext<RoleThemeContextValue>({
-  theme: null,
+const RoleThemeContext = React.createContext<Ctx>({
+  theme: "dark",
   setTheme: () => {},
 });
 
-export function useRoleTheme() {
+export function useRoleTheme(): Ctx {
   return React.useContext(RoleThemeContext);
 }
 
-/**
- * Gives one *scope* a light/dark preference, scoped to this subtree.
- *
- * The theme class lands on the wrapper element rather than `<html>`, which is
- * what keeps a dark admin dashboard from bleeding onto the public login page and
- * what lets the student sit on a private preference while the rest of the
- * portals share the admin's.
- */
-export function RoleThemeProvider({
-  role,
-  children,
-  className,
-}: {
+type Props = {
   role: ThemeRole;
-  children: React.ReactNode;
-  /**
-   * Replaces the default `contents` wrapper classes. Pass the element's own
-   * layout classes when the provider *is* the layout element — e.g. the student
-   * exam branch, which renders outside AppShell and is its own scroller.
-   */
   className?: string;
-}) {
-  const scope = ROLE_SCOPE[role];
-  const keys = STORAGE_KEYS[scope];
-  const [theme, setThemeState] = React.useState<RoleTheme | null>(null);
+  children: React.ReactNode;
+};
 
+export function RoleThemeProvider({ role, className, children }: Props) {
   React.useEffect(() => {
-    const initialTheme = readStoredTheme(keys);
-    setThemeState(initialTheme);
-
-    // The shell is always dark (cyberpunk identity); `.navy` selects the
-      // lighter deep-navy depth, and its absence the space-black depth.
-    if (typeof document !== "undefined") {
-      document.documentElement.classList.add("dark");
-      document.documentElement.classList.toggle("navy", initialTheme === "light");
-      document.documentElement.style.colorScheme = "dark";
-    }
-
-    // When the same scope is open in another tab — the student portal beside the
-    // admin dashboard — follow the change instead of waiting for a reload.
-    const onStorage = (event: StorageEvent) => {
-      if (!event.key || !keys.includes(event.key)) return;
-      const nextTheme = readStoredTheme(keys);
-      setThemeState(nextTheme);
-      if (typeof document !== "undefined") {
-        document.documentElement.classList.add("dark");
-        document.documentElement.classList.toggle("navy", nextTheme === "light");
-        document.documentElement.style.colorScheme = "dark";
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, [keys]);
-
-  const setTheme = React.useCallback(
-    (next: RoleTheme) => {
-      setThemeState(next);
-      if (typeof document !== "undefined") {
-        document.documentElement.classList.add("dark");
-        document.documentElement.classList.toggle("navy", next === "light");
-        document.documentElement.style.colorScheme = "dark";
-      }
-      try {
-        window.localStorage.setItem(keys[0], next);
-      } catch {
-        /* Private mode or blocked storage. The choice still applies for this
-           page view; it just will not survive a reload. */
-      }
-    },
-    [keys],
-  );
-
-  const value = React.useMemo(() => ({ theme, setTheme }), [theme, setTheme]);
+    const el = document.documentElement;
+    // Single theme: always ink black. Never navy.
+    el.classList.add("dark");
+    el.classList.remove("navy");
+    el.style.colorScheme = "dark";
+  }, []);
 
   return (
-    <RoleThemeContext.Provider value={value}>
+    <RoleThemeContext.Provider value={{ theme: "dark", setTheme: () => {} }}>
       <div
         data-role-theme={role}
-        data-theme-scope={scope}
         suppressHydrationWarning
-        className={cn(className ?? "contents", "dark", theme === "light" && "navy")}
+        className={cn(className ?? "contents", "dark")}
       >
         {children}
       </div>

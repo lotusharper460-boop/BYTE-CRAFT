@@ -76,7 +76,7 @@ export function ErrorPageLayout({
           </Link>
           <span className="text-slate-600" aria-hidden="true">|</span>
           <Link
-            href="/support"
+            href="/rules"
             className="hover:text-white transition-colors tracking-wider"
           >
             SUPPORT

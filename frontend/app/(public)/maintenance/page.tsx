@@ -12,7 +12,7 @@ export default function MaintenancePage() {
 
   return (
     <ErrorPageLayout
-      title="We're Improving Your Examination Experience"
+      title="We're Improving Your Quiz Experience"
       description="The Byte Craft CBT Portal is temporarily unavailable while we perform scheduled maintenance. Please check back soon."
       badge={
         <div className="flex items-center gap-3 p-3.5 rounded-xl bg-[#091533] border border-blue-500/30 text-slate-200 max-w-md shadow-md">

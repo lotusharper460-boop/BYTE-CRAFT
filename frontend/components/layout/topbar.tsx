@@ -21,31 +21,12 @@ import {
   ClipboardCheck,
   CheckCheck,
 } from "lucide-react";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { useApi } from "@/lib/useApi";
 import { timeAgo } from "@/lib/format";
 import {
   useNotifications,
   type NotificationItem,
   type NotificationType,
 } from "@/lib/useNotifications";
-
-/** Shape returned by GET /sessions (`listSessionsPublic`). */
-type PublicSession = {
-  id: string;
-  name: string;
-  status: "CURRENT" | "CLOSED" | "ENDED" | "UPCOMING";
-  isCurrent: boolean;
-  label: string;
-  today: string;
-};
-
-const STATUS_BADGE: Record<PublicSession["status"], { text: string; className: string }> = {
-  CURRENT: { text: "Current", className: "bg-blue-600 text-white" },
-  UPCOMING: { text: "Upcoming", className: "bg-indigo-100 text-indigo-800" },
-  CLOSED: { text: "Closed", className: "bg-gray-100 text-gray-600" },
-  ENDED: { text: "Ended", className: "bg-gray-100 text-gray-600" },
-};
 
 /** Icon and tint per notification type; SYSTEM is the fallback. */
 const NOTIFICATION_STYLE: Record<
@@ -55,7 +36,7 @@ const NOTIFICATION_STYLE: Record<
   SYSTEM: { icon: Info, tint: "bg-slate-100", ink: "text-slate-600" },
   EXAM_REMINDER: { icon: CalendarClock, tint: "bg-blue-100", ink: "text-blue-700" },
   STUDENT_DISCONNECT: { icon: WifiOff, tint: "bg-amber-100", ink: "text-amber-700" },
-  OFFICER_APPROVAL: { icon: UserCheck, tint: "bg-indigo-100", ink: "text-indigo-700" },
+  OFFICER_APPROVAL: { icon: UserCheck, tint: "bg-blue-100", ink: "text-blue-700" },
   HEALTH_ALERT: { icon: HeartPulse, tint: "bg-rose-100", ink: "text-rose-700" },
   RESULT_RELEASED: { icon: ClipboardCheck, tint: "bg-emerald-100", ink: "text-emerald-700" },
 };
@@ -70,7 +51,6 @@ export function Topbar({
   onToggleMobileMenu?: () => void;
 }) {
   const [notificationsOpen, setNotificationsOpen] = React.useState(false);
-  const [sessionDropdownOpen, setSessionDropdownOpen] = React.useState(false);
   const router = useRouter();
 
   const {
@@ -83,7 +63,6 @@ export function Topbar({
     markAllRead,
   } = useNotifications();
 
-  const { data: sessions, loading: sessionsLoading } = useApi<PublicSession[]>("/sessions");
 
   // Escape closes the notification panel.
   React.useEffect(() => {
@@ -119,15 +98,6 @@ export function Topbar({
     }
   };
 
-  // The API decides which session is current; the pill can be pointed at another
-  // one to review it, but that is a local view choice, not a server change.
-  const [viewing, setViewing] = React.useState<string | null>(null);
-  const current = React.useMemo(() => {
-    if (!sessions?.length) return null;
-    return sessions.find((s) => s.id === viewing)
-      ?? sessions.find((s) => s.isCurrent)
-      ?? sessions[0];
-  }, [sessions, viewing]);
 
   return (
     <>
@@ -156,111 +126,7 @@ export function Topbar({
         </div>
 
         <div className="flex items-center gap-4 text-[14px]">
-          {/* Interactive Session Switcher Pill */}
-          {role !== "student" && (
-            <div className="relative">
-            <button
-              type="button"
-              onClick={() => setSessionDropdownOpen(!sessionDropdownOpen)}
-              disabled={sessionsLoading || !current}
-              className="hidden md:flex items-center gap-1.5 text-gray-700 bg-gray-50 px-3 py-1.5 rounded-md border border-gray-200 hover:bg-gray-100 hover:border-blue-400 hover:text-blue-900 transition-all cursor-pointer shadow-2xs disabled:opacity-60 disabled:cursor-default"
-            >
-              <Calendar size={14} className="text-blue-600" />
-              <span className="font-semibold text-[13.5px]">
-                {sessionsLoading ? "Loading session…" : current ? `Session ${current.name}` : "No session set"}
-              </span>
-              <ChevronDown
-                size={14}
-                className={`text-gray-500 ml-0.5 transition-transform duration-200 ${
-                  sessionDropdownOpen ? "rotate-180 text-blue-600" : ""
-                }`}
-              />
-            </button>
-
-            {/* Session Dropdown Menu */}
-            {sessionDropdownOpen && (
-              <>
-                <div
-                  className="fixed inset-0 z-30"
-                  onClick={() => setSessionDropdownOpen(false)}
-                />
-                <div className="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-gray-200 py-1.5 z-40 animate-in fade-in slide-in-from-top-2 duration-150">
-                  <div className="px-3.5 py-2 border-b border-gray-100">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                      Switch Academic Session
-                    </span>
-                  </div>
-
-                  <div className="p-1 space-y-0.5">
-                    {sessionsLoading && (
-                      <div className="flex items-center gap-2 px-3 py-6 text-[13px] text-gray-500">
-                        <Loader2 size={15} className="animate-spin" /> Loading sessions…
-                      </div>
-                    )}
-
-                    {!sessionsLoading && !sessions?.length && (
-                      <p className="px-3 py-6 text-[13px] text-gray-500">
-                        No academic session has been set up yet.
-                      </p>
-                    )}
-
-                    {sessions?.map((s) => {
-                      const isSelected = current?.id === s.id;
-                      const badge = STATUS_BADGE[s.status] ?? STATUS_BADGE.UPCOMING;
-                      return (
-                        <button
-                          key={s.id}
-                          type="button"
-                          onClick={() => {
-                            setViewing(s.id);
-                            setSessionDropdownOpen(false);
-                          }}
-                          className={`w-full text-left px-3 py-2.5 rounded-lg flex items-start justify-between gap-2 transition-colors cursor-pointer ${
-                            isSelected
-                              ? "bg-blue-50 text-blue-950 font-medium"
-                              : "hover:bg-gray-50 text-gray-800"
-                          }`}
-                        >
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="text-[13.5px] font-semibold">{s.name}</span>
-                              <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${badge.className}`}>
-                                {badge.text}
-                              </span>
-                            </div>
-                            <div className="text-[12px] text-gray-500 mt-0.5">{s.label}</div>
-                          </div>
-
-                          {isSelected && (
-                            <Check size={16} className="text-blue-600 shrink-0 mt-1" />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {role === "admin" && (
-                    <div className="p-1.5 border-t border-gray-100 bg-gray-50/50 rounded-b-xl">
-                      <Link
-                        href="/admin/sessions"
-                        onClick={() => setSessionDropdownOpen(false)}
-                        className="flex items-center justify-between px-3 py-2 text-[12.5px] font-semibold text-blue-700 hover:text-blue-900 rounded-md hover:bg-blue-50 transition-colors"
-                      >
-                        <span>Manage all sessions &amp; semesters</span>
-                        <ArrowRight size={14} />
-                      </Link>
-                    </div>
-                  )}
-                </div>
-              </>
-            )}
-          </div>
-          )}
-          
           <div className="h-4 w-px bg-gray-300 dark:bg-gray-700 hidden sm:block"></div>
-
-          {/* Theme switcher: light & dark mode toggle for Admin, Student and Staff */}
-          <ThemeToggle className="ml-2" />
 
           <button
             className="relative text-gray-500 hover:text-gray-900 transition-colors ml-2 cursor-pointer"
@@ -347,7 +213,7 @@ export function Topbar({
                         You&apos;re all caught up
                       </p>
                       <p className="mt-1 text-[12.5px] text-slate-500">
-                        Exam updates and result releases will appear here.
+                        Quiz updates and result releases will appear here.
                       </p>
                     </div>
                   ) : (
