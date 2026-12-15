@@ -3,7 +3,6 @@
 import * as React from "react";
 import {
   Globe,
-  Building2,
   KeyRound,
   Copy,
   CheckCircle2,
@@ -183,18 +182,15 @@ export function CandidateParticipationModal({
   };
 
   const copyFullCandidateNotice = async () => {
-    const courseCode = exam.courseCode || exam.ownerLabel || "EXAM";
-    const courseTitle = exam.courseTitle || exam.title;
     const windowStart = fmtLagosDateTime(exam.startsAt);
     const windowEnd = fmtLagosDateTime(exam.endsAt);
-    const code = accessCode || "CONTACT INVIGILATOR";
+    const code = accessCode || "CONTACT HOST";
 
     const notice = [
-      `🎓 *EXAMINATION PARTICIPATION NOTICE*`,
+      `🎓 *QUIZ PARTICIPATION NOTICE*`,
       `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
-      `📚 Course: ${courseCode} - ${courseTitle}`,
       `📝 Quiz: ${exam.title}`,
-      `🌐 Type: ${exam.audience === "PUBLIC" ? "Public Quiz" : "Internal Institutional Quiz"}`,
+      `🌐 Type: ${exam.audience === "PUBLIC" ? "Public Quiz" : "In-house Quiz"}`,
       ``,
       `🗓 Schedule: ${windowStart} ${exam.endsAt ? `until ${windowEnd}` : ""}`,
       `⏱ Duration: ${exam.durationMin ? `${exam.durationMin} minutes` : "Standard duration"}`,
@@ -206,12 +202,12 @@ export function CandidateParticipationModal({
       `${quickJoinUrl}`,
       ``,
       `📋 *Instructions for Candidates:*`,
-      `1. Open the Direct Participation Link above or navigate to the examination portal and enter your Access Code.`,
+      `1. Open the Direct Participation Link above or navigate to the quiz portal and enter your Access Code.`,
       `2. Supply your full name and email or candidate code to begin.`,
       `3. Maintain a stable internet connection in a quiet environment.`,
-      `4. Do not switch browser tabs, leave fullscreen, or minimize the window during the exam.`,
+      `4. Do not switch browser tabs, leave fullscreen, or minimize the window during the quiz.`,
       `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
-      `Good luck with your examination!`,
+      `Good luck with your quiz!`,
     ]
       .filter((line) => line !== null)
       .join("\n");
@@ -219,12 +215,10 @@ export function CandidateParticipationModal({
     await copyText(notice, "full_notice", "Complete candidate instructions");
   };
 
-  const courseDisplay = exam.courseCode || exam.ownerLabel || "Quiz Paper";
-
   return (
     <Modal
       title="Candidate Participation & Access Code"
-      subtitle={`${courseDisplay} • ${exam.title}`}
+      subtitle={exam.title}
       onClose={onClose}
       width="max-w-xl"
     >
@@ -235,16 +229,18 @@ export function CandidateParticipationModal({
         <div className="p-3.5 bg-blue-50/70 border border-blue-200/80 rounded-xl flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="p-2 bg-blue-600 text-white rounded-lg shrink-0">
-              {exam.audience === "PUBLIC" ? <Globe size={18} /> : <Building2 size={18} />}
+              {exam.audience === "PUBLIC" ? <Globe size={18} /> : <Shield size={18} />}
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-[14px] text-blue-950 truncate">{exam.title}</span>
                 <Badge variant={exam.audience === "PUBLIC" ? "blue-solid" : "default"} className="text-[11px]">
-                  {exam.audience === "PUBLIC" ? "Public" : "Institutional"}
+                  {exam.audience === "PUBLIC" ? "Public" : "In-house"}
                 </Badge>
               </div>
-              <p className="text-[12px] text-blue-700 truncate mt-0.5">{courseDisplay}</p>
+              {exam.ownerLabel ? (
+                <p className="text-[12px] text-blue-700 truncate mt-0.5">{exam.ownerLabel}</p>
+              ) : null}
             </div>
           </div>
           {exam.status && (

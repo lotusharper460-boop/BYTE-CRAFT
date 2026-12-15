@@ -30,7 +30,6 @@ import {
   AlertCircle,
   Loader2,
   Globe,
-  Building2,
   KeyRound,
   Copy,
   Eye,
@@ -64,8 +63,6 @@ type SeriesPoint = { date: string; logins: number; exams: number };
 export type ActiveExamItem = {
   id: string;
   title: string;
-  courseCode: string;
-  courseTitle: string;
   audience: "INSTITUTIONAL" | "PUBLIC";
   status: string;
   durationMin: number;
@@ -247,7 +244,7 @@ export default function AdminDashboard() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 className="text-[20px] font-semibold text-gray-900 tracking-tight">System overview</h2>
+          <h2 className="text-[20px] font-semibold text-gray-900 tracking-tight">Quiz platform overview</h2>
           <p className="text-gray-500 text-[14px] mt-0.5">Monitor platform health and quiz activity.</p>
         </div>
         <div className="flex items-center gap-2 text-[12px] text-gray-500 bg-white border border-gray-200 px-3 py-1.5 rounded-md shadow-xs">
@@ -275,7 +272,7 @@ export default function AdminDashboard() {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-                <circle cx="54" cy="3" r="2.5" fill="#1D5FD1" />
+                <circle cx="54" cy="3" r="2.5" fill="#FF7A1A" />
               </svg>
             </div>
           }
@@ -358,11 +355,11 @@ export default function AdminDashboard() {
               <div className="flex items-center gap-2">
                 <Activity size={18} className="text-blue-600" />
                 <h3 className="font-semibold text-[17px] text-gray-900 tracking-tight">
-                  Platform activity & traffic
+                  Quiz activity & traffic
                 </h3>
               </div>
               <p className="text-[13px] text-gray-500 mt-0.5">
-                Real-time student & faculty session volume over time
+                Real-time sign-ins and quiz activity over time
               </p>
             </div>
 
@@ -375,7 +372,7 @@ export default function AdminDashboard() {
                   onClick={() => setMetric("logins")}
                   className={`px-2.5 py-1 rounded-[6px] transition-all ${
                     metric === "logins"
-                      ? "bg-white text-blue-900 font-semibold shadow-xs"
+                      ? "bg-blue-600 text-white font-semibold shadow-xs"
                       : "text-gray-600 hover:text-gray-900"
                   }`}
                 >
@@ -386,7 +383,7 @@ export default function AdminDashboard() {
                   onClick={() => setMetric("exams")}
                   className={`px-2.5 py-1 rounded-[6px] transition-all ${
                     metric === "exams"
-                      ? "bg-white text-blue-900 font-semibold shadow-xs"
+                      ? "bg-blue-600 text-white font-semibold shadow-xs"
                       : "text-gray-600 hover:text-gray-900"
                   }`}
                 >
@@ -403,7 +400,7 @@ export default function AdminDashboard() {
                     onClick={() => setTimeRange(range)}
                     className={`px-2 py-1 rounded-[6px] transition-all ${
                       timeRange === range
-                        ? "bg-white text-blue-900 font-semibold shadow-xs"
+                        ? "bg-blue-600 text-white font-semibold shadow-xs"
                         : "text-gray-600 hover:text-gray-900"
                     }`}
                   >
@@ -472,26 +469,26 @@ export default function AdminDashboard() {
                   <AreaChart data={visibleData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
                     <defs>
                       <linearGradient id="activityGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#3B7BEA" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#3B7BEA" stopOpacity={0.0} />
+                        <stop offset="5%" stopColor="#FF7A1A" stopOpacity={0.35} />
+                        <stop offset="95%" stopColor="#FF7A1A" stopOpacity={0.0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#EEF1F5" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#262626" vertical={false} />
                     <XAxis
                       dataKey="date"
-                      axisLine={{ stroke: '#E1E5EB' }}
+                      axisLine={{ stroke: '#2C2C2C' }}
                       tickLine={false}
-                      tick={{ fontSize: 11, fill: '#6B7587' }}
+                      tick={{ fontSize: 11, fill: '#8A8A9E' }}
                       dy={8}
                     />
                     <YAxis
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fontSize: 11, fill: '#6B7587' }}
+                      tick={{ fontSize: 11, fill: '#8A8A9E' }}
                       tickFormatter={(val) => (val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val)}
                     />
                     <Tooltip
-                      cursor={{ stroke: '#3B7BEA', strokeWidth: 1.5, strokeDasharray: '4 4' }}
+                      cursor={{ stroke: '#FF7A1A', strokeWidth: 1.5, strokeDasharray: '4 4' }}
                       content={({ active, payload }) => {
                         if (active && payload && payload.length) {
                           const data = payload[0].payload;
@@ -515,35 +512,37 @@ export default function AdminDashboard() {
                     <Area
                       type="monotone"
                       dataKey={metric}
-                      stroke="#1D5FD1"
+                      stroke="#FF7A1A"
                       strokeWidth={2.5}
                       fillOpacity={1}
                       fill="url(#activityGradient)"
-                      activeDot={{ r: 6, fill: '#0B2A5B', stroke: '#FFFFFF', strokeWidth: 2 }}
+                      activeDot={{ r: 6, fill: '#E85D04', stroke: '#FFFFFF', strokeWidth: 2 }}
                     />
                   </AreaChart>
                 ) : (
                   <BarChart data={visibleData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#EEF1F5" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#262626" vertical={false} />
                     <XAxis
                       dataKey="date"
-                      axisLine={{ stroke: '#E1E5EB' }}
+                      axisLine={{ stroke: '#2C2C2C' }}
                       tickLine={false}
-                      tick={{ fontSize: 11, fill: '#6B7587' }}
+                      tick={{ fontSize: 11, fill: '#8A8A9E' }}
                       dy={8}
                     />
                     <YAxis
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fontSize: 11, fill: '#6B7587' }}
+                      tick={{ fontSize: 11, fill: '#8A8A9E' }}
                       tickFormatter={(val) => (val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val)}
                     />
                     <Tooltip
-                      cursor={{ fill: '#F0F5FD' }}
+                      cursor={{ fill: '#1A0E04' }}
                       contentStyle={{
                         borderRadius: '8px',
-                        border: '1px solid #E1E5EB',
-                        boxShadow: '0 4px 12px rgba(0,0,0,0.08)'
+                        border: '1px solid #262626',
+                        background: '#141414',
+                        color: '#EFEFF6',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.4)'
                       }}
                     />
                     <Bar dataKey={metric} radius={[4, 4, 0, 0]}>
@@ -552,7 +551,7 @@ export default function AdminDashboard() {
                         return (
                           <Cell
                             key={`cell-${index}`}
-                            fill={isPeak ? '#0B2A5B' : '#3B7BEA'}
+                            fill={isPeak ? '#E85D04' : '#FF7A1A'}
                           />
                         );
                       })}
@@ -572,7 +571,7 @@ export default function AdminDashboard() {
       {/* Active & Public Examinations — Candidate Entrance & Access Codes */}
       <Card
         title="Active & Public Examinations"
-        action={{ label: "Manage timetable & sittings", href: "/admin/schedule" }}
+        action={{ label: "Manage schedule & sittings", href: "/admin/schedule" }}
         className="w-full"
         noPadding
       >
@@ -580,7 +579,7 @@ export default function AdminDashboard() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-blue-50/70 border-b border-gray-200">
-                <th className="px-4 py-3 text-[13px] font-semibold text-gray-900">Quiz & Course</th>
+                <th className="px-4 py-3 text-[13px] font-semibold text-gray-900">Quiz</th>
                 <th className="px-4 py-3 text-[13px] font-semibold text-gray-900">Type</th>
                 <th className="px-4 py-3 text-[13px] font-semibold text-gray-900">Schedule (WAT)</th>
                 <th className="px-4 py-3 text-[13px] font-semibold text-gray-900">Status</th>
@@ -613,7 +612,7 @@ export default function AdminDashboard() {
                           {exam.title}
                         </span>
                         <span className="text-[12px] text-gray-500 block truncate">
-                          {exam.courseCode} · {exam.durationMin} mins · {exam.questionCount} Qs
+                          {exam.durationMin} mins · {exam.questionCount} questions
                         </span>
                       </div>
                     </td>
@@ -624,7 +623,7 @@ export default function AdminDashboard() {
                         </Badge>
                       ) : (
                         <Badge variant="gray-tint" className="gap-1 text-[11px]">
-                          <Building2 size={11} /> Institutional
+                          <KeyRound size={11} /> In-house
                         </Badge>
                       )}
                     </td>
@@ -703,8 +702,6 @@ export default function AdminDashboard() {
                             setSelectedExamForParticipation({
                               id: exam.id,
                               title: exam.title,
-                              courseCode: exam.courseCode,
-                              courseTitle: exam.courseTitle,
                               audience: exam.audience,
                               status: exam.status,
                               durationMin: exam.durationMin,
