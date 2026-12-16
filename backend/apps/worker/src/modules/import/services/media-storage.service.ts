@@ -1,7 +1,7 @@
-import { PrismaClient } from '@bytecraft/db';
+import { PrismaClient, PrismaPg } from '@bytecraft/db';
 import { ensureMediaDir, persistImage as persistMedia } from '../../../../../api/src/lib/media';
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
 export interface ExtractedImage {
   placeholderId: string; // e.g. "IMG_REF_0"

@@ -222,10 +222,17 @@ ALTER TABLE "modules" RENAME COLUMN "head_name" TO "lead_name";
 ALTER TABLE "modules" RENAME COLUMN "hod_user_id" TO "lead_user_id";
 ALTER TABLE "users" RENAME COLUMN "matric_no" TO "candidate_code";
 ALTER TABLE "incidents" RENAME COLUMN "matric_no" TO "candidate_code";
+-- The constraint/index renames below move department_id -> module_id, but the
+-- columns themselves also have to be renamed (schema maps them to module_id).
+ALTER TABLE "programmes" RENAME COLUMN "department_id" TO "module_id";
+ALTER TABLE "courses" RENAME COLUMN "department_id" TO "module_id";
+ALTER TABLE "users" RENAME COLUMN "department_id" TO "module_id";
 
 -- Primary keys / unique constraints (on renamed tables)
 ALTER TABLE "tracks" RENAME CONSTRAINT "colleges_pkey" TO "tracks_pkey";
-ALTER TABLE "tracks" RENAME CONSTRAINT "colleges_code_key" TO "tracks_code_key";
+-- colleges_code_key was created as a UNIQUE INDEX in 0_init, not a constraint:
+-- renaming it requires ALTER INDEX (RENAME CONSTRAINT fails on indexes).
+ALTER INDEX "colleges_code_key" RENAME TO "tracks_code_key";
 ALTER TABLE "modules" RENAME CONSTRAINT "departments_pkey" TO "modules_pkey";
 
 -- modules (was departments) indexes / FKs

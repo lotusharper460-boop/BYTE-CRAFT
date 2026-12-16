@@ -1,18 +1,12 @@
-import { PrismaClient } from '@bytecraft/db';
+import { PrismaClient, PrismaPg } from '@bytecraft/db';
 
-function getOptimizedDatabaseUrl(): string | undefined {
-  const url = process.env.DATABASE_URL;
-  if (!url) return undefined;
-  if (url.includes('connection_limit=')) return url;
-  const separator = url.includes('?') ? '&' : '?';
-  // Connection pool size 15 with 20s timeout ensures stable operation under max_connections=100
-  return `${url}${separator}connection_limit=15&pool_timeout=20`;
-}
-
+// Driver-adapter wiring (queryCompiler client): the pg driver connects straight
+// to DATABASE_URL — no Rust query engine binary is needed at install or runtime.
+// Pool sized for max_connections=100 with a 20s connect timeout.
 export const prisma = new PrismaClient({
-  datasources: {
-    db: {
-      url: getOptimizedDatabaseUrl(),
-    },
-  },
+  adapter: new PrismaPg({
+    connectionString: process.env.DATABASE_URL,
+    max: 15,
+    connectionTimeoutMillis: 20000,
+  }),
 });
