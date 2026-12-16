@@ -20,7 +20,9 @@ export async function assertLeastPrivilege(): Promise<void> {
       rolbypassrls: boolean;
     }[]
   >`
-    SELECT current_user,
+    -- current_user is PostgreSQL's 'name' type; cast to text so the
+    -- engine-free (queryCompiler) client can deserialize it.
+    SELECT current_user::text AS current_user,
            r.rolsuper,
            r.rolcreatedb,
            r.rolcreaterole,

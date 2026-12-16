@@ -15,9 +15,11 @@
  * database — `prisma migrate reset` invokes it automatically after migrating.
  */
 import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
+import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
 const BCRYPT_ROUNDS = 12; // must match apps/api/src/modules/auth/auth.service.ts
 

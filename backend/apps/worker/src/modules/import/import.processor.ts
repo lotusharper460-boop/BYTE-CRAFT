@@ -1,5 +1,5 @@
 import { Job } from 'bullmq';
-import { PrismaClient, Prisma } from '@bytecraft/db';
+import { PrismaClient, Prisma, PrismaPg } from '@bytecraft/db';
 import { ImportJobPayload } from '../../../../api/src/lib/queue';
 import { SpreadsheetParser, InternalParsedQuestion } from './parsers/spreadsheet.parser';
 import { DocxParser } from './parsers/docx.parser';
@@ -7,7 +7,7 @@ import { PdfParser } from './parsers/pdf.parser';
 import { MediaStorageService } from './services/media-storage.service';
 import { CloudflareAiService } from './services/cloudflare-ai.service';
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
 const IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp']);
 const TEXT_EXTENSIONS = new Set(['txt', 'md', 'rtf']);
