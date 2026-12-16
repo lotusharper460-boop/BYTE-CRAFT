@@ -113,6 +113,7 @@ export default function ExamAttemptPage() {
   const [activeTool, setActiveTool] = useState<string | null>(null);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [showInstructionsModal, setShowInstructionsModal] = useState(false);
+  const [showMobilePalette, setShowMobilePalette] = useState(false);
   const [paperInstructions, setPaperInstructions] = useState<any>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -1022,13 +1023,26 @@ export default function ExamAttemptPage() {
         </div>
 
         {/* 2. Tools dock */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
+          {/* Question Palette toggle (mobile drawer) */}
+          <button
+            aria-label="Question palette"
+            onClick={() => setShowMobilePalette((v) => !v)}
+            className={cn(
+              "lg:hidden h-9 px-3 rounded-md text-[14px] font-medium transition-colors flex items-center gap-2 shrink-0",
+              showMobilePalette
+                ? "bg-blue-600 shadow-inner ring-2 ring-white/20 text-white"
+                : "bg-blue-800 hover:bg-blue-700 dark:bg-slate-800 dark:hover:bg-slate-700 text-blue-100"
+            )}
+          >
+            <Layers size={18} />
+          </button>
 
           {/* Large Scientific Calculator Tool */}
           <div className="relative">
             <button
               className={cn(
-                "h-9 px-3 sm:px-4 rounded-md text-[14px] font-medium transition-colors flex items-center gap-2",
+                "h-9 px-3 sm:px-4 rounded-md text-[14px] font-medium transition-colors flex items-center gap-2 shrink-0",
                 activeTool === "calc"
                   ? "bg-blue-600 shadow-inner ring-2 ring-white/20"
                   : "bg-blue-800 hover:bg-blue-700 dark:bg-slate-800 dark:hover:bg-slate-700"
@@ -1039,7 +1053,7 @@ export default function ExamAttemptPage() {
               <span className="hidden sm:inline">Calculator</span>
             </button>
             {activeTool === "calc" && (
-              <div className="absolute top-[48px] right-0 w-[min(360px,calc(100vw-2rem))] sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[440px] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 overflow-hidden z-50">
+              <div className="absolute top-[48px] right-0 w-[min(360px,calc(100vw-2rem))] sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[440px] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 overflow-y-auto max-h-[calc(100dvh-140px)] z-50">
                 <div className="bg-slate-100 dark:bg-slate-800 px-4 py-3 border-b border-gray-200 dark:border-slate-700 flex justify-between items-center">
                   <div className="flex items-center gap-2">
                     <Calculator size={16} className="text-blue-600 dark:text-blue-400" />
@@ -1219,20 +1233,6 @@ export default function ExamAttemptPage() {
         {/* Left: Question Area */}
         <main className="flex-1 flex flex-col items-center p-4 sm:p-8 overflow-y-auto w-full relative bg-gray-50 dark:bg-slate-950">
           <div className="w-full max-w-[760px] flex flex-col h-full">
-            {/* Dark Mode Optimized Instruction Bar */}
-            <div className="mb-4 p-3.5 rounded-xl bg-blue-50/90 dark:bg-slate-900 border border-blue-200 dark:border-slate-800 text-blue-950 dark:text-slate-100 flex items-center justify-between text-xs font-medium shadow-2xs">
-              <div className="flex items-center gap-2">
-                <HelpCircle size={15} className="text-blue-600 dark:text-blue-400 shrink-0" />
-                <span>Answers auto-save immediately. Do not switch tabs or minimize this window.</span>
-              </div>
-              <button
-                onClick={() => setShowInstructionsModal(true)}
-                className="underline hover:text-blue-600 dark:hover:text-blue-400 shrink-0 ml-2 font-bold cursor-pointer"
-              >
-                View Rules
-              </button>
-            </div>
-
             {/* Section Navigation Tabs (When exam has multiple sections) */}
             {hasMultipleSections && (
               <div className="mb-6 flex items-center gap-2 p-1.5 bg-gray-100/90 dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl overflow-x-auto shadow-2xs">
@@ -1407,13 +1407,36 @@ export default function ExamAttemptPage() {
           </div>
         </main>
 
-        {/* Right: Palette */}
-        <aside className="w-[320px] shrink-0 border-l border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col overflow-y-auto hidden lg:flex shadow-[-4px_0_15px_rgba(0,0,0,0.03)] z-10">
+        {/* Right: Palette — static sidebar from lg, drawer on mobile */}
+        {showMobilePalette && (
+          <div
+            className="lg:hidden fixed inset-0 bg-black/50 z-40"
+            onClick={() => setShowMobilePalette(false)}
+            aria-hidden="true"
+          />
+        )}
+        <aside
+          className={cn(
+            "w-[320px] shrink-0 border-l border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex-col overflow-y-auto shadow-[-4px_0_15px_rgba(0,0,0,0.03)] z-10",
+            "max-lg:fixed max-lg:inset-y-0 max-lg:right-0 max-lg:z-50 max-lg:w-[300px] max-lg:shadow-2xl",
+            showMobilePalette ? "max-lg:flex" : "max-lg:hidden",
+            "lg:flex"
+          )}
+        >
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-bold text-[16px] text-gray-900 dark:text-slate-100">Question Palette</h3>
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">
-              {answeredCount}/{questions.length} answered
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">
+                {answeredCount}/{questions.length} answered
+              </span>
+              <button
+                aria-label="Close palette"
+                onClick={() => setShowMobilePalette(false)}
+                className="lg:hidden p-1.5 rounded-md text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
           </div>
 
           {hasMultipleSections ? (
