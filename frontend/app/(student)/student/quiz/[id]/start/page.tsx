@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import {
@@ -10,11 +9,9 @@ import {
   Clock,
   BookOpen,
   Lock,
-  CheckCircle2,
   AlertCircle,
   Loader2,
   ShieldCheck,
-  Building,
   Eye,
   EyeOff,
 } from "lucide-react";
@@ -28,14 +25,8 @@ type SittingPayload = {
     title: string;
     courseCode: string;
     courseTitle: string;
-    courseLevel: string;
-    moduleName: string;
-    trackName: string;
-    sessionName: string;
     durationMin: number;
     questionCount: number;
-    venue: string;
-    seatLabel: string | null;
     status: string;
     startsAt?: string;
     endsAt?: string;
@@ -52,9 +43,6 @@ type SittingPayload = {
     id: string;
     names: string;
     candidateCode: string;
-    module: string;
-    track: string;
-    verified: boolean;
   };
   attempt: {
     id: string;
@@ -208,7 +196,6 @@ export default function ExamStartPage() {
   const candidate = data.candidate || {
     names: "Candidate",
     candidateCode: "—",
-    module: "",
   };
 
   const isAlreadyTaken =
@@ -251,32 +238,9 @@ export default function ExamStartPage() {
       <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
         {/* Header */}
         <div className="bg-slate-900 dark:bg-slate-950 text-white p-6 sm:p-8">
-          <div className="flex items-center gap-3 pb-4 mb-4 border-b border-slate-800">
-            <div className="h-11 w-11 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 shadow-xs">
-              <Image
-                src="/bytecraft-logo.png"
-                alt="Byte Craft Logo"
-                width={36}
-                height={36}
-                className="h-9 w-9 object-contain"
-              />
-            </div>
-            <div>
-              <div className="text-[11px] font-bold tracking-wider text-blue-300 uppercase">
-                Byte Craft
-              </div>
-              <div className="text-[13px] font-semibold text-slate-200">
-                Official Quiz Docket &amp; Briefing
-              </div>
-            </div>
-          </div>
-
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="font-mono font-bold text-sm bg-blue-600 px-3 py-1 rounded-md text-white">
               {sitting.courseCode}
-            </span>
-            <span className="text-xs font-semibold text-blue-200">
-              {sitting.sessionName}
             </span>
           </div>
 
@@ -310,20 +274,10 @@ export default function ExamStartPage() {
             <div className="flex-1 min-w-0">
               <p className="font-bold text-slate-900 dark:text-slate-100 text-base truncate">{candidate.names}</p>
               <p className="text-xs font-mono text-slate-600 dark:text-slate-400">Candidate Code: {candidate.candidateCode}</p>
-              {sitting.venue && (
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1">
-                  <Building size={12} /> {sitting.venue} {sitting.seatLabel ? `• ${sitting.seatLabel}` : ""}
-                </p>
-              )}
-            </div>
-            <div className="shrink-0 text-right">
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
-                <CheckCircle2 size={12} /> Candidate Verified
-              </span>
             </div>
           </div>
 
-          {/* RETAKE PREVENTED ALERT */}
+          {/* ALREADY TAKEN ALERT */}
           {isAlreadyTaken && (
             <div className="p-5 rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 space-y-2">
               <div className="flex items-center gap-2 font-bold text-base">
@@ -331,14 +285,14 @@ export default function ExamStartPage() {
                 Quiz Already Taken
               </div>
               <p className="text-sm">
-                Your quiz has already been taken and submitted. Retakes are not permitted on this CBT platform.
+                This quiz has already been submitted. Retakes are not available.
               </p>
               <div className="pt-2">
                 <Link
                   href="/student"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-colors"
                 >
-                  <ArrowLeft size={14} /> Back to Dashboard
+                  <ArrowLeft size={14} /> Back to My Quizzes
                 </Link>
               </div>
             </div>
@@ -352,14 +306,14 @@ export default function ExamStartPage() {
                 Late-Login Grace Period Expired
               </div>
               <p className="text-sm">
-                The entry grace period after the quiz schedule has expired. Quiz entry has been locked by the administrator policy.
+                The entry grace period has expired, so this quiz is locked.
               </p>
               <div className="pt-2">
                 <Link
                   href="/student"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold transition-colors"
                 >
-                  <ArrowLeft size={14} /> Back to Dashboard
+                  <ArrowLeft size={14} /> Back to My Quizzes
                 </Link>
               </div>
             </div>
@@ -373,20 +327,20 @@ export default function ExamStartPage() {
                 Quiz Session Closed
               </div>
               <p className="text-sm">
-                The scheduled time window for this quiz has elapsed. The sitting is closed.
+                The time window for this quiz has ended.
               </p>
               <div className="pt-2">
                 <Link
                   href="/student"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors"
                 >
-                  <ArrowLeft size={14} /> Back to Dashboard
+                  <ArrowLeft size={14} /> Back to My Quizzes
                 </Link>
               </div>
             </div>
           )}
 
-          {/* EXAM NOT STARTED YET ALERT */}
+          {/* NOT STARTED YET ALERT */}
           {!isAlreadyTaken && !isGraceExpired && !isWindowClosed && isNotStartedYet && (
             <div className="p-5 rounded-2xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 text-blue-950 dark:text-blue-100 space-y-2">
               <div className="flex items-center gap-2 font-bold text-base">
@@ -394,20 +348,20 @@ export default function ExamStartPage() {
                 Quiz Has Not Commenced Yet
               </div>
               <p className="text-sm text-blue-800 dark:text-blue-200">
-                This examination is scheduled for {sitting.startsAt ? new Date(sitting.startsAt).toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Africa/Lagos' }) : "its designated schedule"}. Access to start the examination is restricted until the official scheduled start date and time.
+                This quiz is scheduled for {sitting.startsAt ? new Date(sitting.startsAt).toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Africa/Lagos' }) : "its scheduled time"}. You can start once it begins.
               </p>
               <div className="pt-2">
                 <Link
                   href="/student"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold transition-colors"
                 >
-                  <ArrowLeft size={14} /> Back to Dashboard
+                  <ArrowLeft size={14} /> Back to My Quizzes
                 </Link>
               </div>
             </div>
           )}
 
-          {/* Special Paper-Specific Instructions from Examiner */}
+          {/* Quiz-specific instructions */}
           {getInstructionList(sitting.instructions).length > 0 && (
             <div className="p-5 rounded-2xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 space-y-3">
               <h3 className="font-bold text-blue-950 dark:text-blue-100 text-sm uppercase tracking-wider flex items-center gap-1.5">
@@ -499,7 +453,7 @@ export default function ExamStartPage() {
                       </button>
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                      Check your student dashboard notifications or obtain from the hall host.
+                      Check your notifications or ask your quiz host.
                     </p>
                   </div>
                 )}
