@@ -1,13 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { CheckCircle2, Copy, AlertTriangle, Loader2, Info, ArrowRight, ShieldCheck, Home, Lock, Megaphone, X } from "lucide-react";
+import { CheckCircle2, AlertTriangle, Loader2, Info, ArrowLeft, ArrowRight, Megaphone, X } from "lucide-react";
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { useApi } from "@/lib/useApi";
 import { useUser } from "@/components/auth/user-context";
-import { exitFullscreen, copyToClipboard } from "@/lib/browser";
+import { exitFullscreen } from "@/lib/browser";
 import { getRealtimeSocket } from "@/lib/realtime";
 
 function ExamDoneContent() {
@@ -16,12 +15,10 @@ function ExamDoneContent() {
   const sittingId = params?.id as string;
   const searchParams = useSearchParams();
 
-  const refParam = searchParams?.get("ref");
   const causeParam = searchParams?.get("cause") as "manual" | "auto" | "host" | "cheat_logout" | null;
 
   const [time, setTime] = useState<string>("");
   const [countdown, setCountdown] = useState(60);
-  const [copied, setCopied] = useState(false);
   const [broadcastMessage, setBroadcastMessage] = useState<string | null>(null);
 
   // Listen to invigilator broadcast announcements after the exam
@@ -62,9 +59,7 @@ function ExamDoneContent() {
   }>(sittingId ? `/student/sittings/${sittingId}` : null);
 
   const user = useUser();
-  const refCode = refParam || `BC-${sittingId ? sittingId.slice(0, 4).toUpperCase() : "EXAM"}-${sittingId ? sittingId.slice(-4).toUpperCase() : "DONE"}`;
   const studentName = data?.candidate.names || user?.me?.names || "Candidate";
-  const candidate = data?.candidate.candidateCode || user?.me?.candidateCode || "—";
   const courseCode = data?.sitting.courseCode || "CBT Quiz";
   const courseTitle = data?.sitting.courseTitle || "Completed Quiz";
 
@@ -107,14 +102,6 @@ function ExamDoneContent() {
     return () => clearInterval(int);
   }, [router]);
 
-  const handleCopy = async () => {
-    const ok = await copyToClipboard(refCode);
-    if (ok) {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-linear-to-b from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 flex flex-col items-center justify-center p-4 sm:p-6 select-none">
       <div className="max-w-lg w-full space-y-6">
@@ -142,19 +129,19 @@ function ExamDoneContent() {
         {causeParam === "auto" && (
           <div className="bg-blue-50 dark:bg-blue-950/50 text-blue-900 dark:text-blue-200 px-4 py-3 rounded-2xl border border-blue-200 dark:border-blue-800 flex items-start gap-3 text-sm font-medium">
             <Info size={18} className="shrink-0 mt-0.5 text-blue-600 dark:text-blue-400" />
-            <p>Allocated duration elapsed. Your recorded answers have been automatically saved and submitted.</p>
+            <p>Time is up — your answers were submitted automatically.</p>
           </div>
         )}
         {causeParam === "host" && (
           <div className="bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 px-4 py-3 rounded-2xl border border-amber-200 dark:border-amber-800 flex items-start gap-3 text-sm font-medium">
             <AlertTriangle size={18} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
-            <p>The hall host concluded the test session. Your paper has been submitted.</p>
+            <p>The quiz host ended the session and your answers were submitted.</p>
           </div>
         )}
         {causeParam === "cheat_logout" && (
           <div className="bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 px-4 py-3 rounded-2xl border border-rose-200 dark:border-rose-800 flex items-start gap-3 text-sm font-medium">
             <AlertTriangle size={18} className="shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
-            <p>Your session was automatically submitted due to multiple window/tab navigation infractions.</p>
+            <p>Your quiz was submitted after multiple tab switches.</p>
           </div>
         )}
 
@@ -163,32 +150,10 @@ function ExamDoneContent() {
           {/* Top Decorative accent */}
           <div className="absolute top-0 left-0 right-0 h-2 bg-linear-to-r from-blue-600 via-blue-600 to-emerald-500" />
 
-          {/* Brand crest */}
-          <div className="flex items-center justify-center gap-2.5 mb-6 pt-1">
-            <Image
-              src="/bytecraft-logo.png"
-              alt="Byte Craft Logo"
-              width={42}
-              height={42}
-              className="h-10 w-10 object-contain"
-            />
-            <div className="text-left">
-              <span className="text-[10px] font-bold tracking-wider text-blue-600 uppercase block">
-                Byte Craft Quiz Center
-              </span>
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-                Submission Confirmation
-              </span>
-            </div>
-          </div>
-
           {/* Icon */}
           <div className="relative inline-flex items-center justify-center mx-auto mb-5">
             <div className="w-20 h-20 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-sm">
               <CheckCircle2 size={44} className="stroke-[2.2]" />
-            </div>
-            <div className="absolute -bottom-1 -right-1 bg-blue-600 text-white rounded-full p-1 shadow-xs">
-              <ShieldCheck size={14} />
             </div>
           </div>
 
@@ -197,14 +162,13 @@ function ExamDoneContent() {
           </h1>
 
           <p className="text-slate-500 dark:text-slate-400 mt-2 text-sm max-w-sm mx-auto leading-relaxed">
-            Your answers have been validated and recorded securely on Byte Craft.
+            Your answers have been recorded.
           </p>
 
           {/* Submission Details Box */}
           <div className="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-5 text-sm text-slate-700 dark:text-slate-300 text-left space-y-3.5 my-7">
             <div className="pb-3 border-b border-slate-200 dark:border-slate-700">
               <p className="font-bold text-slate-900 dark:text-slate-100 text-base">{studentName}</p>
-              <p className="font-mono text-slate-500 dark:text-slate-400 text-xs mt-0.5">Candidate Code: {candidate}</p>
             </div>
 
             <div className="space-y-2.5 text-xs sm:text-sm">
@@ -213,31 +177,8 @@ function ExamDoneContent() {
                 <span className="font-bold text-slate-900 dark:text-slate-100">{courseCode} — {courseTitle}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-slate-500 dark:text-slate-400 font-medium">Submission Timestamp</span>
+                <span className="text-slate-500 dark:text-slate-400 font-medium">Submitted</span>
                 <span className="font-bold text-slate-900 dark:text-slate-100">{time || "--:--"}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-slate-500 dark:text-slate-400 font-medium">Status</span>
-                <span className="inline-flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-400 text-xs bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
-                  <CheckCircle2 size={12} /> Received & Locked
-                </span>
-              </div>
-
-              <div className="flex justify-between items-center pt-3 mt-1 border-t border-slate-200 dark:border-slate-700">
-                <span className="text-slate-500 dark:text-slate-400 font-medium">Reference Code</span>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono font-bold tracking-wider text-slate-900 dark:text-slate-100 bg-slate-200 dark:bg-slate-700 px-2.5 py-1 rounded-md text-xs select-all">
-                    {refCode}
-                  </span>
-                  <button
-                    onClick={handleCopy}
-                    className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors focus:outline-none cursor-pointer"
-                    aria-label="Copy reference code"
-                    title="Copy reference code"
-                  >
-                    {copied ? <CheckCircle2 size={16} className="text-emerald-600" /> : <Copy size={16} />}
-                  </button>
-                </div>
               </div>
             </div>
           </div>
@@ -248,7 +189,7 @@ function ExamDoneContent() {
               href="/student"
               className="flex items-center justify-center gap-2 w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-all shadow-md hover:shadow-lg cursor-pointer"
             >
-              <Home size={18} /> Return to Student Portal
+              <ArrowLeft size={18} /> Back to My Quizzes
             </Link>
 
             <Link
@@ -260,19 +201,10 @@ function ExamDoneContent() {
           </div>
 
           <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-4 font-medium">
-            Redirecting to student dashboard in <strong className="text-slate-700 dark:text-slate-300 font-bold">{countdown}s</strong>
+            Redirecting to My Quizzes in <strong className="text-slate-700 dark:text-slate-300 font-bold">{countdown}s</strong>
           </p>
         </div>
 
-        {/* Registry Footer note */}
-        <div className="text-center px-4 space-y-1">
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Official quiz marks pass through administrative verification prior to publication.
-          </p>
-          <p className="text-xs text-slate-400 dark:text-slate-500">
-            Byte Craft Directorate of Information & Communication Technology
-          </p>
-        </div>
       </div>
     </div>
   );
