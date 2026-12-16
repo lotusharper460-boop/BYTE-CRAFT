@@ -1053,7 +1053,15 @@ export default function ExamAttemptPage() {
               <span className="hidden sm:inline">Calculator</span>
             </button>
             {activeTool === "calc" && (
-              <div className="absolute top-[48px] right-0 w-[min(360px,calc(100vw-2rem))] sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[440px] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 overflow-y-auto max-h-[calc(100dvh-140px)] z-50">
+              <>
+                {/* Mobile: calculator slides in as a side drawer */}
+                <div
+                  className="sm:hidden fixed inset-0 bg-black/50 z-40"
+                  onClick={() => setActiveTool(null)}
+                  aria-hidden="true"
+                />
+                <div className="sm:hidden fixed inset-y-0 right-0 w-[min(340px,88vw)] z-50 bg-white dark:bg-slate-900 border-l border-gray-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 overflow-y-auto shadow-2xl">
+
                 <div className="bg-slate-100 dark:bg-slate-800 px-4 py-3 border-b border-gray-200 dark:border-slate-700 flex justify-between items-center">
                   <div className="flex items-center gap-2">
                     <Calculator size={16} className="text-blue-600 dark:text-blue-400" />
@@ -1166,7 +1174,124 @@ export default function ExamAttemptPage() {
                     </span>
                   </div>
                 </div>
-              </div>
+                              </div>
+                {/* sm and up: anchored dropdown, unchanged */}
+                <div className="hidden sm:block absolute top-[48px] left-1/2 -translate-x-1/2 w-[440px] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 overflow-y-auto max-h-[calc(100dvh-140px)] z-50">
+
+                <div className="bg-slate-100 dark:bg-slate-800 px-4 py-3 border-b border-gray-200 dark:border-slate-700 flex justify-between items-center">
+                  <div className="flex items-center gap-2">
+                    <Calculator size={16} className="text-blue-600 dark:text-blue-400" />
+                    <span className="font-bold text-[14px] text-slate-800 dark:text-slate-100">Scientific Calculator</span>
+                  </div>
+                  <button onClick={() => setActiveTool(null)} className="text-gray-400 hover:text-gray-700 dark:hover:text-white p-1 rounded-lg">
+                    <X size={18} />
+                  </button>
+                </div>
+                <div className="p-4 space-y-3">
+                  {/* Dual-line Display */}
+                  <div className="bg-gray-50 dark:bg-slate-950 border border-gray-200 dark:border-slate-800 rounded-xl p-3 flex flex-col items-end justify-center font-mono min-h-[72px]">
+                    <span className="text-xs text-gray-500 dark:text-slate-400 h-5 truncate max-w-full">{calcExpr || "0"}</span>
+                    <span className="text-2xl font-bold text-gray-900 dark:text-white truncate max-w-full">{calcResult}</span>
+                  </div>
+
+                  {/* Scientific 5-Column Button Grid */}
+                  <div className="grid grid-cols-5 gap-1.5">
+                    {[
+                      { label: "sin", shortcut: "s", type: "fn" },
+                      { label: "cos", shortcut: "c", type: "fn" },
+                      { label: "tan", shortcut: "t", type: "fn" },
+                      { label: "log", shortcut: "l", type: "fn" },
+                      { label: "ln", shortcut: "n", type: "fn" },
+                      { label: "√", shortcut: "r", type: "fn" },
+                      { label: "x²", type: "fn" },
+                      { label: "^", type: "op" },
+                      { label: "(", type: "op" },
+                      { label: ")", type: "op" },
+                      { label: "π", shortcut: "p", type: "const" },
+                      { label: "e", shortcut: "e", type: "const" },
+                      { label: "DEL", shortcut: "⌫", type: "del" },
+                      { label: "AC", shortcut: "Esc", type: "clear" },
+                      { label: "÷", shortcut: "/", type: "op" },
+                      { label: "7", type: "num" },
+                      { label: "8", type: "num" },
+                      { label: "9", type: "num" },
+                      { label: "×", shortcut: "*", type: "op" },
+                      { label: "%", type: "op" },
+                      { label: "4", type: "num" },
+                      { label: "5", type: "num" },
+                      { label: "6", type: "num" },
+                      { label: "-", shortcut: "-", type: "op" },
+                      { label: "±", type: "fn" },
+                      { label: "1", type: "num" },
+                      { label: "2", type: "num" },
+                      { label: "3", type: "num" },
+                      { label: "+", shortcut: "+", type: "op" },
+                      { label: "Ans", type: "fn" },
+                    ].map((item, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => handleCalcInput(item.label)}
+                        className={cn(
+                          "h-10 rounded-lg text-sm font-semibold transition-all border cursor-pointer active:scale-95 flex flex-col items-center justify-center relative",
+                          item.type === "clear"
+                            ? "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-900 hover:bg-rose-100"
+                            : item.type === "del"
+                            ? "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900 hover:bg-amber-100"
+                            : item.type === "op"
+                            ? "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 hover:bg-slate-200 font-bold"
+                            : item.type === "fn" || item.type === "const"
+                            ? "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900 hover:bg-blue-100"
+                            : "bg-white text-gray-800 border-gray-200 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700 hover:bg-gray-50 shadow-2xs font-bold"
+                        )}
+                        title={item.shortcut ? `Press ${item.shortcut} on keyboard` : undefined}
+                      >
+                        <span>{item.label}</span>
+                        {item.shortcut && (
+                          <span className="text-[9px] text-gray-400 dark:text-slate-500 font-mono leading-none -mt-0.5">
+                            {item.shortcut}
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                    {/* Bottom Row */}
+                    <button
+                      type="button"
+                      onClick={() => handleCalcInput("0")}
+                      className="col-span-2 h-10 rounded-lg text-sm font-bold bg-white text-gray-800 border border-gray-200 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700 hover:bg-gray-50 shadow-2xs cursor-pointer active:scale-95"
+                    >
+                      0
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleCalcInput(".")}
+                      className="h-10 rounded-lg text-sm font-bold bg-white text-gray-800 border border-gray-200 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700 hover:bg-gray-50 shadow-2xs cursor-pointer active:scale-95"
+                    >
+                      .
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleCalcInput("=")}
+                      className="col-span-2 h-10 rounded-lg text-sm font-bold bg-blue-600 text-white border border-blue-700 hover:bg-blue-700 shadow-md cursor-pointer active:scale-95"
+                      title="Press Enter or = on keyboard"
+                    >
+                      = <span className="text-[10px] opacity-80 font-mono">(Enter)</span>
+                    </button>
+                  </div>
+
+                  {/* Calculator Keyboard Helper */}
+                  <div className="pt-2 border-t border-gray-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-gray-500 dark:text-slate-400 font-medium">
+                    <span className="flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                      Keyboard input active
+                    </span>
+                    <span className="font-mono text-[10px] bg-gray-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
+                      Alt+C to toggle
+                    </span>
+                  </div>
+                </div>
+                              </div>
+              </>
             )}
           </div>
         </div>
