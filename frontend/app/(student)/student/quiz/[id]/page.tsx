@@ -259,15 +259,15 @@ export default function ExamAttemptPage() {
       setRemainingSec(secLeft);
 
       if (secLeft <= 0) {
+        // Never auto-submit: hold at 00:00 so the quiz stays open for review.
         clearInterval(interval);
-        handleAutoSubmit();
       }
     }, 1000);
 
     return () => clearInterval(interval);
   }, [deadline]);
 
-  // 3. Tab-switch Anti-cheat Monitor (configured limit auto-submits & logs out)
+  // 3. Tab-switch Monitor (warnings only — never auto-submits)
   useEffect(() => {
     if (!antiCheatEnabled || isSubmitting || loading) return;
 
@@ -290,15 +290,8 @@ export default function ExamAttemptPage() {
             }).catch(() => {});
           }
 
-          if (nextCount < tabSwitchLimit) {
-            setTabWarningModal(nextCount);
-          } else {
-            setTabWarningModal(tabSwitchLimit);
-            // Limit reached automatically submits and logs the student out
-            setTimeout(() => {
-              handleAutoSubmitAndLogout();
-            }, 1800);
-          }
+          // Warnings only — never auto-submit or log out; the quiz stays open.
+          setTabWarningModal(Math.min(nextCount, tabSwitchLimit));
           return nextCount;
         });
       }
@@ -482,7 +475,7 @@ export default function ExamAttemptPage() {
     };
   }, [sittingId, attemptId, router]);
 
-  // Global window live condition: an exam is only live while now <= sitting.endsAt and remainingSec > 0
+  // Window badge: a quiz shows LIVE only while now <= sitting.endsAt and remainingSec > 0
   const isWindowLive = useMemo(() => {
     if (remainingSec <= 0) return false;
     if (!endsAt) return true;
@@ -1629,7 +1622,7 @@ export default function ExamAttemptPage() {
             <div className="text-center space-y-2">
               <h3 className="text-xl font-black text-rose-600">
                 {tabWarningModal === 3
-                  ? "Quiz Terminated (Infraction 3 of 3)"
+                  ? "Tab Switch Limit Reached (3 of 3)"
                   : `Tab Switch Warning (${tabWarningModal} of 3)`}
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -1640,30 +1633,24 @@ export default function ExamAttemptPage() {
                 )}
                 {tabWarningModal === 2 && (
                   <>
-                    <strong className="text-rose-600 font-bold">Final Warning:</strong> You have navigated away from the quiz twice. Switching tabs one more time will automatically submit your quiz and log you out immediately.
+                    <strong className="text-rose-600 font-bold">Final Warning:</strong> You have navigated away from the quiz twice. Further switching is logged and reported to your host.
                   </>
                 )}
                 {tabWarningModal >= 3 && (
                   <>
-                    You have exceeded the maximum tab-switch allowance (3 infractions). Your quiz is being automatically submitted and you are being logged out now.
+                    You have reached the tab-switch limit (3). Your actions have been reported to your host — you can continue your quiz.
                   </>
                 )}
               </p>
             </div>
 
-            {tabWarningModal < 3 ? (
-              <button
-                type="button"
-                onClick={() => setTabWarningModal(null)}
-                className="w-full py-3 bg-rose-600 text-white rounded-xl font-bold text-sm hover:bg-rose-700 transition-colors shadow-md cursor-pointer"
-              >
-                I Understand — Return to Quiz
-              </button>
-            ) : (
-              <div className="flex items-center justify-center gap-2 text-xs font-semibold text-rose-600">
-                <Loader2 size={16} className="animate-spin" /> Logging out securely...
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={() => setTabWarningModal(null)}
+              className="w-full py-3 bg-rose-600 text-white rounded-xl font-bold text-sm hover:bg-rose-700 transition-colors shadow-md cursor-pointer"
+            >
+              I Understand — Return to Quiz
+            </button>
           </div>
         </div>
       )}
