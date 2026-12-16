@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, Users, ScrollText, Settings,
-  Library, Upload, FileCheck, BarChart3, CalendarClock, type LucideIcon,
+  Library, Upload, FileCheck, BarChart3, CalendarClock, Cpu,
   LogOut, Loader2,
   PanelLeftClose, PanelLeftOpen, X, ShieldCheck, Bell,
   SlidersHorizontal, User,
@@ -16,9 +16,7 @@ import { initialsOf, useUser } from "@/components/auth/user-context";
 import { roleLabel, type UiRole } from "@/lib/roles";
 import { signOut } from "@/lib/me";
 
-type MenuItem = { name: string; href: string; icon: LucideIcon; img?: string };
-
-const roleMenus: Record<string, MenuItem[]> = {
+const roleMenus = {
   admin: [
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
     { name: "Quiz schedule", href: "/admin/schedule", icon: CalendarClock },
@@ -26,7 +24,7 @@ const roleMenus: Record<string, MenuItem[]> = {
     { name: "Upload", href: "/admin/import", icon: Upload },
     { name: "Quizzes", href: "/admin/quizzes", icon: FileCheck },
     { name: "Quiz results", href: "/admin/quiz-results", icon: BarChart3 },
-    { name: "Results", href: "/admin/results", icon: BarChart3, img: "/results-processing.png" },
+    { name: "Results", href: "/admin/results", icon: Cpu },
     { name: "Users and roles", href: "/admin/users", icon: Users },
     { name: "Controls", href: "/admin/controls", icon: SlidersHorizontal },
     { name: "Audit logs", href: "/admin/audit", icon: ScrollText },
@@ -120,17 +118,7 @@ export function Sidebar({
                 : "text-blue-100/80 hover:bg-blue-800 hover:text-[#ffffff]"
             )}
           >
-            {item.img ? (
-              <Image
-                src={item.img}
-                alt=""
-                width={18}
-                height={18}
-                className={cn("shrink-0 h-4.5 w-4.5 object-contain", (isDrawer || !isCollapsed) && "mr-3")}
-              />
-            ) : (
-              <Icon className={cn("shrink-0 h-4.5 w-4.5", isActive ? "text-[#ffffff]" : "text-blue-100/70", (isDrawer || !isCollapsed) && "mr-3")} />
-            )}
+            <Icon className={cn("shrink-0 h-4.5 w-4.5", isActive ? "text-[#ffffff]" : "text-blue-100/70", (isDrawer || !isCollapsed) && "mr-3")} />
             {(isDrawer || !isCollapsed) && <span className="truncate">{item.name}</span>}
           </Link>
         );
