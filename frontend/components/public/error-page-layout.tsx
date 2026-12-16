@@ -72,14 +72,7 @@ export function ErrorPageLayout({
             href="/login"
             className="hover:text-white transition-colors tracking-wider"
           >
-            EXAMS
-          </Link>
-          <span className="text-slate-600" aria-hidden="true">|</span>
-          <Link
-            href="/rules"
-            className="hover:text-white transition-colors tracking-wider"
-          >
-            SUPPORT
+            QUIZZES
           </Link>
         </nav>
       </header>

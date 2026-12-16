@@ -94,12 +94,6 @@ export default function RootError({
           </div>
         </div>
 
-        <p className="mt-6 text-xs font-medium text-slate-500">
-          Need immediate assistance?{" "}
-          <Link href="/rules" className="text-blue-400 hover:text-blue-300 underline font-semibold">
-            View help
-          </Link>
-        </p>
       </div>
     </main>
   );

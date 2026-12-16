@@ -199,21 +199,21 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
               {BRAND_NAME}
             </h1>
             <p className="text-[#7BA1EA] text-lg font-semibold tracking-wide">
-              Learning platform for study groups
+              Student CBT for Embedded Systems & Electronics
             </p>
 
             <ul className="space-y-3.5 text-[15px] leading-relaxed text-[#C7C7D6] pt-3">
               <li className="flex items-center gap-2.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#2E5BC4]" />
-                One account, one role — no portal switching
+                Computer-based tests for embedded systems, IoT and electronics
               </li>
               <li className="flex items-center gap-2.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#2E5BC4]" />
-                Schedule quizzes, take them, get results
+                Practice microcontrollers, circuits, sensors and signal processing
               </li>
               <li className="flex items-center gap-2.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#2E5BC4]" />
-                Access codes, retakes and appeals in one place
+                Instant results, retakes and access codes — all in one place
               </li>
             </ul>
           </div>
@@ -240,7 +240,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                 }}
               />
               <p className="text-[#7BA1EA] text-xs font-semibold tracking-wide uppercase">
-                Learning platform for study groups
+                Student CBT for Embedded Systems & Electronics
               </p>
             </div>
 
@@ -353,7 +353,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                 </div>
               )}
 
-              {/* Remember Me + Forgot Password */}
+              {/* Remember Me */}
               <div className="flex items-center justify-between gap-3 pt-1">
                 <label
                   htmlFor="keep-signed-in"
@@ -371,12 +371,6 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                   </span>
                 </label>
 
-                <Link
-                  href="/reset"
-                  className="text-xs font-bold text-blue-300 hover:text-white hover:underline underline-offset-4 transition-colors"
-                >
-                  Forgot password?
-                </Link>
               </div>
 
               {/* Demo accounts (mock mode): one button per role-account */}
@@ -430,21 +424,6 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
               </div>
             </form>
 
-            <footer className="mt-8 text-center text-xs text-[#A8A8B8]">
-              <Link
-                href="/rules"
-                className="text-[#A9C0F2] hover:text-white font-bold underline underline-offset-4 transition-colors"
-              >
-                Quiz rules &amp; help
-              </Link>
-              <span className="mx-2">&bull;</span>
-              <Link
-                href="/reset"
-                className="text-[#A9C0F2] hover:text-white font-bold underline underline-offset-4 transition-colors"
-              >
-                Reset password
-              </Link>
-            </footer>
           </div>
         </section>
       </div>
