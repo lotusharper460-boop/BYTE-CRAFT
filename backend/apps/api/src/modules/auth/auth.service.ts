@@ -95,26 +95,11 @@ export class AuthService {
   ) {
     const user = await prisma.user.findFirst({
       where: {
-        OR: [
-          {
-            email: {
-              equals: identifier,
-              mode: 'insensitive',
-            },
-          },
-          {
-            candidateCode: {
-              equals: identifier,
-              mode: 'insensitive',
-            },
-          },
-          {
-            staffId: {
-              equals: identifier,
-              mode: 'insensitive',
-            },
-          },
-        ],
+        // Login is email + password only.
+        email: {
+          equals: identifier,
+          mode: 'insensitive',
+        },
       },
       include: {
         roles: {
@@ -415,8 +400,6 @@ export class AuthService {
     return {
       ...toUser(user, roles),
       email: user.email,
-      candidateCode: user.candidateCode,
-      staffId: user.staffId,
     };
   }
 }

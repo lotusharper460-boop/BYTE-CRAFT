@@ -65,7 +65,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
 
     const cleanIdentifier = identifier.trim();
     if (!cleanIdentifier || !password) {
-      setError({ message: "Please enter both your candidate code/email and password." });
+      setError({ message: "Please enter both your email and password." });
       return;
     }
 
@@ -116,7 +116,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
         msg.toLowerCase().includes("wrong")
       ) {
         setError({
-          message: "Incorrect candidate code/email or password. Please verify your credentials and try again.",
+          message: "Incorrect email or password. Please verify your credentials and try again.",
           isLocked: false,
         });
       } else if (msg.toLowerCase().includes("inactive") || msg.toLowerCase().includes("invited")) {
@@ -247,14 +247,14 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
               {/* Identifier */}
               <div className="space-y-1.5">
                 <label htmlFor="identifier" className="text-xs font-bold text-white block uppercase tracking-wider">
-                  Candidate Code or Email <span className="text-red-400 font-bold" aria-hidden="true">*</span>
+                  Email <span className="text-red-400 font-bold" aria-hidden="true">*</span>
                 </label>
                 <div className="relative">
                   <input
                     id="identifier"
                     name="username"
                     type="text"
-                    placeholder="e.g. CAND-0421 or email"
+                    placeholder="e.g. you@bytecraft.example"
                     required
                     inputMode="text"
                     autoCapitalize="none"

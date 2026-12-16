@@ -799,7 +799,6 @@ export const getPublicAttemptResult = async (req: Request, res: Response) => {
       student: {
         select: {
           names: true,
-          candidateCode: true,
           email: true,
         },
       },

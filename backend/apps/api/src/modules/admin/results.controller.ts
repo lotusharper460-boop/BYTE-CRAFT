@@ -360,7 +360,6 @@ export const getSittingResults = async (req: Request, res: Response) => {
             select: {
               id: true,
               names: true,
-              candidateCode: true,
               email: true,
             },
           },
@@ -375,7 +374,7 @@ export const getSittingResults = async (req: Request, res: Response) => {
         },
       },
     },
-    orderBy: [{ percent: 'desc' }, { attempt: { student: { candidateCode: 'asc' } } }],
+    orderBy: [{ percent: 'desc' }, { attempt: { student: { names: 'asc' } } }],
   });
 
   const scores = results.map((r) => Number(r.percent));
@@ -407,7 +406,7 @@ export const getSittingResults = async (req: Request, res: Response) => {
         attemptId: r.attempt.id,
         studentId: r.attempt.student.id,
         studentName: r.attempt.student.names,
-        candidateCode: r.attempt.student.candidateCode ?? 'N/A',
+        email: r.attempt.student.email ?? 'N/A',
         rawScore: Number(r.rawScore),
         maxScore: Number(r.maxScore),
         percent: Number(r.percent),
@@ -457,18 +456,18 @@ export const exportSittingResultsCsv = async (req: Request, res: Response) => {
         select: {
           startedAt: true,
           submittedAt: true,
-          student: { select: { names: true, candidateCode: true } },
+          student: { select: { names: true, email: true } },
           flags: { select: { id: true } },
         },
       },
     },
-    orderBy: [{ attempt: { student: { candidateCode: 'asc' } } }],
+    orderBy: [{ attempt: { student: { names: 'asc' } } }],
   });
 
   const code = sitting.exam.course?.code ?? sitting.exam.subject?.name ?? 'RESULTS';
   const headers = [
     'S/N',
-    'Candidate Code',
+    'Email',
     'Full Name',
     'Raw Score',
     'Max Score',
@@ -482,7 +481,7 @@ export const exportSittingResultsCsv = async (req: Request, res: Response) => {
 
   const rows = results.map((r, i) => [
     String(i + 1),
-    r.attempt.student.candidateCode ?? 'N/A',
+    r.attempt.student.email ?? 'N/A',
     r.attempt.student.names,
     String(r.rawScore),
     String(r.maxScore),
@@ -515,9 +514,7 @@ export async function buildAttemptScriptPayload(attemptId: string) {
         select: {
           id: true,
           names: true,
-          candidateCode: true,
           email: true,
-          module: { select: { name: true, code: true } },
         },
       },
       sitting: {
@@ -641,9 +638,7 @@ export async function buildAttemptScriptPayload(attemptId: string) {
     student: {
       id: attempt.student.id,
       names: attempt.student.names,
-      candidateCode: attempt.student.candidateCode ?? 'N/A',
       email: attempt.student.email,
-      module: attempt.student.module?.name ?? '—',
     },
     exam: {
       id: attempt.sitting.exam.id,
@@ -714,7 +709,7 @@ export const overrideScore = async (req: Request, res: Response) => {
               exam: { select: { title: true, course: { select: { code: true } } } },
             },
           },
-          student: { select: { names: true, candidateCode: true } },
+          student: { select: { names: true, email: true } },
         },
       },
     },

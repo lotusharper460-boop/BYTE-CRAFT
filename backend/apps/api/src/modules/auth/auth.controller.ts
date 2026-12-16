@@ -145,11 +145,7 @@ export async function verifyClearanceCode(req: Request, res: Response) {
 
   const user = await prisma.user.findFirst({
     where: {
-      OR: [
-        { email: { equals: normalized, mode: 'insensitive' } },
-        { candidateCode: { equals: normalized, mode: 'insensitive' } },
-        { staffId: { equals: normalized, mode: 'insensitive' } },
-      ],
+      email: { equals: normalized, mode: 'insensitive' },
     },
     select: { id: true, names: true, email: true },
   });
@@ -181,28 +177,13 @@ export async function requestPasswordReset(req: Request, res: Response) {
   const { identifier } = resetPasswordSchema.parse(req.body);
   const cleanId = identifier.trim().toLowerCase();
 
-  // Candidate numbers cannot self-reset (examination security policy)
-  if (/^[a-z]{2,5}\/\d{2,4}\/\d+/i.test(cleanId)) {
-    return res.status(403).json({
-      error: {
-        code: 'STUDENT_RESET_NOT_PERMITTED',
-        message:
-          'Student accounts cannot self-reset passwords online. In accordance with Byte Craft examination security regulations, student password resets must be authorized by the ICT Administrator or CBT Center. Please visit the CBT Center or submit a request via the Support Desk.',
-      },
-    });
-  }
-
   const user = await prisma.user.findFirst({
     where: {
-      OR: [
-        { email: { equals: cleanId, mode: 'insensitive' } },
-        { candidateCode: { equals: cleanId, mode: 'insensitive' } },
-      ],
+      email: { equals: cleanId, mode: 'insensitive' },
     },
     select: {
       id: true,
       email: true,
-      candidateCode: true,
       roles: { select: { role: { select: { key: true } } } },
     },
   });

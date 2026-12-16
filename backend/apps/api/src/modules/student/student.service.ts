@@ -165,59 +165,20 @@ export function gradeToPoint(grade: string): number {
 export async function getStudentProfile(userId: string) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: {
-      id: true,
-      names: true,
-      email: true,
-      candidateCode: true,
-      moduleId: true,
-      module: {
-        include: {
-          track: true,
-        },
-      },
-      profile: {
-        include: {
-          programme: {
-            include: {
-              module: {
-                include: {
-                  track: true,
-                },
-              },
-            },
-          },
-        },
-      },
-    },
+    select: { id: true, names: true, email: true },
   });
 
   if (!user) throw Errors.notFound('Student');
 
   const namesParts = user.names.trim().split(/\s+/);
   const firstName = namesParts[0] || 'Student';
-  const profile = user.profile;
-  const programme = profile?.programme;
-  const module = programme?.module || user.module;
-  const track = module?.track || user.module?.track;
 
+  // Students are plain users: email + password, no matric/level/department.
   return {
     id: user.id,
     names: user.names,
     firstName,
     email: user.email,
-    candidateCode: user.candidateCode || 'CSC/2022/305',
-    level: profile?.level ? `${profile.level} Level` : '100 Level',
-    admissionYear: profile?.admissionYear || 2022,
-    programme: programme
-      ? { id: programme.id, code: programme.code, name: programme.name }
-      : { id: '', code: module?.code || 'CSC', name: module?.name || 'Computer Science' },
-    module: module
-      ? { id: module.id, code: module.code, name: module.name }
-      : { id: '', code: 'CSC', name: 'Computer Science' },
-    track: track
-      ? { id: track.id, code: track.code, name: track.name }
-      : { id: '', code: 'CBAS', name: 'Track of Basic Sciences' },
   };
 }
 
@@ -250,7 +211,6 @@ export async function getStudentDashboard(userId: string) {
       OR: [
         { students: { some: { studentId: userId } } },
         ...(courseIds.length ? [{ exam: { courseId: { in: courseIds } } }] : []),
-        ...(student.module?.id ? [{ exam: { course: { moduleId: student.module.id } } }] : []),
         { exam: { audience: 'INSTITUTIONAL' as const } },
       ],
     },
@@ -296,11 +256,6 @@ export async function getStudentDashboard(userId: string) {
       if (!isEnrolled && !isExplicitlySeated) {
         continue;
       }
-      if (exam.course?.moduleId && student.module?.id && exam.course.moduleId !== student.module.id && !isExplicitlySeated) {
-        continue;
-      }
-    } else if (exam.course?.moduleId && student.module?.id && exam.course.moduleId !== student.module.id && !s.students.length) {
-      continue;
     }
 
     const courseCode = exam.course?.code || exam.title;
@@ -638,9 +593,6 @@ export async function getSittingDetails(userId: string, sittingId: string) {
     candidate: {
       id: student.id,
       names: student.names,
-      candidateCode: student.candidateCode,
-      module: student.module.name,
-      track: student.track.name,
       verified: true,
     },
     attempt: latestAttempt
@@ -1081,7 +1033,7 @@ async function formatAttemptPaper(attempt: any, defaultDurationMin: number) {
   if (!studentInfo && attempt.studentId) {
     studentInfo = await prisma.user.findUnique({
       where: { id: attempt.studentId },
-      select: { id: true, candidateCode: true, names: true },
+      select: { id: true, names: true },
     }).catch(() => null);
   }
 
@@ -1089,7 +1041,6 @@ async function formatAttemptPaper(attempt: any, defaultDurationMin: number) {
     attemptId: attempt.id,
     sittingId: attempt.sittingId,
     studentId: attempt.studentId || studentInfo?.id || null,
-    candidateCode: studentInfo?.candidateCode || null,
     studentName: studentInfo?.names || null,
     status: attempt.status,
     startedAt: attempt.startedAt,
@@ -1270,7 +1221,6 @@ export async function submitAttempt(
     attemptId: attempt.id,
     sittingId: attempt.sittingId,
     studentName: attempt.student.names,
-    candidateCode: attempt.student.candidateCode || 'N/A',
     courseCode,
     courseTitle,
     submittedAt: new Date().toISOString(),

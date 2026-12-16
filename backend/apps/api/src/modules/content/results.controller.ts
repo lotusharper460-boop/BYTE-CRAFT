@@ -33,7 +33,7 @@ const resultInclude = {
     select: {
       startedAt: true,
       submittedAt: true,
-      student: { select: { names: true, candidateCode: true } },
+      student: { select: { names: true, email: true } },
     },
   },
 } as const;
@@ -83,7 +83,7 @@ export const getExamResults = async (req: Request, res: Response) => {
     return {
       id: r.id,
       attemptId: r.attemptId,
-      candidate: r.attempt.student?.candidateCode || 'Unknown',
+      candidate: r.attempt.student?.email || 'Unknown',
       name: r.attempt.student?.names || 'Candidate',
       rawScore,
       maxScore,
@@ -118,11 +118,11 @@ export const exportExamResultsCsv = async (req: Request, res: Response) => {
   const rawResults = await prisma.result.findMany({
     where: { isCurrent: true, attempt: { sitting: { examId } } },
     include: resultInclude,
-    orderBy: { attempt: { student: { candidateCode: 'asc' } } },
+    orderBy: { attempt: { student: { names: 'asc' } } },
   });
 
   const rows = rawResults.map((r) => [
-    r.attempt.student?.candidateCode || 'Unknown',
+    r.attempt.student?.email || 'Unknown',
     r.attempt.student?.names || 'Candidate',
     Number(r.rawScore).toString(),
     Number(r.maxScore).toString(),
@@ -145,7 +145,7 @@ export const exportExamResultsCsv = async (req: Request, res: Response) => {
   sendCsv(
     res,
     filename,
-    toCsv(['Candidate Code', 'Candidate Name', 'Raw Score', 'Total Mark', 'Percentage', 'Grade', 'Time Taken'], rows),
+    toCsv(['Email', 'Candidate Name', 'Raw Score', 'Total Mark', 'Percentage', 'Grade', 'Time Taken'], rows),
   );
 };
 

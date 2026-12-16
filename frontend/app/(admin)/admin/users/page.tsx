@@ -38,14 +38,9 @@ type UserStatus = "INVITED" | "ACTIVE" | "LOCKED" | "DEACTIVATED";
 interface ApiUser {
   id: string;
   names: string;
-  candidateCode: string | null;
-  staffId: string | null;
   email: string | null;
   phone: string | null;
   status: UserStatus;
-  moduleId: string | null;
-  module: { id: string; name: string; code: string } | null;
-  level?: number | null;
   roles: RoleKey[];
   primaryRole: RoleKey | null;
   lastLoginAt: string | null;
@@ -75,18 +70,14 @@ const initialsOf = (names: string) =>
     .map((p) => p[0]?.toUpperCase() ?? "")
     .join("");
 
-const identifierOf = (u: ApiUser) => u.candidateCode ?? u.staffId ?? u.email ?? "—";
+const identifierOf = (u: ApiUser) => u.email ?? "—";
 
 const PAGE_SIZE = 10;
 
 type FormState = {
   names: string;
   roles: RoleKey[];
-  candidateCode: string;
-  staffId: string;
   email: string;
-  moduleId: string;
-  level: number;
   password: string;
   status: UserStatus;
 };
@@ -94,11 +85,7 @@ type FormState = {
 const EMPTY_FORM: FormState = {
   names: "",
   roles: ["STUDENT"],
-  candidateCode: "",
-  staffId: "",
   email: "",
-  moduleId: "",
-  level: 100,
   password: "",
   status: "ACTIVE",
 };
@@ -168,10 +155,10 @@ export default function UsersAndRoles() {
 
   const handleDownloadTemplate = () => {
     const csvContent = toCsv([
-      ["Full Name", "Role", "Candidate Code", "Staff ID", "Email", "Password"],
-      ["Ogunleye Adewale Samuel", "STUDENT", "CSC/2022/001", "", "adewale@bytecraft.example", ""],
-      ["Ada Nwosu", "ADMIN", "", "STF/ADM/014", "ada.nwosu@bytecraft.example", ""],
-      ["Bello Kemi Victoria", "STUDENT", "CSC/2022/002", "", "kemi@bytecraft.example", ""],
+      ["Full Name", "Role", "Email", "Password"],
+      ["Ogunleye Adewale Samuel", "STUDENT", "adewale@bytecraft.example", ""],
+      ["Ada Nwosu", "ADMIN", "ada.nwosu@bytecraft.example", ""],
+      ["Bello Kemi Victoria", "STUDENT", "kemi@bytecraft.example", ""],
     ]);
     downloadText("Byte Craft_Users_Import_Template.csv", csvContent);
   };
@@ -218,18 +205,12 @@ export default function UsersAndRoles() {
   // Create user.
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
-    const isStudent = form.roles.includes("STUDENT");
-    const isStaff = form.roles.includes("ADMIN");
     await action.run<ApiUser, { temporaryPassword?: string }>("/admin/users", {
       method: "POST",
       body: JSON.stringify({
         names: form.names,
         roles: form.roles,
-        candidateCode: isStudent ? form.candidateCode : undefined,
-        staffId: isStudent ? undefined : form.staffId || undefined,
         email: form.email || undefined,
-        moduleId: form.moduleId || undefined,
-        level: isStudent ? Number(form.level) || 100 : undefined,
         status: form.status === "DEACTIVATED" ? "ACTIVE" : form.status,
         password: form.password || undefined,
       }),
@@ -266,18 +247,12 @@ export default function UsersAndRoles() {
   const handleSaveSingleUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeUserToEdit) return;
-    const isStudent = form.roles.includes("STUDENT");
-    const isStaff = form.roles.includes("ADMIN");
     await action.run<ApiUser>(`/admin/users/${activeUserToEdit.id}`, {
       method: "PATCH",
       body: JSON.stringify({
         names: form.names,
         roles: form.roles,
-        candidateCode: isStudent ? form.candidateCode || null : null,
-        staffId: isStudent ? null : form.staffId || null,
         email: form.email || null,
-        moduleId: form.moduleId || null,
-        level: isStudent ? Number(form.level) || 100 : undefined,
         status: form.status,
         password: form.password?.trim() ? form.password.trim() : undefined,
       }),
@@ -311,11 +286,7 @@ export default function UsersAndRoles() {
     setForm({
       names: user.names,
       roles: user.roles.length > 0 ? user.roles : ["STUDENT"],
-      candidateCode: user.candidateCode ?? "",
-      staffId: user.staffId ?? "",
       email: user.email ?? "",
-      moduleId: user.moduleId ?? "",
-      level: user.level ?? 100,
       password: "",
       status: user.status,
     });
@@ -437,8 +408,6 @@ export default function UsersAndRoles() {
       };
       const iName = index("name", "names", "fullname", "studentname", "staffname");
       const iRole = index("role", "roles", "usertype", "accounttype");
-      const iCandidate = index("candidateno", "candidate", "candidatenumber", "studentno", "regno", "registrationno");
-      const iStaff = index("staffid", "staff", "staffnumber", "staffno", "employeeno");
       const iEmail = index("email", "emailaddress");
       const iPhone = index("phone", "phonenumber", "mobile", "tel");
       const iPassword = index("password");
@@ -446,14 +415,10 @@ export default function UsersAndRoles() {
 
       const body = rows.slice(1).map((r) => {
         const rawRole = iRole >= 0 ? r[iRole]?.trim() : undefined;
-        const candidate = iCandidate >= 0 ? r[iCandidate]?.trim() : undefined;
-        const staff = iStaff >= 0 ? r[iStaff]?.trim() : undefined;
-        const effectiveRole = rawRole || (candidate ? "STUDENT" : staff ? "ADMIN" : "STUDENT");
+        const effectiveRole = rawRole || "STUDENT";
         return {
           names: r[iName]?.trim(),
           role: effectiveRole,
-          candidateCode: candidate,
-          staffId: staff,
           email: iEmail >= 0 ? r[iEmail]?.trim() : undefined,
           phone: iPhone >= 0 ? r[iPhone]?.trim() : undefined,
           password: iPassword >= 0 ? r[iPassword]?.trim() : undefined,
@@ -537,7 +502,7 @@ export default function UsersAndRoles() {
           <div className="relative flex-1 min-w-[240px] max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
             <Input
-              placeholder="Search name, candidate, staff ID or email..."
+              placeholder="Search name or email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 h-9.5 text-[13px] bg-white"
@@ -833,31 +798,16 @@ export default function UsersAndRoles() {
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                {form.roles.includes("STUDENT") ? (
-                  <div>
-                    <label className="text-[13px] font-medium text-gray-700 block mb-1">Candidate Code <span className="text-red-500">*</span></label>
-                    <Input required value={form.candidateCode} onChange={(e) => setForm({ ...form, candidateCode: e.target.value })} placeholder="e.g. CSC/2022/305" />
-                    {action.fieldErrors.candidateCode && <p className="mt-1 text-[12px] text-red-600">{action.fieldErrors.candidateCode}</p>}
-                  </div>
-                ) : (
-                  <div>
-                    <label className="text-[13px] font-medium text-gray-700 block mb-1">Staff ID</label>
-                    <Input value={form.staffId} onChange={(e) => setForm({ ...form, staffId: e.target.value })} placeholder="e.g. STAFF/089" />
-                    {action.fieldErrors.staffId && <p className="mt-1 text-[12px] text-red-600">{action.fieldErrors.staffId}</p>}
-                  </div>
-                )}
-                <div>
-                  <label className="text-[13px] font-medium text-gray-700 block mb-1">Email</label>
-                  <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="user@bytecraft.example" />
-                  {action.fieldErrors.email && <p className="mt-1 text-[12px] text-red-600">{action.fieldErrors.email}</p>}
-                </div>
+              <div>
+                <label className="text-[13px] font-medium text-gray-700 block mb-1">Email <span className="text-red-500">*</span></label>
+                <Input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="user@bytecraft.example" />
+                {action.fieldErrors.email && <p className="mt-1 text-[12px] text-red-600">{action.fieldErrors.email}</p>}
               </div>
 
               <div>
                 <label className="text-[13px] font-medium text-gray-700 block mb-1">Password</label>
                 <Input type="password" autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Leave blank to generate one" />
-                <p className="mt-1 text-[12px] text-gray-500">Students get a password derived from their name and candidate number. Staff get a generated password shown once.</p>
+                <p className="mt-1 text-[12px] text-gray-500">Students get a password derived from their name. Staff get a generated password shown once.</p>
                 {action.fieldErrors.password && <p className="mt-1 text-[12px] text-red-600">{action.fieldErrors.password}</p>}
               </div>
 
@@ -893,7 +843,7 @@ export default function UsersAndRoles() {
                 <select className="w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-[14px] text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500" value={bulkRoleSelected} onChange={(e) => setBulkRoleSelected(e.target.value as RoleKey)}>
                   {ROLE_OPTIONS.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
                 </select>
-                <p className="mt-2 text-[12px] text-gray-500">This replaces the user&apos;s existing roles. Users without the required identifier (candidate for students, staff ID/email for staff) are skipped.</p>
+                <p className="mt-2 text-[12px] text-gray-500">This replaces the user&apos;s existing roles. Users without an email address are skipped.</p>
               </div>
 
               <div className="pt-3 border-t border-gray-100 flex justify-end gap-2">
@@ -1027,8 +977,6 @@ export default function UsersAndRoles() {
                     <p>
                       <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Full Name</code>,{" "}
                       <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Role</code>,{" "}
-                      <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Candidate Code</code>,{" "}
-                      <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Staff ID</code>,{" "}
                       <code className="text-blue-700 bg-white px-1 py-0.5 rounded border border-gray-200 font-mono">Email</code>
                     </p>
                   </div>
@@ -1128,22 +1076,9 @@ export default function UsersAndRoles() {
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                {form.roles.includes("STUDENT") ? (
-                  <div>
-                    <label className="text-[13px] font-medium text-gray-700 block mb-1">Candidate Code <span className="text-red-500">*</span></label>
-                    <Input required value={form.candidateCode} onChange={(e) => setForm({ ...form, candidateCode: e.target.value })} />
-                  </div>
-                ) : (
-                  <div>
-                    <label className="text-[13px] font-medium text-gray-700 block mb-1">Staff ID</label>
-                    <Input value={form.staffId} onChange={(e) => setForm({ ...form, staffId: e.target.value })} />
-                  </div>
-                )}
-                <div>
-                  <label className="text-[13px] font-medium text-gray-700 block mb-1">Email</label>
-                  <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-                </div>
+              <div>
+                <label className="text-[13px] font-medium text-gray-700 block mb-1">Email <span className="text-red-500">*</span></label>
+                <Input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
               </div>
 
               <div>

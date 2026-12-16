@@ -54,7 +54,6 @@ function ExamDoneContent() {
     };
     candidate: {
       names: string;
-      candidateCode: string;
     };
   }>(sittingId ? `/student/sittings/${sittingId}` : null);
 

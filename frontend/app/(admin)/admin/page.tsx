@@ -171,7 +171,6 @@ export default function AdminDashboard() {
   // Form states. Role keys and field names match POST /admin/users exactly.
   const [newUser, setNewUser] = useState({
     names: "",
-    staffId: "",
     email: "",
     role: "STUDENT" as (typeof ROLE_OPTIONS)[number]["key"],
     password: "",
@@ -217,9 +216,8 @@ export default function AdminDashboard() {
       body: JSON.stringify({
         names: newUser.names,
         roles: [newUser.role],
-        staffId: newUser.staffId || undefined,
         email: newUser.email || undefined,
-        // Omitted for a student, where the API derives one from surname+candidate.
+        // Omitted for a student, where the API derives a default.
         password: newUser.password || undefined,
       }),
       success: `${newUser.names} created`,
@@ -235,7 +233,7 @@ export default function AdminDashboard() {
           });
         }
         setIsAddUserOpen(false);
-        setNewUser({ names: "", staffId: "", email: "", role: "STUDENT", password: "" });
+        setNewUser({ names: "", email: "", role: "STUDENT", password: "" });
         void reload();
       },
     });
@@ -927,18 +925,7 @@ export default function AdminDashboard() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-[13px] font-medium text-gray-700 block mb-1">
-                      Staff / Candidate ID <span className="text-red-500">*</span>
-                    </label>
-                    <Input
-                      required
-                      placeholder="e.g. STAFF/089"
-                      value={newUser.staffId}
-                      onChange={(e) => setNewUser({ ...newUser, staffId: e.target.value })}
-                    />
-                  </div>
+                <div>
                   <div>
                     <label className="text-[13px] font-medium text-gray-700 block mb-1">Role</label>
                     <select
@@ -983,7 +970,7 @@ export default function AdminDashboard() {
                     onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
                   />
                   <p className="mt-1 text-[12px] text-gray-500">
-                    Students get a default password derived from their name and candidate number.
+                    Students get a default password derived from their name.
                     Staff passwords are generated and shown once after creation.
                   </p>
                 </div>

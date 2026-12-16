@@ -67,7 +67,6 @@ type PaperPayload = {
   attemptId: string;
   sittingId: string;
   studentId?: string | null;
-  candidateCode?: string | null;
   studentName?: string | null;
   status: string;
   startedAt: string;
@@ -133,7 +132,6 @@ export default function ExamAttemptPage() {
   const [calcResult, setCalcResult] = useState<string>("0");
 
   const pendingSaveTimers = useRef<Map<number, NodeJS.Timeout>>(new Map());
-  const [candidateCandidate, setCandidateCandidate] = useState<string>("");
   const [candidateName, setCandidateName] = useState<string>("");
   const [candidateStudentId, setCandidateStudentId] = useState<string>("");
 
@@ -184,7 +182,6 @@ export default function ExamAttemptPage() {
 
         setAttemptId(paper.attemptId);
         if (paper.studentId) setCandidateStudentId(paper.studentId);
-        if (paper.candidateCode) setCandidateCandidate(paper.candidateCode);
         if (paper.studentName) setCandidateName(paper.studentName);
         if (paper.courseCode) setCourseCode(paper.courseCode);
         if (paper.courseTitle) setCourseTitle(paper.courseTitle);
