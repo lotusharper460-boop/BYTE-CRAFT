@@ -272,7 +272,7 @@ export async function replySupportTicket(req: Request, res: Response) {
     const studentUser = await prisma.user.findFirst({
       where: {
         OR: [
-          { candidateCode: { equals: r.identifier.trim(), mode: 'insensitive' as const } },
+          { email: { equals: r.identifier.trim(), mode: 'insensitive' as const } },
           ...(r.email ? [{ email: { equals: r.email.trim(), mode: 'insensitive' as const } }] : []),
         ],
       },
@@ -357,7 +357,7 @@ export async function updateSupportTicketStatus(req: Request, res: Response) {
     const studentUser = await prisma.user.findFirst({
       where: {
         OR: [
-          { candidateCode: { equals: r.identifier.trim(), mode: 'insensitive' as const } },
+          { email: { equals: r.identifier.trim(), mode: 'insensitive' as const } },
           ...(r.email ? [{ email: { equals: r.email.trim(), mode: 'insensitive' as const } }] : []),
         ],
       },

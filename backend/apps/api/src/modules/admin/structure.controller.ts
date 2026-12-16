@@ -20,7 +20,7 @@ export const getStructure = async (_req: Request, res: Response) => {
         orderBy: { name: 'asc' },
         include: {
           programmes: { orderBy: { name: 'asc' } },
-          _count: { select: { courses: true, members: true } },
+          _count: { select: { courses: true } },
         },
       },
     },
@@ -41,7 +41,6 @@ export const getStructure = async (_req: Request, res: Response) => {
         trackId: d.trackId,
         active: d.active,
         courseCount: d._count.courses,
-        userCount: d._count.members,
         programmes: d.programmes.map((p) => ({
           id: p.id,
           code: p.code,
@@ -213,15 +212,15 @@ export const deleteModule = async (req: Request, res: Response) => {
   const id = uuidParam(req);
   const d = await prisma.module.findUnique({
     where: { id },
-    include: { _count: { select: { programmes: true, courses: true, members: true } } },
+    include: { _count: { select: { programmes: true, courses: true } } },
   });
   if (!d) throw Errors.notFound('Module');
 
   const c = d._count;
-  if (c.programmes || c.courses || c.members) {
+  if (c.programmes || c.courses) {
     throw Errors.conflict(
       'IN_USE',
-      `This module still has ${c.programmes} programme(s), ${c.courses} course(s) and ${c.members} user(s). Archive it instead if it is no longer offered.`,
+      `This module still has ${c.programmes} programme(s) and ${c.courses} course(s). Archive it instead if it is no longer offered.`,
     );
   }
 
@@ -333,17 +332,8 @@ export const updateProgramme = async (req: Request, res: Response) => {
 
 export const deleteProgramme = async (req: Request, res: Response) => {
   const id = uuidParam(req);
-  const p = await prisma.programme.findUnique({
-    where: { id },
-    include: { _count: { select: { studentProfiles: true } } },
-  });
+  const p = await prisma.programme.findUnique({ where: { id } });
   if (!p) throw Errors.notFound('Programme');
-  if (p._count.studentProfiles) {
-    throw Errors.conflict(
-      'IN_USE',
-      `${p._count.studentProfiles} student(s) are enrolled in this programme. Archive it instead if it is no longer offered.`,
-    );
-  }
 
   const actor = actorFrom(req, res);
 

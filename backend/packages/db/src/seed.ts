@@ -285,8 +285,6 @@ async function seedUsers(roleIds: Record<string, string>, passwordHash: string) 
   const byName = new Map<string, string>();
 
   for (const u of USERS) {
-    const candidateCode = 'candidateCode' in u ? u.candidateCode : undefined;
-    const staffId = 'staffId' in u ? u.staffId : undefined;
 
     const user = await prisma.user.upsert({
       where: { email: u.email },
@@ -301,8 +299,6 @@ async function seedUsers(roleIds: Record<string, string>, passwordHash: string) 
       create: {
         names: u.names,
         email: u.email,
-        candidateCode,
-        staffId,
         passwordHash,
         passwordSetAt: new Date(),
         status: 'ACTIVE',
@@ -516,19 +512,6 @@ async function seedCourseAssignments(
 
 /** Gives the demo student a programme and a timetable so the portal is not empty. */
 async function seedStudent(studentId: string, sessionId: string, courseIds: Map<string, string>) {
-  const programme = await prisma.programme.findFirst({
-    where: { code: 'DBI', module: { code: 'BIO' } },
-    select: { id: true },
-  });
-  if (!programme) return;
-
-  await prisma.studentProfile.upsert({
-    where: { userId: studentId },
-    update: { programmeId: programme.id, level: 200 },
-    // Candidate CAND-0001; 200 level is second-year standing for 2026/2027.
-    create: { userId: studentId, programmeId: programme.id, level: 200, admissionYear: 2025 },
-  });
-
   let enrolled = 0;
   for (const [key, courseId] of courseIds) {
     if (!key.startsWith('BIO|')) continue;

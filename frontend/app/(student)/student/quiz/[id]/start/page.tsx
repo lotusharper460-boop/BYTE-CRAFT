@@ -42,7 +42,6 @@ type SittingPayload = {
   candidate: {
     id: string;
     names: string;
-    candidateCode: string;
   };
   attempt: {
     id: string;
@@ -195,7 +194,6 @@ export default function ExamStartPage() {
   const sitting = data.sitting;
   const candidate = data.candidate || {
     names: "Candidate",
-    candidateCode: "—",
   };
 
   const isAlreadyTaken =
@@ -273,7 +271,6 @@ export default function ExamStartPage() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="font-bold text-slate-900 dark:text-slate-100 text-base truncate">{candidate.names}</p>
-              <p className="text-xs font-mono text-slate-600 dark:text-slate-400">Candidate Code: {candidate.candidateCode}</p>
             </div>
           </div>
 

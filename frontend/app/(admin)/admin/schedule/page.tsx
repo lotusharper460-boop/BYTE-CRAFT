@@ -47,7 +47,7 @@ interface Sitting {
   status: SittingStatus;
   registered: number;
   attempts: number;
-  invigilators: { id: string; names: string; staffId: string | null }[];
+  invigilators: { id: string; names: string }[];
 }
 
 interface ScheduleMeta extends PageMeta {
@@ -72,7 +72,6 @@ interface ExamOption {
 interface Invigilator {
   id: string;
   names: string;
-  staffId: string | null;
   email: string | null;
 }
 

@@ -23,7 +23,7 @@ export type SlipCourse = {
 
 export type SlipStudent = {
   names: string;
-  candidateCode: string;
+  email: string;
 };
 
 export type SlipOptions = {
@@ -115,7 +115,7 @@ export async function generateResultSlip(opts: SlipOptions) {
   const pageH = doc.internal.pageSize.getHeight();
   const M = 14;
   const now = new Date();
-  const slipRef = `LSU-${student.candidateCode.replace(/[^A-Za-z0-9]/g, "")}-${now
+  const slipRef = `LSU-${student.email.replace(/[^A-Za-z0-9]/g, "")}-${now
     .getTime()
     .toString(36)
     .toUpperCase()}`;
@@ -206,7 +206,7 @@ export async function generateResultSlip(opts: SlipOptions) {
   };
   const halfW = pageW / 2 - M - 12;
   field("Student Name", student.names, colA, panelY + 9, halfW);
-  field("Candidate Code", student.candidateCode, colB, panelY + 9, halfW);
+  field("Email", student.email, colB, panelY + 9, halfW);
   field("Role", "Student", colA, panelY + 21, halfW);
   field("Slip Reference", slipRef, colB, panelY + 21, halfW);
 
@@ -353,5 +353,5 @@ export async function generateResultSlip(opts: SlipOptions) {
   }
 
   const safe = (s: string) => s.replace(/[^A-Za-z0-9]+/g, "-");
-  doc.save(`${SHORT_NAME}_Result_Slip_${safe(student.candidateCode)}_${safe(session)}.pdf`);
+  doc.save(`${SHORT_NAME}_Result_Slip_${safe(student.email)}_${safe(session)}.pdf`);
 }

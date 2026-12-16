@@ -10,7 +10,6 @@ import { Settings, User } from "lucide-react";
 type Me = {
   names?: string;
   email?: string | null;
-  staffId?: string | null;
   primaryRole?: string | null;
   roles?: string[];
   image?: string | null;
@@ -98,7 +97,6 @@ export default function AdminProfile() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <Field label="Full name" value={me.data?.names ?? "—"} />
                     <Field label="Email" value={me.data?.email ?? "—"} />
-                    <Field label="Staff ID" value={me.data?.staffId ?? "Not set"} />
                     <Field label="Primary role" value={me.data?.primaryRole ?? "—"} />
                   </div>
 
@@ -123,7 +121,7 @@ export default function AdminProfile() {
                   </div>
 
                   <p className="pt-4 border-t border-gray-100 text-[13px] text-gray-500">
-                    Your name, email and staff ID are managed by an administrator. Ask them to update
+                    Your name and email are managed by an administrator. Ask them to update
                     these if something is wrong.
                   </p>
                 </div>

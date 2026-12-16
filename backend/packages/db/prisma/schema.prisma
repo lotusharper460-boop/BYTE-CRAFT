@@ -337,8 +337,6 @@ model Module {
   track    Track     @relation(fields: [trackId], references: [id])
   programmes Programme[]
   courses    Course[]
-  // Two distinct links to User: who belongs here, and who heads it.
-  members    User[]      @relation("ModuleMembers")
   head       User?       @relation("ModuleLead", fields: [leadUserId], references: [id], onDelete: SetNull)
 
   @@unique([trackId, code])
@@ -361,7 +359,6 @@ model Programme {
 
   module       Module         @relation(fields: [moduleId], references: [id])
   programmeCourses ProgrammeCourse[]
-  studentProfiles  StudentProfile[]
 
   @@unique([moduleId, code])
   @@map("programmes")
@@ -477,11 +474,9 @@ model Enrollment {
 // ==========================================
 model User {
   id               String     @id @default(uuid()) @db.Uuid
-  // citext: auth.service.ts looks accounts up by any of these with
-  // mode: 'insensitive'. Storing them case-insensitively makes the lookup
-  // genuinely indexed instead of a sequential scan.
-  candidateCode         String?    @unique @map("candidate_code") @db.Citext
-  staffId          String?    @unique @map("staff_id") @db.Citext
+  // citext: auth.service.ts looks accounts up by email with
+  // mode: 'insensitive'. Storing it case-insensitively makes the lookup
+  // genuinely indexed instead of a sequential scan. Login is email + password.
   email            String?    @unique @db.Citext
   phone            String?
   names            String
@@ -490,15 +485,12 @@ model User {
   // Anonymous public-exam candidates become real User rows so Attempt/Result
   // keep every existing foreign key. They never sign in and hold no roles.
   isGuest          Boolean    @default(false) @map("is_guest")
-  moduleId     String?    @map("module_id") @db.Uuid
   failedLoginCount Int        @default(0) @map("failed_login_count")
   lockedUntil      DateTime?  @map("locked_until") @db.Timestamptz(3)
   lastLoginAt      DateTime?  @map("last_login_at") @db.Timestamptz(3)
   passwordSetAt    DateTime?  @map("password_set_at") @db.Timestamptz(3)
   createdAt        DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
-
-  module Module? @relation("ModuleMembers", fields: [moduleId], references: [id])
 
   enrollments       Enrollment[]
   assignments       CourseAssignment[]
@@ -507,7 +499,6 @@ model User {
   permissions       UserPermission[]
   sessions          AuthSession[]
   tokens             OneTimeToken[]
-  profile           StudentProfile?
   accommodations    StudentAccommodation[]
   mfaSecret         MfaSecret?
   attempts          Attempt[]
@@ -544,7 +535,6 @@ model User {
   settingsUpdated    Setting[]
   featureFlagsUpdated FeatureFlag[]
 
-  @@index([moduleId, status])
   @@index([status, names])
   @@map("users")
 }
@@ -601,19 +591,6 @@ model UserPermission {
 
   @@unique([userId, permissionKey, scopeType, scopeId])
   @@map("user_permissions")
-}
-
-model StudentProfile {
-  userId         String  @id @map("user_id") @db.Uuid
-  programmeId    String  @map("programme_id") @db.Uuid
-  level          Int
-  admissionYear  Int     @map("admission_year")
-  photoObjectKey String? @map("photo_object_key")
-
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  programme Programme @relation(fields: [programmeId], references: [id])
-
-  @@map("student_profiles")
 }
 
 model StudentAccommodation {
@@ -1383,7 +1360,6 @@ model Incident {
   severity          IncidentSeverity
   status            IncidentStatus   @default(UNDER_REVIEW)
   candidateName     String?          @map("candidate_name")
-  candidateCode          String?          @map("candidate_code")
   seatLabel         String?          @map("seat_label")
   hall              String?
   description       String

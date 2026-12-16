@@ -8,8 +8,6 @@ export type Me = {
   identifier: string;
   primaryRole: RoleKey;
   roles: RoleKey[];
-  candidateCode?: string | null;
-  staffId?: string | null;
   /** Profile photo URL when the account has one; monogram avatar otherwise. */
   image?: string | null;
 };

@@ -332,7 +332,7 @@ async function makeSession(tx: any, userId: string): Promise<string> {
 async function checkConstraints() {
   section('Constraint probes');
 
-  const student = await prisma.user.findFirst({ where: { candidateCode: { not: null } } });
+  const student = await prisma.user.findFirst({ where: { roles: { some: { role: { key: 'STUDENT' } } } } });
   const admin = await prisma.user.findFirst({ where: { roles: { some: { role: { key: 'ADMIN' } } } } });
   const course = await prisma.course.findFirst();
   const session = await prisma.academicSession.findFirst({ where: { isCurrent: true } });
@@ -623,7 +623,7 @@ async function checkIdentitySecurity() {
   const admin = await prisma.user.findFirstOrThrow({
     where: { roles: { some: { role: { key: 'ADMIN' } } } },
   });
-  const student = await prisma.user.findFirstOrThrow({ where: { candidateCode: { not: null } } });
+  const student = await prisma.user.findFirstOrThrow({ where: { roles: { some: { role: { key: 'STUDENT' } } } } });
 
   await expectReject('app_set_roles rejects a non-admin actor', async (tx) => {
     const sid = await makeSession(tx, student.id);

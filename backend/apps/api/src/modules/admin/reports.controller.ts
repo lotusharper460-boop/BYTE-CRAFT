@@ -39,26 +39,15 @@ export const broadsheet = async (req: Request, res: Response) => {
   const q = broadsheetQuery.parse(req.query);
   const session = await resolveSession(q.sessionId);
 
-  const profileWhere: Prisma.StudentProfileWhereInput = {
-    programme: { moduleId: q.moduleId },
-    ...(q.level ? { level: q.level } : {}),
-  };
-
   const [students, courses, results] = await Promise.all([
     prisma.user.findMany({
-      where: { profile: profileWhere },
+      where: { roles: { some: { role: { key: 'STUDENT' } } } },
       select: {
         id: true,
         names: true,
-        candidateCode: true,
-        profile: {
-          select: {
-            level: true,
-            programme: { select: { code: true, name: true } },
-          },
-        },
+        email: true,
       },
-      orderBy: { candidateCode: 'asc' },
+      orderBy: { names: 'asc' },
     }),
     prisma.course.findMany({
       where: {
@@ -77,7 +66,6 @@ export const broadsheet = async (req: Request, res: Response) => {
             isCurrent: true,
             attempt: {
               sitting: { exam: { sessionId: session.id, course: { moduleId: q.moduleId } } },
-              ...(q.level ? { student: { profile: { level: q.level } } } : {}),
             },
           },
           select: {
@@ -104,19 +92,15 @@ export const broadsheet = async (req: Request, res: Response) => {
   }
 
   const header = [
-    'Candidate Code',
+    'Email',
     'Student Name',
-    'Level',
-    'Programme',
     ...courses.flatMap((c) => [`${c.code} Score (%)`, `${c.code} Grade`]),
   ];
   const rows = students.map((s) => {
     const scores = byStudent.get(s.id);
     return [
-      s.candidateCode ?? '',
+      s.email ?? '',
       s.names,
-      s.profile?.level ?? '',
-      s.profile?.programme.code ?? '',
       ...courses.flatMap((c) => {
         const hit = scores?.get(c.id);
         return [hit ? hit.percent.toFixed(2) : '', hit?.grade ?? ''];
@@ -221,7 +205,7 @@ async function incidentLog(limit: number): Promise<LogEntry[]> {
           select: {
             id: true,
             sittingId: true,
-            student: { select: { names: true, candidateCode: true } },
+            student: { select: { names: true, email: true } },
           },
         },
       },
@@ -235,7 +219,7 @@ async function incidentLog(limit: number): Promise<LogEntry[]> {
           select: {
             id: true,
             sittingId: true,
-            student: { select: { names: true, candidateCode: true } },
+            student: { select: { names: true, email: true } },
           },
         },
       },
@@ -277,7 +261,7 @@ async function incidentLog(limit: number): Promise<LogEntry[]> {
         title: f.ruleKey,
         detail: f.reviewedAt ? 'Flag reviewed' : 'Flag awaiting review',
         studentName: f.attempt.student.names,
-        candidateCode: f.attempt.student.candidateCode,
+        candidateCode: f.attempt.student.email,
         courseCode: sitting?.exam?.course?.code ?? null,
         examTitle: sitting?.exam?.title ?? null,
         sittingId: f.attempt.sittingId,
@@ -296,7 +280,7 @@ async function incidentLog(limit: number): Promise<LogEntry[]> {
         title: i.action,
         detail: params.message ? String(params.message) : (i.reason ?? ''),
         studentName: i.attempt.student.names,
-        candidateCode: i.attempt.student.candidateCode,
+        candidateCode: i.attempt.student.email,
         courseCode: sitting?.exam?.course?.code ?? null,
         examTitle: sitting?.exam?.title ?? null,
         sittingId: i.attempt.sittingId,
@@ -314,7 +298,7 @@ async function incidentLog(limit: number): Promise<LogEntry[]> {
         title: `${i.referenceNo} · ${i.category}`,
         detail: i.description,
         studentName: i.candidateName,
-        candidateCode: i.candidateCode,
+        candidateCode: null,
         courseCode: sitting?.exam?.course?.code ?? null,
         examTitle: sitting?.exam?.title ?? null,
         sittingId: i.sittingId,
@@ -335,7 +319,7 @@ export const incidentEvents = async (req: Request, res: Response) => {
 export const exportIncidentEvents = async (req: Request, res: Response) => {
   const { limit } = logQuery.parse(req.query);
   const entries = await incidentLog(limit);
-  const header = ['Time', 'Kind', 'Severity', 'Event', 'Detail', 'Student', 'Candidate Code', 'Course', 'Exam', 'Actor'];
+  const header = ['Time', 'Kind', 'Severity', 'Event', 'Detail', 'Student', 'Email', 'Course', 'Exam', 'Actor'];
   const rows = entries.map((e) => [
     e.at.toISOString(), e.kind, e.severity, e.title, e.detail,
     e.studentName ?? '', e.candidateCode ?? '', e.courseCode ?? '', e.examTitle ?? '', e.actorName ?? '',

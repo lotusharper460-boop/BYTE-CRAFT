@@ -8,7 +8,7 @@ import { pageMeta, pageShape, uuidParam } from '../../lib/http';
 import { notifyUsers } from '../../lib/notify';
 
 const appealInclude = {
-  student: { select: { id: true, names: true, candidateCode: true } },
+  student: { select: { id: true, names: true } },
   assignee: { select: { id: true, names: true } },
   result: {
     select: {
@@ -47,7 +47,6 @@ const present = (a: AppealRow) => {
     id: a.id,
     studentId: a.student.id,
     studentName: a.student.names,
-    candidateCode: a.student.candidateCode,
     courseCode: exam?.course?.code ?? null,
     courseTitle: exam?.course?.title ?? null,
     examTitle: exam?.title ?? null,
@@ -86,7 +85,6 @@ export const listAppeals = async (req: Request, res: Response) => {
     const search = q.search;
     where.OR = [
       { student: { names: { contains: search, mode: 'insensitive' } } },
-      { student: { candidateCode: { contains: search, mode: 'insensitive' } } },
       { reason: { contains: search, mode: 'insensitive' } },
       { result: { attempt: { sitting: { exam: { title: { contains: search, mode: 'insensitive' } } } } } },
       { result: { attempt: { sitting: { exam: { course: { code: { contains: search, mode: 'insensitive' } } } } } } },

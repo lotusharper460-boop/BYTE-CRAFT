@@ -32,7 +32,7 @@ const sittingInclude = {
   },
   venueRef: { select: { id: true, code: true, name: true, capacity: true } },
   invigilators: {
-    select: { user: { select: { id: true, names: true, staffId: true } } },
+    select: { user: { select: { id: true, names: true } } },
   },
   _count: { select: { students: true, attempts: true } },
 } satisfies Prisma.SittingInclude;
@@ -198,7 +198,6 @@ export const listInvigilators = async (_req: Request, res: Response) => {
     select: {
       id: true,
       names: true,
-      staffId: true,
       email: true,
       roles: { select: { role: { select: { key: true } } } },
     },
@@ -209,7 +208,6 @@ export const listInvigilators = async (_req: Request, res: Response) => {
     data: users.map((u) => ({
       id: u.id,
       names: u.names,
-      staffId: u.staffId,
       email: u.email,
       roles: u.roles.map((r) => r.role.key),
     })),
@@ -342,16 +340,7 @@ export const createSitting = async (req: Request, res: Response) => {
           select: { studentId: true },
         })
       : Promise.resolve([]),
-    examCourse?.moduleId
-      ? prisma.user.findMany({
-          where: {
-            moduleId: examCourse.moduleId,
-            roles: { some: { role: { key: 'STUDENT' } } },
-            status: 'ACTIVE',
-          },
-          select: { id: true },
-        })
-      : Promise.resolve([]),
+    Promise.resolve([]),
   ]);
 
   const candidateIdSet = new Set<string>([
@@ -1251,15 +1240,14 @@ export const admitStudentToSitting = async (req: Request, res: Response) => {
     where: {
       OR: [
         ...(isUuid ? [{ id: body.identifier }] : []),
-        { candidateCode: { equals: body.identifier, mode: 'insensitive' as const } },
         { email: { equals: body.identifier, mode: 'insensitive' as const } },
       ],
       roles: { some: { role: { key: 'STUDENT' } } },
     },
-    select: { id: true, names: true, candidateCode: true, email: true },
+    select: { id: true, names: true, email: true },
   });
   if (!student) {
-    throw Errors.notFound('Student with that candidate number or email was not found.');
+    throw Errors.notFound('Student with that email was not found.');
   }
 
   const admitted = await prisma.$transaction(async (tx) => {
@@ -1307,7 +1295,7 @@ export const admitStudentToSitting = async (req: Request, res: Response) => {
       action: 'sitting.admit_student',
       targetType: 'Sitting',
       targetId: sittingId,
-      after: { studentId: student.id, candidateCode: student.candidateCode, seatLabel: sittingStudent.seatLabel },
+      after: { studentId: student.id, seatLabel: sittingStudent.seatLabel },
     });
 
     return sittingStudent;
@@ -1318,7 +1306,7 @@ export const admitStudentToSitting = async (req: Request, res: Response) => {
       sittingId,
       studentId: student.id,
       names: student.names,
-      candidateCode: student.candidateCode,
+      email: student.email,
       seatLabel: admitted.seatLabel,
       message: `${student.names} has been admitted to this exam sitting.`,
     },
@@ -1341,7 +1329,7 @@ export const getSittingAttendance = async (req: Request, res: Response) => {
       invigilators: {
         include: {
           user: {
-            select: { id: true, names: true, staffId: true, email: true },
+            select: { id: true, names: true, email: true },
           },
         },
       },
@@ -1351,16 +1339,11 @@ export const getSittingAttendance = async (req: Request, res: Response) => {
             select: {
               id: true,
               names: true,
-              candidateCode: true,
               email: true,
-              module: { select: { name: true, code: true } },
             },
           },
         },
-        orderBy: [
-          { student: { candidateCode: 'asc' } },
-          { student: { names: 'asc' } },
-        ],
+        orderBy: [{ student: { names: 'asc' } }],
       },
       attempts: {
         select: {
@@ -1385,9 +1368,8 @@ export const getSittingAttendance = async (req: Request, res: Response) => {
     return {
       sn: index + 1,
       studentId: st.studentId,
-      candidateCode: st.student.candidateCode ?? '—',
+      email: st.student.email ?? '—',
       names: st.student.names,
-      module: st.student.module?.name ?? '—',
       seatLabel: st.seatLabel ?? '—',
       isPresent,
       attemptStatus: attempt?.status ?? 'NOT_STARTED',
@@ -1428,9 +1410,8 @@ export const getSittingAttendance = async (req: Request, res: Response) => {
   const candidates = attendees.map((a) => ({
     sn: a.sn,
     studentId: a.studentId,
-    candidateCode: a.candidateCode,
+    email: a.email,
     names: a.names,
-    module: a.module,
     seatNumber: a.seatLabel,
     status: (a.isPresent ? 'PRESENT' : 'ABSENT') as 'PRESENT' | 'ABSENT',
     startedAt: a.startedAt,
@@ -1458,7 +1439,6 @@ export const getSittingAttendance = async (req: Request, res: Response) => {
       invigilators: sitting.invigilators.map((i) => ({
         id: i.user.id,
         names: i.user.names,
-        staffId: i.user.staffId ?? '—',
       })),
       attendees,
       // Nested aliases for UI components:

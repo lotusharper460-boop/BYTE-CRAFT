@@ -41,7 +41,7 @@ type QuizWindow = {
   isPublic: boolean;
 };
 
-type Candidate = { id: string; candidateCode?: string; user?: { names?: string }; score?: number | null };
+type Candidate = { id: string; user?: { names?: string }; score?: number | null };
 
 const STATUS_BADGE: Record<string, string> = {
   DRAFT: "bg-gray-100 text-gray-600 border-gray-200",
@@ -305,10 +305,9 @@ export default function QuizControlsPage() {
                       />
                       <div className="min-w-0">
                         <div className="text-[13.5px] font-medium text-gray-900 truncate">
-                          {c.user?.names ?? c.candidateCode ?? "Candidate"}
+                          {c.user?.names ?? "Candidate"}
                         </div>
                         <div className="text-[12px] text-gray-500">
-                          {c.candidateCode ? `${c.candidateCode} · ` : ""}
                           {c.score != null ? `Score ${c.score}` : "No score yet"}
                         </div>
                       </div>

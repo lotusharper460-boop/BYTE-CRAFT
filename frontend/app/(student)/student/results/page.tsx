@@ -39,7 +39,7 @@ type ResultsPayload = {
     id: string;
     names: string;
     firstName: string;
-    candidateCode: string;
+    email: string;
   };
   results: ResultCourse[];
   availableSessions?: string[];
@@ -113,7 +113,7 @@ export default function StudentResultsPage() {
     id: user?.me?.id ?? "",
     names: user?.me?.names ?? "Candidate",
     firstName: user?.me?.names ? user.me.names.split(" ")[0] : "Candidate",
-    candidateCode: user?.me?.candidateCode ?? "—",
+    email: user?.me?.email ?? "",
   };
   const filteredResults = allResults.filter((r) => {
     return !selectedSession || r.session === selectedSession;
@@ -195,11 +195,6 @@ export default function StudentResultsPage() {
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
               {student.names}
             </h2>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-blue-100 font-medium">
-              <span>
-                Candidate Code: <strong className="text-white font-mono">{student.candidateCode}</strong>
-              </span>
-            </div>
           </div>
         </div>
       </div>
