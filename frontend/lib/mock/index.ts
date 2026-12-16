@@ -14,7 +14,9 @@
  */
 import * as F from "./fixtures";
 
-export const MOCK_ENABLED = process.env.NEXT_PUBLIC_MOCK !== "0";
+// Opt-in: set NEXT_PUBLIC_MOCK=1 to browse the UI without a backend.
+// Default (unset or 0) = real API — the app is wired to the backend.
+export const MOCK_ENABLED = process.env.NEXT_PUBLIC_MOCK === "1";
 
 const EMPTY_PAGE = { page: 1, pageSize: 20, total: 0, totalPages: 0 };
 
