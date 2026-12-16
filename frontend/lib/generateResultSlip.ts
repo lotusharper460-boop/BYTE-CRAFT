@@ -3,7 +3,7 @@
  * Save as: src/lib/generateResultSlip.ts
  *
  * Requires:  npm install jspdf jspdf-autotable
- * Optional:  put your university logo at /public/logo.png (PNG or JPG).
+ * Optional:  put a brand logo at /public/logo.png (PNG or JPG).
  *            If it is missing, a monogram badge is drawn instead.
  */
 
