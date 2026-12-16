@@ -18,6 +18,8 @@ import {
   Megaphone,
   RotateCcw,
   Layers,
+  ArrowLeft,
+  ArrowRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -988,7 +990,7 @@ export default function ExamAttemptPage() {
       {/* 1. Top bar */}
       <header className="h-[56px] bg-blue-900 dark:bg-slate-950 text-white px-4 sm:px-6 flex items-center justify-between shrink-0 shadow-sm z-30 relative border-b border-blue-950/40 dark:border-slate-800">
         <div className="flex items-center gap-3">
-          <div className="h-8 w-8 rounded-lg bg-white p-0.5 flex items-center justify-center shrink-0 shadow-xs">
+          <div className="hidden sm:flex h-8 w-8 rounded-lg bg-white p-0.5 items-center justify-center shrink-0 shadow-xs">
             <Image
               src="/bytecraft-logo.png"
               alt="Byte Craft Logo"
@@ -997,14 +999,8 @@ export default function ExamAttemptPage() {
               className="h-7 w-7 object-contain"
             />
           </div>
-          <div className="font-bold text-[15px] flex items-center gap-2">
-            <span>{courseCode || "CBT Quiz"}</span>
-            {currentSection && (
-              <>
-                <span className="text-blue-300 dark:text-slate-500 font-normal">|</span>
-                <span className="text-blue-100 dark:text-slate-300 font-semibold">{currentSection.title}</span>
-              </>
-            )}
+          <div className="font-bold text-[15px] flex items-center gap-2 min-w-0">
+            <span className="truncate">{courseTitle || courseCode || "CBT Quiz"}</span>
           </div>
 
           {/* LIVE status indicator - turns off when global sitting window ends unless invigilator adds time */}
@@ -1026,30 +1022,24 @@ export default function ExamAttemptPage() {
         </div>
 
         {/* 2. Tools dock */}
-        <div className="hidden md:flex items-center gap-2">
-          {/* Instructions Button */}
-          <button
-            onClick={() => setShowInstructionsModal(true)}
-            className="h-9 px-3.5 rounded-md text-[14px] font-medium bg-blue-800 hover:bg-blue-700 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors flex items-center gap-1.5 text-blue-100"
-          >
-            <HelpCircle size={16} /> Instructions
-          </button>
+        <div className="flex items-center gap-2">
 
           {/* Large Scientific Calculator Tool */}
           <div className="relative">
             <button
               className={cn(
-                "h-9 px-4 rounded-md text-[14px] font-medium transition-colors flex items-center gap-2",
+                "h-9 px-3 sm:px-4 rounded-md text-[14px] font-medium transition-colors flex items-center gap-2",
                 activeTool === "calc"
                   ? "bg-blue-600 shadow-inner ring-2 ring-white/20"
                   : "bg-blue-800 hover:bg-blue-700 dark:bg-slate-800 dark:hover:bg-slate-700"
               )}
               onClick={() => setActiveTool(activeTool === "calc" ? null : "calc")}
             >
-              <Calculator size={18} /> Calculator
+              <Calculator size={18} />
+              <span className="hidden sm:inline">Calculator</span>
             </button>
             {activeTool === "calc" && (
-              <div className="absolute top-[48px] left-1/2 -translate-x-1/2 w-[380px] sm:w-[440px] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 overflow-hidden z-50">
+              <div className="absolute top-[48px] right-0 w-[min(360px,calc(100vw-2rem))] sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[440px] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 overflow-hidden z-50">
                 <div className="bg-slate-100 dark:bg-slate-800 px-4 py-3 border-b border-gray-200 dark:border-slate-700 flex justify-between items-center">
                   <div className="flex items-center gap-2">
                     <Calculator size={16} className="text-blue-600 dark:text-blue-400" />
@@ -1362,7 +1352,9 @@ export default function ExamAttemptPage() {
                         />
                       )}
                     </div>
-                    <span className="font-semibold text-gray-700 dark:text-slate-300 w-8 shrink-0">{opt.id}.</span>
+                    <span className="font-semibold text-gray-700 dark:text-slate-300 w-8 shrink-0">
+                      {opt.position <= 26 ? String.fromCharCode(64 + opt.position) : opt.position}.
+                    </span>
                     <span className="text-[15px] sm:text-[16px] text-gray-900 dark:text-slate-100 flex-1">
                       <MathText text={opt.text} />
                     </span>
@@ -1374,11 +1366,13 @@ export default function ExamAttemptPage() {
             {/* Navigation bar */}
             <div className="mt-auto pt-6 border-t border-gray-200 dark:border-slate-800 flex flex-wrap gap-4 items-center justify-between sticky bottom-0 bg-gray-50 dark:bg-slate-950 pb-4 z-10">
               <button
-                className="px-6 h-12 rounded-lg font-semibold text-gray-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50 cursor-pointer"
+                aria-label="Previous question"
+                className="px-4 sm:px-6 h-12 rounded-lg font-semibold text-gray-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
                 onClick={handlePrevious}
                 disabled={currentQuestion === 1}
               >
-                Previous
+                <ArrowLeft size={18} className="sm:hidden" />
+                <span className="hidden sm:inline">Previous</span>
               </button>
 
               <div className="flex items-center gap-3 ml-auto sm:ml-0">
@@ -1395,14 +1389,18 @@ export default function ExamAttemptPage() {
                   <span className="hidden sm:inline">{isFlagged ? "Flagged" : "Flag for review"}</span>
                 </button>
                 <button
-                  className="px-7 sm:px-8 h-12 rounded-lg font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors cursor-pointer shadow-2xs flex items-center gap-1.5"
+                  aria-label="Next question"
+                  className="px-5 sm:px-8 h-12 rounded-lg font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors cursor-pointer shadow-2xs flex items-center gap-1.5"
                   onClick={handleNext}
                 >
-                  {hasMultipleSections && isLastQuestionOfCurrentSection
-                    ? `Finish ${currentSection?.title || "Section"} →`
-                    : currentQuestion === questions.length
-                    ? "Review and Submit"
-                    : "Save and Next"}
+                  <span className="hidden sm:inline">
+                    {hasMultipleSections && isLastQuestionOfCurrentSection
+                      ? `Finish ${currentSection?.title || "Section"} →`
+                      : currentQuestion === questions.length
+                      ? "Review and Submit"
+                      : "Save and Next"}
+                  </span>
+                  <ArrowRight size={18} className="sm:hidden" />
                 </button>
               </div>
             </div>
