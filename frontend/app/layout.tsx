@@ -22,7 +22,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: "Byte Craft Quizzes",
-  description: "Learning platform for study groups",
+  description: "Student CBT platform for embedded systems and electronics",
   icons: {
     icon: "/bytecraft-logo.png",
     shortcut: "/bytecraft-logo.png",
@@ -30,14 +30,14 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Byte Craft Quizzes",
-    description: "Learning platform for study groups",
+    description: "Student CBT platform for embedded systems and electronics",
     images: ["/bytecraft-logo.png"],
     siteName: "Byte Craft Quizzes",
   },
   twitter: {
     card: "summary",
     title: "Byte Craft Quizzes",
-    description: "Learning platform for study groups",
+    description: "Student CBT platform for embedded systems and electronics",
     images: ["/bytecraft-logo.png"],
   },
   formatDetection: {

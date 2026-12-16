@@ -140,13 +140,7 @@ export default function AccountSetupPage() {
                     className={inputClass}
                   />
                   <p id="code-help" className="text-sm text-slate-300">
-                    Can&apos;t find your code?{" "}
-                    <Link
-                      href="/rules"
-                      className="text-blue-300 underline underline-offset-4 hover:text-white rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-                    >
-                      View help &amp; rules
-                    </Link>
+                    Can&apos;t find your code? Contact your quiz administrator for a new one.
                   </p>
                 </div>
 
