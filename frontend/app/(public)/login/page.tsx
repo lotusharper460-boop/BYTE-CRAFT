@@ -16,7 +16,6 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { apiClient, type ApiError } from "@/lib/apiClient";
-import { MOCK_ENABLED } from "@/lib/mock";
 import { BRAND_NAME } from "@/lib/brand";
 import { homeForRole, isPortal, type Portal } from "@/lib/roles";
 
@@ -28,9 +27,7 @@ const PORTAL_LABEL: Record<Portal, string> = {
 export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  // Mock mode (NEXT_PUBLIC_MOCK=1): sign-in is not connected to any backend —
-  // prefill the identifier and accept ANY password (even blank).
-  const [identifier, setIdentifier] = useState(MOCK_ENABLED ? "admin@bytecraft.example" : "");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
@@ -66,8 +63,8 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
     if (isLoading) return;
     setError(null);
 
-    const cleanIdentifier = identifier.trim() || (MOCK_ENABLED ? "admin@bytecraft.example" : "");
-    if (!MOCK_ENABLED && (!cleanIdentifier || !password)) {
+    const cleanIdentifier = identifier.trim();
+    if (!cleanIdentifier || !password) {
       setError({ message: "Please enter both your candidate code/email and password." });
       return;
     }
@@ -142,17 +139,6 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
       setIsLoading(false);
     }
   };
-
-  /** One-click demo sign-in: one account per role, straight into its portal. */
-  const mockSignIn = (role: "ADMIN" | "STUDENT") => {
-    localStorage.setItem("accessToken", "mock-access-token");
-    localStorage.setItem("refreshToken", "mock-refresh-token");
-    window.location.assign(homeForRole(role));
-  };
-
-  // Demo accounts: the entrance you came through decides which account fits.
-  const demoRoles: ("ADMIN" | "STUDENT")[] =
-    portal === "admin" ? ["ADMIN"] : portal === "student" ? ["STUDENT"] : ["ADMIN", "STUDENT"];
 
   return (
     <main className="min-h-screen w-full bg-[#050505] text-white selection:bg-blue-600 selection:text-white">
@@ -268,8 +254,8 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                     id="identifier"
                     name="username"
                     type="text"
-                    placeholder={MOCK_ENABLED ? "Prefilled — any identifier works" : "e.g. CAND-0421 or email"}
-                    required={!MOCK_ENABLED}
+                    placeholder="e.g. CAND-0421 or email"
+                    required
                     inputMode="text"
                     autoCapitalize="none"
                     autoCorrect="off"
@@ -306,8 +292,8 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                     id="password"
                     name="password"
                     type={showPassword ? "text" : "password"}
-                    placeholder={MOCK_ENABLED ? "Any password — even blank" : "Enter your quiz password"}
-                    required={!MOCK_ENABLED}
+                    placeholder="Enter your quiz password"
+                    required
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
@@ -373,38 +359,7 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
 
               </div>
 
-              {/* Demo accounts (mock mode): one button per role-account */}
               <div className="pt-2 space-y-2.5">
-                {MOCK_ENABLED && (
-                  <div className="space-y-2.5 rounded-xl border border-[#2E5BC4]/30 bg-[#0B1530] p-3" data-testid="mock-login-hint">
-                    <p className="text-[11px] font-semibold leading-relaxed text-[#A9C0F2]">
-                      ⚡ Demo accounts — the backend isn&apos;t connected yet. Each account has a
-                      single role; pick yours, or use any password below.
-                    </p>
-                    <div className={`grid gap-2 ${demoRoles.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
-                      {demoRoles.includes("ADMIN") && (
-                        <button
-                          type="button"
-                          onClick={() => mockSignIn("ADMIN")}
-                          className="flex items-center justify-center gap-1.5 h-10 rounded-lg bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-xs font-bold tracking-wide shadow-lg shadow-blue-600/30 transition-all cursor-pointer"
-                        >
-                          <Shield size={15} aria-hidden="true" />
-                          Administrator
-                        </button>
-                      )}
-                      {demoRoles.includes("STUDENT") && (
-                        <button
-                          type="button"
-                          onClick={() => mockSignIn("STUDENT")}
-                          className="flex items-center justify-center gap-1.5 h-10 rounded-lg bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-xs font-bold tracking-wide shadow-lg shadow-blue-600/30 transition-all cursor-pointer"
-                        >
-                          <GraduationCap size={15} aria-hidden="true" />
-                          Student
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                )}
 
                 <button
                   type="submit"
