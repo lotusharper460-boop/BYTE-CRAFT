@@ -6,6 +6,7 @@ import {
   deleteMediaFile,
   mediaView,
   persistImage,
+  readMediaBytes,
   resolveMediaFile,
 } from '../../lib/media';
 
@@ -46,7 +47,15 @@ export const getMediaFile = async (req: Request, res: Response) => {
     res.status(304).end();
     return;
   }
-  res.sendFile(found.filePath);
+  if (found.filePath) {
+    res.sendFile(found.filePath);
+    return;
+  }
+  // R2-backed asset: proxy the bytes so the URL, ETag and caching rules
+  // stay identical to local mode and the signed R2 URL never reaches clients.
+  const bytes = await readMediaBytes(found);
+  if (!bytes) throw Errors.notFound('Image');
+  res.end(bytes);
 };
 
 /** DELETE /content/media/:id — only while nothing references the image. */
@@ -69,6 +78,6 @@ export const deleteMedia = async (req: Request, res: Response) => {
   }
 
   await prisma.mediaAsset.delete({ where: { id } });
-  deleteMediaFile(asset.objectKey);
+  await deleteMediaFile(asset.objectKey);
   res.status(204).end();
 };

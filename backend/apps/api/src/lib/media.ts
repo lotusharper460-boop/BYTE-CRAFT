@@ -2,12 +2,14 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import type { PrismaClient } from '@bytecraft/db';
+import { r2Enabled, r2Get, r2Put, r2Delete } from './r2';
 
 /**
  * Question figures are stored once per content hash and served from
- * /api/v1/media/:id. The database holds the MediaAsset row; the file itself
- * lives under MEDIA_UPLOAD_DIR so it can later be swapped for R2/S3 without
- * changing any question/option data.
+ * /api/v1/media/:id. The database holds the MediaAsset row; the bytes live
+ * in Cloudflare R2 when the R2_* variables are configured, otherwise under
+ * MEDIA_UPLOAD_DIR (local dev). URLs and question/option data never change
+ * between the two modes.
  */
 export const MEDIA_UPLOAD_DIR = process.env.MEDIA_UPLOAD_DIR
   ? path.resolve(process.env.MEDIA_UPLOAD_DIR)
@@ -91,9 +93,14 @@ export async function persistImage(
   const sha256 = crypto.createHash('sha256').update(buffer).digest('hex');
   const objectKey = `${sha256}.${ext}`;
 
-  ensureMediaDir();
-  const filePath = path.join(MEDIA_UPLOAD_DIR, objectKey);
-  if (!fs.existsSync(filePath)) fs.writeFileSync(filePath, buffer);
+  if (r2Enabled()) {
+    // Idempotent PUT: re-uploading the same bytes also heals a lost object.
+    await r2Put(objectKey, buffer, mime);
+  } else {
+    ensureMediaDir();
+    const filePath = path.join(MEDIA_UPLOAD_DIR, objectKey);
+    if (!fs.existsSync(filePath)) fs.writeFileSync(filePath, buffer);
+  }
 
   const existing = await db.mediaAsset.findUnique({ where: { sha256 } });
   if (existing) return existing as MediaRecord;
@@ -121,19 +128,42 @@ export async function persistImage(
   }
 }
 
-/** Resolves a MediaAsset id to a path that is guaranteed to be inside the store. */
+/**
+ * Resolves a MediaAsset id. In local mode the file must exist on disk.
+ * With R2 configured the row alone is enough — `filePath` is null when the
+ * bytes live only in R2 (legacy files that predate the migration may still
+ * resolve to a local path as a fallback).
+ */
 export async function resolveMediaFile(db: MediaDb, id: string) {
   const asset = (await db.mediaAsset.findUnique({ where: { id } })) as MediaRecord | null;
   if (!asset) return null;
   const fileName = path.basename(asset.objectKey);
   const filePath = path.join(MEDIA_UPLOAD_DIR, fileName);
-  if (!filePath.startsWith(MEDIA_UPLOAD_DIR + path.sep) || !fs.existsSync(filePath)) return null;
+  const localOk =
+    filePath.startsWith(MEDIA_UPLOAD_DIR + path.sep) && fs.existsSync(filePath);
+  if (r2Enabled()) {
+    return { asset, filePath: localOk ? filePath : null };
+  }
+  if (!localOk) return null;
   return { asset, filePath };
 }
 
-export function deleteMediaFile(objectKey: string) {
-  const filePath = path.join(MEDIA_UPLOAD_DIR, path.basename(objectKey));
+/** Deletes the stored bytes: R2 when configured, otherwise the local file. */
+export async function deleteMediaFile(objectKey: string) {
+  const key = path.basename(objectKey);
+  if (r2Enabled()) {
+    await r2Delete(key);
+    return;
+  }
+  const filePath = path.join(MEDIA_UPLOAD_DIR, key);
   if (filePath.startsWith(MEDIA_UPLOAD_DIR + path.sep) && fs.existsSync(filePath)) {
     fs.unlinkSync(filePath);
   }
+}
+
+/** Fetches the bytes for a resolved asset: local disk first, then R2. */
+export async function readMediaBytes(found: { asset: MediaRecord; filePath: string | null }): Promise<Buffer | null> {
+  if (found.filePath) return fs.promises.readFile(found.filePath);
+  if (r2Enabled()) return r2Get(found.asset.objectKey);
+  return null;
 }
