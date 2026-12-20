@@ -99,15 +99,8 @@ const createExamSchema = z
     if (data.courseId && data.subjectId) {
       ctx.addIssue({
         code: 'custom',
-        message: 'An exam belongs to either a course or a subject, not both.',
+        message: 'An exam belongs to either a course or a quiz title, not both.',
         path: ['subjectId'],
-      });
-    }
-    if (data.audience === 'INSTITUTIONAL' && !data.courseId) {
-      ctx.addIssue({
-        code: 'custom',
-        message: 'Institution exams must be attached to a course. Use a public exam for subjects.',
-        path: ['audience'],
       });
     }
     if (!data.durationMin) {

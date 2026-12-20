@@ -33,6 +33,13 @@ function cleanText(value: string): string {
     .trim();
 }
 
+/** Strips leading question numbers like "1.", "12)", "Q1.", "Question 3:" from stems. */
+function stripQuestionNumber(value: string): string {
+  return cleanText(value)
+    .replace(/^(?:(?:Question|Ques\.?|Q)\s*#?\s*\d{1,4}\s*[:.)\-–]?\s*|\(\d{1,4}\)\s+|\d{1,4}\s*[.):]\s+)/i, '')
+    .trim();
+}
+
 function sourceExplanation(original: string | undefined, note: string): string {
   return [note, original?.trim() ? `Source explanation: ${original.trim()}` : '']
     .filter(Boolean)
@@ -289,6 +296,40 @@ export async function processQuestionImportJob(job: Job<ImportJobPayload>) {
       }
     }
 
+    // 3b. Generate AI diagrams/pictures for questions that need one and have none.
+    const needsVisualCandidates = extractedQuestions
+      .map((question, originalIndex) => ({ question, originalIndex }))
+      .filter(
+        ({ question }) =>
+          !question.stemMediaId &&
+          !/<svg[\s\S]*?<\/svg>/i.test(question.stemText ?? ''),
+      );
+
+    if (needsVisualCandidates.length) {
+      try {
+        const visuals = await CloudflareAiService.enrichMissingVisuals(
+          needsVisualCandidates.map(({ question, originalIndex }) => ({
+            index: originalIndex,
+            stemText: cleanText(question.stemText),
+            options: question.options.map((option) => ({
+              text: cleanText(option.text),
+              isCorrect: option.isCorrect,
+            })),
+          })),
+        );
+        for (const [originalIndex, svg] of visuals.entries()) {
+          const target = extractedQuestions[originalIndex];
+          if (!target) continue;
+          target.stemText = `${cleanText(target.stemText)}\n\n${svg}`;
+        }
+        if (visuals.size > 0) {
+          console.log(`[Import] AI generated ${visuals.size} diagram(s) for questions missing pictures.`);
+        }
+      } catch (err) {
+        console.warn('[Import] AI visual enrichment skipped:', err);
+      }
+    }
+
     // 4. Validate and prepare rows ----------------------------------------
     const prepared: PreparedQuestion[] = [];
     let unanswered = 0;
@@ -296,7 +337,7 @@ export async function processQuestionImportJob(job: Job<ImportJobPayload>) {
 
     for (let index = 0; index < extractedQuestions.length; index += 1) {
       const question = extractedQuestions[index];
-      const stemText = cleanText(question.stemText ?? '');
+      const stemText = stripQuestionNumber(question.stemText ?? '');
       const options = question.options
         .map((option) => ({ ...option, text: cleanText(option.text) }))
         .filter((option) => option.text.length > 0);

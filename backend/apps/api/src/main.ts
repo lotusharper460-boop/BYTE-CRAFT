@@ -54,15 +54,21 @@ app.use(
   cors({
     origin: (origin, callback) => {
       if (!origin) return callback(null, true);
-      const isAllowed =
-        origin.endsWith('.vercel.app') ||
-        origin.includes('localhost') ||
-        origin.includes('127.0.0.1') ||
-        allowedOrigins.includes(origin);
+      if (allowedOrigins.includes(origin)) return callback(null, true);
 
-      if (isAllowed) return callback(null, true);
+      if (env.NODE_ENV !== 'production') {
+        try {
+          const { hostname } = new URL(origin);
+          if (hostname === 'localhost' || hostname === '127.0.0.1') {
+            return callback(null, true);
+          }
+        } catch {
+          // Invalid origin URL falls through to block
+        }
+      }
+
       if (env.NODE_ENV === 'production' && allowedOrigins.length > 0) {
-        return callback(new Error('CORS: Origin blocked by university security policy'), false);
+        return callback(new AppError(403, 'CORS_FORBIDDEN', 'Origin not allowed by security policy.'), false);
       }
       return callback(null, true);
     },
@@ -252,8 +258,28 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
       .status(404)
       .json({ error: { code: 'NOT_FOUND', message: 'Record not found.', requestId } });
   }
+  if (e?.code === 'P2023') {
+    return res
+      .status(400)
+      .json({ error: { code: 'INVALID_ID', message: 'The requested item identifier is invalid.', requestId } });
+  }
+  if (e?.code === 'P1001' || e?.code === 'P1002' || e?.code === 'P2024') {
+    return res.status(503).json({
+      error: {
+        code: 'DB_UNAVAILABLE',
+        message: 'The database is temporarily busy or unreachable. Please try again in a moment.',
+        requestId,
+      },
+    });
+  }
   console.error(requestId, err);
-  res.status(500).json({ error: { code: 'INTERNAL', message: 'Unexpected error', requestId } });
+  res.status(500).json({
+    error: {
+      code: 'INTERNAL',
+      message: 'Something went wrong on our side. Please try again in a moment.',
+      requestId,
+    },
+  });
 });
 
 async function start() {

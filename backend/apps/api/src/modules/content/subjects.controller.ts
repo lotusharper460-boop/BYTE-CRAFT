@@ -62,6 +62,7 @@ export const createSubject = async (req: Request, res: Response) => {
   const duplicate = await prisma.subject.findFirst({
     where: {
       createdBy: actor.actorId,
+      active: true,
       name: { equals: body.name, mode: 'insensitive' },
       level: body.level ?? null,
     },

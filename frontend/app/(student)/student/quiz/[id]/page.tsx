@@ -20,12 +20,20 @@ import {
   Layers,
   ArrowLeft,
   ArrowRight,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
 import { apiClient, mediaSrc } from "@/lib/apiClient";
 import { getRealtimeSocket } from "@/lib/realtime";
+import {
+  isFullscreen as getIsFullscreen,
+  requestFullscreen,
+  exitFullscreen,
+  onFullscreenChange,
+} from "@/lib/browser";
 
 import { DiagramRenderer } from "@/components/question/diagram-renderer";
 import { MathText } from "@/components/question/math-text";
@@ -154,7 +162,13 @@ export default function ExamAttemptPage() {
   const dismissedInterventionsRef = useRef<Set<string>>(new Set());
   const currentProctorMessageIdRef = useRef<string | null>(null);
   const [broadcastSecondsLeft, setBroadcastSecondsLeft] = useState<number>(8);
-  const [tabSwitchLimit, setTabSwitchLimit] = useState<number>(2);
+  const [tabSwitchLimit, setTabSwitchLimit] = useState<number>(3);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+
+  useEffect(() => {
+    setIsFullscreen(getIsFullscreen());
+    return onFullscreenChange(setIsFullscreen);
+  }, []);
 
   // 1. Initial Load: Start or resume attempt for this sitting
   useEffect(() => {
@@ -267,7 +281,7 @@ export default function ExamAttemptPage() {
     return () => clearInterval(interval);
   }, [deadline]);
 
-  // 3. Tab-switch Monitor (warnings only — never auto-submits)
+  // 3. Tab-switch Monitor (enforces 3-strike limit with auto-submit)
   useEffect(() => {
     if (!antiCheatEnabled || isSubmitting || loading) return;
 
@@ -290,8 +304,12 @@ export default function ExamAttemptPage() {
             }).catch(() => {});
           }
 
-          // Warnings only — never auto-submit or log out; the quiz stays open.
-          setTabWarningModal(Math.min(nextCount, tabSwitchLimit));
+          if (nextCount >= tabSwitchLimit) {
+            setTabWarningModal(tabSwitchLimit);
+            void handleAutoSubmit();
+          } else {
+            setTabWarningModal(nextCount);
+          }
           return nextCount;
         });
       }
@@ -1033,6 +1051,17 @@ export default function ExamAttemptPage() {
             )}
           >
             <Layers size={18} />
+          </button>
+
+          {/* Full screen toggle (desktop users) */}
+          <button
+            type="button"
+            onClick={() => (isFullscreen ? void exitFullscreen() : void requestFullscreen())}
+            title={isFullscreen ? "Exit full screen" : "Enter full screen"}
+            className="hidden lg:flex h-9 px-3 rounded-md text-[14px] font-medium transition-colors items-center gap-2 shrink-0 bg-blue-800 hover:bg-blue-700 dark:bg-slate-800 dark:hover:bg-slate-700 cursor-pointer"
+          >
+            {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+            <span>{isFullscreen ? "Exit full screen" : "Full screen"}</span>
           </button>
 
           {/* Large Scientific Calculator Tool */}
@@ -1779,21 +1808,23 @@ export default function ExamAttemptPage() {
                     <strong className="text-rose-600 font-bold">Final Warning:</strong> You have navigated away from the quiz twice. Further switching is logged and reported to your host.
                   </>
                 )}
-                {tabWarningModal >= 3 && (
+                {tabWarningModal >= tabSwitchLimit && (
                   <>
-                    You have reached the tab-switch limit (3). Your actions have been reported to your host — you can continue your quiz.
+                    You have reached the {tabSwitchLimit}-time tab-switch limit. Your quiz is being submitted automatically.
                   </>
                 )}
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setTabWarningModal(null)}
-              className="w-full py-3 bg-rose-600 text-white rounded-xl font-bold text-sm hover:bg-rose-700 transition-colors shadow-md cursor-pointer"
-            >
-              I Understand — Return to Quiz
-            </button>
+            {tabWarningModal < tabSwitchLimit && (
+              <button
+                type="button"
+                onClick={() => setTabWarningModal(null)}
+                className="w-full py-3 bg-rose-600 text-white rounded-xl font-bold text-sm hover:bg-rose-700 transition-colors shadow-md cursor-pointer"
+              >
+                I Understand — Return to Quiz
+              </button>
+            )}
           </div>
         </div>
       )}

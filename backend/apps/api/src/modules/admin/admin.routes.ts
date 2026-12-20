@@ -40,6 +40,13 @@ import {
   replySupportTicket,
   updateSupportTicketStatus,
 } from './support.controller';
+import {
+  extendQuizWindow,
+  grantQuizRetake,
+  listControlAttempts,
+  listQuizControls,
+  resetQuizWindow,
+} from './controls.controller';
 
 export const adminRouter = Router();
 
@@ -51,6 +58,13 @@ adminRouter.use(requireAuth, requireRole('ADMIN'), (_req, res, next) => {
 
 adminRouter.get('/ping', (_req, res) => res.json({ data: 'pong' }));
 adminRouter.get('/dashboard', getDashboard);
+
+// ---- Quiz Controls (DB-backed) ----
+adminRouter.get('/controls', listQuizControls);
+adminRouter.get('/controls/:id/attempts', listControlAttempts);
+adminRouter.post('/controls/extend', extendQuizWindow);
+adminRouter.post('/controls/retake', grantQuizRetake);
+adminRouter.post('/controls/reset', resetQuizWindow);
 
 adminRouter.get('/users', listUsers);
 adminRouter.get('/users/export', exportUsers);

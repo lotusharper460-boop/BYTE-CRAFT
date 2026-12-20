@@ -663,4 +663,74 @@ export const deleteQuestion = async (req: Request, res: Response) => {
   });
 };
 
+const bulkDeleteSchema = z.object({
+  questionIds: z.array(z.string().uuid()).min(1).max(200),
+});
+
+export const bulkDeleteQuestions = async (req: Request, res: Response) => {
+  const actor = actorFrom(req, res);
+  const body = bulkDeleteSchema.parse(req.body);
+  const uniqueIds = [...new Set(body.questionIds)];
+
+  const questions = await prisma.question.findMany({
+    where: { id: { in: uniqueIds } },
+    include: { versions: { select: { id: true } } },
+  });
+
+  if (questions.length === 0) {
+    return res.json({ data: { deleted: 0, skippedInUse: 0 } });
+  }
+
+  const allVersionIds = questions.flatMap((q) => q.versions.map((v) => v.id));
+  const usedAttempts = allVersionIds.length
+    ? await prisma.attemptQuestion.findMany({
+        where: { questionVersionId: { in: allVersionIds } },
+        select: { questionVersionId: true },
+      })
+    : [];
+  const usedVersionSet = new Set(usedAttempts.map((a) => a.questionVersionId));
+
+  const deletable = questions.filter((q) => !q.versions.some((v) => usedVersionSet.has(v.id)));
+  const skippedInUse = questions.length - deletable.length;
+
+  if (deletable.length > 0) {
+    const deletableIds = deletable.map((q) => q.id);
+    const deletableVersionIds = deletable.flatMap((q) => q.versions.map((v) => v.id));
+
+    await prisma.$transaction(async (tx) => {
+      await tx.question.updateMany({
+        where: { id: { in: deletableIds } },
+        data: { currentVersionId: null },
+      });
+
+      if (deletableVersionIds.length > 0) {
+        await tx.moderationReview.deleteMany({
+          where: { targetType: 'QUESTION_VERSION', targetId: { in: deletableVersionIds } },
+        });
+        await tx.examQuestion.deleteMany({
+          where: { questionVersionId: { in: deletableVersionIds } },
+        });
+        await tx.option.deleteMany({
+          where: { versionId: { in: deletableVersionIds } },
+        });
+        await tx.questionVersion.deleteMany({
+          where: { questionId: { in: deletableIds } },
+        });
+      }
+
+      await tx.question.deleteMany({
+        where: { id: { in: deletableIds } },
+      });
+
+      await writeAudit(tx, actor, {
+        action: 'question.bulk_delete',
+        targetType: 'Question',
+        after: { deletedCount: deletableIds.length, skippedInUse },
+      });
+    });
+  }
+
+  res.json({ data: { deleted: deletable.length, skippedInUse } });
+};
+
 

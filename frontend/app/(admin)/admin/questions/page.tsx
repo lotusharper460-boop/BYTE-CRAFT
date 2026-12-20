@@ -101,6 +101,9 @@ export default function QuestionBank() {
   const [togglingId, setTogglingId] = React.useState<string | null>(null);
   const [deletingQuestion, setDeletingQuestion] = React.useState<QuestionRow | null>(null);
   const [isDeleting, setIsDeleting] = React.useState(false);
+  const [selectedIds, setSelectedIds] = React.useState<Set<string>>(new Set());
+  const [bulkDeleteOpen, setBulkDeleteOpen] = React.useState(false);
+  const [bulkDeleting, setBulkDeleting] = React.useState(false);
   const [previewingRow, setPreviewingRow] = React.useState<QuestionRow | null>(null);
   const debounced = useDebounced(search, 300);
 
@@ -153,11 +156,70 @@ export default function QuestionBank() {
       await apiClient(`/content/questions/${deletingQuestion.id}`, { method: "DELETE" });
       toast.show("Question deleted successfully.");
       setDeletingQuestion(null);
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(deletingQuestion.id);
+        return next;
+      });
       await reload();
     } catch (e: any) {
       toast.show(e?.message ?? "Failed to delete question.", "err");
     } finally {
       setIsDeleting(false);
+    }
+  };
+
+  const allOnPageSelected = rows.length > 0 && rows.every((r) => selectedIds.has(r.id));
+  const someOnPageSelected = rows.some((r) => selectedIds.has(r.id));
+
+  const toggleSelectAllOnPage = () => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (allOnPageSelected) {
+        for (const r of rows) next.delete(r.id);
+      } else {
+        for (const r of rows) next.add(r.id);
+      }
+      return next;
+    });
+  };
+
+  const toggleSelectOne = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleBulkDelete = async () => {
+    const ids = [...selectedIds];
+    if (ids.length === 0 || bulkDeleting) return;
+    setBulkDeleting(true);
+    try {
+      const res = await apiClient<{ data: { deleted: number; skippedInUse: number } }>(
+        "/content/questions/bulk-delete",
+        {
+          method: "POST",
+          body: JSON.stringify({ questionIds: ids }),
+        },
+      );
+      const { deleted, skippedInUse } = res.data;
+      if (skippedInUse > 0) {
+        toast.show(
+          `Deleted ${deleted} question(s). ${skippedInUse} skipped because they are used in candidate attempts.`,
+        );
+      } else {
+        toast.show(`Deleted ${deleted} question${deleted === 1 ? "" : "s"}.`);
+      }
+      setSelectedIds(new Set());
+      setBulkDeleteOpen(false);
+      await reload();
+    } catch (e: any) {
+      toast.show(e?.message ?? "Failed to delete selected questions.", "err");
+    } finally {
+      setBulkDeleting(false);
     }
   };
 
@@ -203,26 +265,13 @@ export default function QuestionBank() {
               setPage(1);
             }}
           >
-            <option value="">All subjects</option>
-            {!!courses.data?.length && (
-              <optgroup label="Byte Craft Subjects">
-                {courses.data.map((course) => (
-                  <option key={course.id} value={`course:${course.id}`}>
-                    {course.code} — {course.title}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-            {!!subjects.data?.length && (
-              <optgroup label="Subjects">
-                {subjects.data.map((subject) => (
-                  <option key={subject.id} value={`subject:${subject.id}`}>
-                    {subject.name}
-                    {subject.level ? ` (${subject.level})` : ""}
-                  </option>
-                ))}
-              </optgroup>
-            )}
+            <option value="">All quiz titles</option>
+            {(subjects.data ?? []).map((subject) => (
+              <option key={subject.id} value={`subject:${subject.id}`}>
+                {subject.name}
+                {subject.level ? ` (${subject.level})` : ""}
+              </option>
+            ))}
           </select>
 
           <div className="relative flex-1 min-w-[200px] max-w-md">
@@ -282,13 +331,49 @@ export default function QuestionBank() {
           )}
         </div>
 
+          {selectedIds.size > 0 && (
+            <div className="px-4 py-2.5 border-b border-blue-200 bg-blue-50/70 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3 text-[13px] font-medium text-blue-950">
+                <span>{selectedIds.size} selected</span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedIds(new Set())}
+                  className="text-blue-700 hover:text-blue-900 underline text-[12px] cursor-pointer"
+                >
+                  Clear selection
+                </button>
+              </div>
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={() => setBulkDeleteOpen(true)}
+                className="gap-1.5"
+              >
+                <Trash2 size={14} /> Delete selected ({selectedIds.size})
+              </Button>
+            </div>
+          )}
+
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-white border-b border-gray-200">
+                <th className="px-4 py-3 w-10">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all questions on this page"
+                    checked={allOnPageSelected}
+                    ref={(el) => {
+                      if (el) el.indeterminate = !allOnPageSelected && someOnPageSelected;
+                    }}
+                    onChange={toggleSelectAllOnPage}
+                    disabled={rows.length === 0}
+                    className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                  />
+                </th>
                 <th className="px-4 py-3 text-[12px] font-semibold text-gray-500 uppercase w-14"></th>
                 <th className="px-4 py-3 text-[12px] font-semibold text-gray-500 uppercase">Question</th>
-                <th className="px-4 py-3 text-[12px] font-semibold text-gray-500 uppercase">Subject</th>
+                <th className="px-4 py-3 text-[12px] font-semibold text-gray-500 uppercase">Quiz title</th>
                 <th className="px-4 py-3 text-[12px] font-semibold text-gray-500 uppercase">Topic</th>
                 <th className="px-4 py-3 text-[12px] font-semibold text-gray-500 uppercase">Difficulty</th>
                 <th className="px-4 py-3 text-[12px] font-semibold text-gray-500 uppercase">Marks</th>
@@ -299,13 +384,13 @@ export default function QuestionBank() {
             <tbody className="divide-y divide-gray-100">
               {loading && !rows.length ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-12 text-center text-[14px] text-gray-500">
+                  <td colSpan={9} className="px-4 py-12 text-center text-[14px] text-gray-500">
                     <Loader2 size={18} className="animate-spin inline mr-2" /> Loading questions...
                   </td>
                 </tr>
               ) : rows.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-12 text-center">
+                  <td colSpan={9} className="px-4 py-12 text-center">
                     <p className="text-[14px] text-gray-500">
                       {hasFilters ? "No questions match these filters." : "No questions yet."}
                     </p>
@@ -329,7 +414,21 @@ export default function QuestionBank() {
                   const thumb = version?.stemMediaUrl ?? null;
                   const hasOptions = (version?.options.length ?? 0) >= 2;
                   return (
-                    <tr key={row.id} className="hover:bg-blue-50/50 transition-colors group">
+                    <tr
+                      key={row.id}
+                      className={`hover:bg-blue-50/50 transition-colors group ${
+                        selectedIds.has(row.id) ? "bg-blue-50/40" : ""
+                      }`}
+                    >
+                      <td className="px-4 py-3">
+                        <input
+                          type="checkbox"
+                          aria-label={`Select question ${cleanQuestionStem(stem).slice(0, 40)}`}
+                          checked={selectedIds.has(row.id)}
+                          onChange={() => toggleSelectOne(row.id)}
+                          className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                        />
+                      </td>
                       <td className="px-4 py-3">
                         {thumb ? (
                           // eslint-disable-next-line @next/next/no-img-element
@@ -457,6 +556,19 @@ export default function QuestionBank() {
           danger
           onConfirm={handleDeleteQuestion}
           onClose={() => setDeletingQuestion(null)}
+        />
+      )}
+
+      {bulkDeleteOpen && (
+        <ConfirmModal
+          title={`Delete ${selectedIds.size} question${selectedIds.size === 1 ? "" : "s"}`}
+          body={`Are you sure you want to delete ${selectedIds.size} selected question${selectedIds.size === 1 ? "" : "s"}? Questions already used in candidate quiz attempts will be skipped.`}
+          confirmLabel={bulkDeleting ? "Deleting..." : `Delete ${selectedIds.size} selected`}
+          danger
+          onConfirm={handleBulkDelete}
+          onClose={() => {
+            if (!bulkDeleting) setBulkDeleteOpen(false);
+          }}
         />
       )}
 

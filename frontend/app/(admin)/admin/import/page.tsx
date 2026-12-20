@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,15 +12,10 @@ import { apiClient } from "@/lib/apiClient";
 import { useApi } from "@/lib/useApi";
 import { ErrorBanner, errMessage, selectCls } from "@/components/admin/ui";
 
-interface Course {
-  id: string;
-  code: string;
-  title: string;
-}
-
 interface Subject {
   id: string;
   name: string;
+  code: string | null;
   level: string | null;
   institution: string | null;
 }
@@ -70,7 +66,7 @@ D. Tree
 ANSWER: B`;
 
 export default function BulkImport() {
-  const [scope, setScope] = React.useState("");
+  const [subjectId, setSubjectId] = React.useState("");
   const [topicId, setTopicId] = React.useState("");
   const [file, setFile] = React.useState<File | null>(null);
   const [dragOver, setDragOver] = React.useState(false);
@@ -79,29 +75,19 @@ export default function BulkImport() {
   const [job, setJob] = React.useState<ImportJob | null>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
 
-  const courses = useApi<Course[]>("/content/courses");
   const subjects = useApi<Subject[]>("/content/subjects");
+  const topics = useApi<Topic[]>(subjectId ? `/content/topics?subjectId=${subjectId}` : null);
 
-  const scopeType = scope.startsWith("course:")
-    ? "course"
-    : scope.startsWith("subject:")
-      ? "subject"
-      : null;
-  const scopeId = scope.split(":")[1] ?? "";
-  const topics = useApi<Topic[]>(
-    scopeId && scopeType ? `/content/topics?${scopeType}Id=${scopeId}` : null,
-  );
+  React.useEffect(() => {
+    const preselected = new URLSearchParams(window.location.search).get("subjectId");
+    if (preselected) setSubjectId(preselected);
+  }, []);
 
-  const targetLabel = scopeType
-    ? scopeType === "course"
-      ? (() => {
-          const course = courses.data?.find((c) => c.id === scopeId);
-          return course ? `${course.code} — ${course.title}` : "subject";
-        })()
-      : (() => {
-          const subject = subjects.data?.find((s) => s.id === scopeId);
-          return subject ? subject.name : "subject";
-        })()
+  const targetLabel = subjectId
+    ? (() => {
+        const subject = subjects.data?.find((s) => s.id === subjectId);
+        return subject ? subject.name : "quiz title";
+      })()
     : "your question bank";
 
   const pickFile = (next: File | null) => {
@@ -132,8 +118,8 @@ export default function BulkImport() {
 
   const startImport = async () => {
     setError(null);
-    if (!scopeId || !scopeType) {
-      setError("Choose a subject first.");
+    if (!subjectId) {
+      setError("Choose a quiz title first.");
       return;
     }
     if (!file) {
@@ -145,7 +131,7 @@ export default function BulkImport() {
     try {
       const form = new FormData();
       form.append("file", file);
-      form.append(scopeType === "course" ? "courseId" : "subjectId", scopeId);
+      form.append("subjectId", subjectId);
       if (topicId) form.append("topicId", topicId);
 
       const res = await apiClient<{ data: { jobId: string } }>("/content/questions/import", {
@@ -205,11 +191,10 @@ export default function BulkImport() {
         </p>
       </div>
 
-      {(courses.error || subjects.error) && (
+      {subjects.error && (
         <ErrorBanner
-          error={(courses.error ?? subjects.error)!}
+          error={subjects.error}
           onRetry={() => {
-            void courses.reload();
             void subjects.reload();
           }}
         />
@@ -230,47 +215,39 @@ export default function BulkImport() {
           <div className="md:col-span-2 space-y-4">
             <div>
               <label htmlFor="import-scope" className="block text-[13px] font-medium text-gray-700 mb-1.5">
-                Import into <span className="text-red-500">*</span>
+                Quiz title <span className="text-red-500">*</span>
               </label>
               <select
                 id="import-scope"
                 className={selectCls}
-                value={scope}
+                value={subjectId}
                 onChange={(e) => {
-                  setScope(e.target.value);
+                  setSubjectId(e.target.value);
                   setTopicId("");
                 }}
               >
-                <option value="">Select a subject...</option>
-                {!!courses.data?.length && (
-                  <optgroup label="Byte Craft Subjects">
-                    {courses.data.map((course) => (
-                      <option key={course.id} value={`course:${course.id}`}>
-                        {course.code} — {course.title}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-                {!!subjects.data?.length && (
-                  <optgroup label="Subjects">
-                    {subjects.data.map((subject) => (
-                      <option key={subject.id} value={`subject:${subject.id}`}>
-                        {subject.name}
-                        {subject.level ? ` (${subject.level})` : ""}
-                        {subject.institution ? ` · ${subject.institution}` : ""}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
+                <option value="">Select a quiz title...</option>
+                {(subjects.data ?? []).map((subject) => (
+                  <option key={subject.id} value={subject.id}>
+                    {subject.code ? `${subject.code} — ` : ""}
+                    {subject.name}
+                    {subject.level ? ` (${subject.level})` : ""}
+                    {subject.institution ? ` · ${subject.institution}` : ""}
+                  </option>
+                ))}
               </select>
               {!subjects.data?.length && (
                 <p className="text-[12px] text-gray-500 mt-1">
-                  Don't see a fit? Create a subject from the quiz builder first.
+                  No quiz titles yet.{" "}
+                  <Link href="/admin/quiz-titles" className="text-blue-600 hover:underline font-medium">
+                    Create one in Quiz titles
+                  </Link>{" "}
+                  first.
                 </p>
               )}
             </div>
 
-            {scopeType && (
+            {subjectId && (
               <div>
                 <label htmlFor="import-topic" className="block text-[13px] font-medium text-gray-700 mb-1.5">
                   Topic (optional)
@@ -341,7 +318,7 @@ export default function BulkImport() {
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <Button onClick={() => void startImport()} isLoading={submitting} disabled={!file || !scope}>
+              <Button onClick={() => void startImport()} isLoading={submitting} disabled={!file || !subjectId}>
                 Import questions
               </Button>
               {file && (

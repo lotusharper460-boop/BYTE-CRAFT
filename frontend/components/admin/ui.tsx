@@ -10,8 +10,12 @@ export const selectCls =
   "w-full h-10 rounded-md border border-gray-300 bg-white px-3 text-[14px] text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500";
 
 export function errMessage(e: unknown, fallback = "Something went wrong. Please try again.") {
-  const err = e as ApiError | undefined;
-  if (!err) return fallback;
+  if (!e) return fallback;
+  if (typeof e === "string") return e || fallback;
+  const err = e as ApiError & { name?: string };
+  if (err.code === "NETWORK_ERROR" || err.message === "Failed to fetch") {
+    return "Unable to reach the server. Please check your connection and try again.";
+  }
   if (err.code === "VALIDATION_FAILED" && Array.isArray(err.details) && err.details.length) {
     return (err.details as { path?: (string | number)[]; message?: string }[])
       .slice(0, 3)

@@ -118,6 +118,7 @@ STRICT EXTRACTION, COUNT & FIDELITY RULES:
    - Extract every complete multiple-choice question in the source in order.
    - If the exam has 50 questions, extract EXACTLY those 50 questions. Never hallucinate, duplicate, repeat, or invent questions.
    - Do not re-extract the same question multiple times.
+   - NEVER include leading question numbers or prefixes in stemText (no "1.", "1)", "Q1.", "Q1:", "Question 1:", "(1)"). Start stemText directly with the question wording.
 2. OPTION INTEGRITY:
    - Every question must have at least 2 options (ideally 4 options: A, B, C, D).
    - Use zero-based option positions (0 for A, 1 for B, 2 for C, 3 for D).
@@ -163,7 +164,7 @@ STRICT EXTRACTION, COUNT & FIDELITY RULES:
 `;
 
   private static readonly generationPrompt = `
-You are an expert university examination board creating a comprehensive, high-standard multiple-choice question bank.
+You are an expert technical and educational quiz author creating a comprehensive, high-standard multiple-choice question bank.
 
 Generate verified multiple-choice questions covering key concepts in the document.
 
@@ -187,7 +188,7 @@ Return exactly one valid JSON object:
 }
 
 STRICT QUESTION QUALITY & VERIFICATION RULES:
-1. ACADEMIC RIGOR & ACCURACY: Ensure every question is clear, unambiguous, and grammatically impeccable.
+1. RIGOR & ACCURACY: Ensure every question is clear, unambiguous, and grammatically impeccable. NEVER include leading question numbers or prefixes in stemText (no "1.", "1)", "Q1.", "Question 1:"). Start stemText directly with the question wording.
 2. EXACTLY ONE CORRECT ANSWER: Exactly one option must have isCorrect: true. Distractors must be plausible but definitively incorrect.
 3. EXPLANATIONS: Provide an insightful explanation proving why the correct option is true and others are false.
 4. MATHEMATICAL FORMULAS & LATEX: Use $...$ for inline math and $$...$$ for block math. Set hasMath: true whenever math occurs.
@@ -347,6 +348,64 @@ ${JSON.stringify(questions)}`;
       });
     }
     return valid;
+  }
+
+  /**
+   * Detects questions that lack an image (`stemMediaId` / `<svg>`) but require
+   * or strongly benefit from a diagram/figure/chart, and generates a clean,
+   * self-contained SVG illustration for each such question.
+   */
+  static async enrichMissingVisuals(
+    questions: Array<{
+      index: number;
+      stemText: string;
+      options: Array<{ text: string; isCorrect: boolean }>;
+    }>,
+  ): Promise<Map<number, string>> {
+    const result = new Map<number, string>();
+    if (!questions.length || this.candidates().length === 0) return result;
+
+    const systemPrompt = `You are a visual diagram generator for a quiz platform.
+Given a list of multiple-choice questions that currently have NO picture, decide for each question whether a picture/diagram is REQUIRED or genuinely helpful to understand or answer it (for example: it references "the diagram/figure/graph/chart/circuit/image below/shown", or it is about geometry, trigonometry, physics setups, circuits, logic gates, charts/data plots, network topologies, data structures, flowcharts, or anatomy/components).
+If a question is purely verbal/conceptual/arithmetic and does not need a picture, set "needsVisual": false and "svg": null.
+If "needsVisual": true, generate a clean, accurate, self-contained SVG matching the exact values and labels in the question and options:
+- Root: <svg viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg" style="background:#ffffff;border-radius:10px;border:1px solid #e2e8f0;">
+- Use crisp dark strokes (#0f172a, #334155), accent blues (#2563eb, #eff6ff), and legible sans-serif labels (font-size="12px", fill="#0f172a").
+- Never include <script>, foreignObject, or on* attributes.
+- Never leak the correct answer letter in the diagram if the question asks the candidate to identify or compute it.
+
+Return valid JSON only:
+{"visuals":[{"index":0,"needsVisual":true,"svg":"<svg ...>...</svg>"}]}`;
+
+    for (let start = 0; start < questions.length; start += 8) {
+      const batch = questions.slice(start, start + 8);
+      try {
+        const parsed = this.parseModelResponse(
+          await this.completeJson(systemPrompt, `QUESTIONS:\n${JSON.stringify(batch)}`),
+        );
+        if (!parsed || typeof parsed !== 'object' || !Array.isArray((parsed as { visuals?: unknown }).visuals)) {
+          continue;
+        }
+        for (const item of (parsed as { visuals: unknown[] }).visuals) {
+          if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+          const row = item as Record<string, unknown>;
+          const idx = Number(row.index);
+          if (!Number.isInteger(idx) || row.needsVisual !== true || typeof row.svg !== 'string') continue;
+          const match = row.svg.match(/<svg[\s\S]*?<\/svg>/i);
+          if (match) {
+            const safeSvg = match[0]
+              .replace(/<script[\s\S]*?<\/script>/gi, '')
+              .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '')
+              .replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+            result.set(idx, safeSvg);
+          }
+        }
+      } catch (err) {
+        console.warn('[AI] Visual enrichment batch skipped:', err);
+      }
+    }
+
+    return result;
   }
 
   // --- Provider plumbing ----------------------------------------------------

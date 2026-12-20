@@ -48,10 +48,10 @@ interface ExamRow {
 }
 
 const KIND_LABEL: Record<string, string> = {
-  MID_SEMESTER: "Interim",
-  END_OF_SEMESTER: "Final quiz",
+  MID_SEMESTER: "Checkpoint",
+  END_OF_SEMESTER: "Final assessment",
   MOCK: "Practice",
-  QUIZ: "Quiz",
+  QUIZ: "Training quiz",
   RESIT: "Retake",
   SUPPLEMENTARY: "Bonus attempt",
   CUSTOM: "Custom",
@@ -202,14 +202,14 @@ export default function ExamManagementList() {
                 {loading && !rows.length ? (
                   <tr>
                     <td colSpan={6} className="px-6 py-10 text-center text-[14px] text-gray-500">
-                      <Loader2 size={18} className="animate-spin inline mr-2" /> Loading exams...
+                      <Loader2 size={18} className="animate-spin inline mr-2" /> Loading quizzes...
                     </td>
                   </tr>
                 ) : rows.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-6 py-12 text-center">
                       <p className="text-[14px] text-gray-500">
-                        {data?.length ? "No exams match your filters." : "You have not created any exams yet."}
+                        {data?.length ? "No quizzes match your filters." : "You have not created any quizzes yet."}
                       </p>
                       {!data?.length && (
                         <Button className="mt-4" onClick={() => router.push("/admin/quizzes/new")}>

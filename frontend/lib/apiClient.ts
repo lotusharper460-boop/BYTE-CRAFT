@@ -80,7 +80,16 @@ async function request(endpoint: string, options: RequestInit, canRetry = true):
   const token = getToken();
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
-  const res = await fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers, credentials: "include" });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers, credentials: "include" });
+  } catch {
+    throw {
+      status: 0,
+      code: "NETWORK_ERROR",
+      message: "Unable to reach the server. Please check your internet connection and try again.",
+    } satisfies ApiError;
+  }
 
   // Access token expired: refresh once, then retry. Never for /auth/* calls.
   if (res.status === 401 && canRetry && !endpoint.startsWith("/auth/")) {
@@ -97,9 +106,29 @@ async function request(endpoint: string, options: RequestInit, canRetry = true):
   return res;
 }
 
+const FRIENDLY_STATUS_MESSAGE: Record<number, string> = {
+  400: "Please check the information you entered and try again.",
+  401: "Your session has expired. Please sign in again.",
+  403: "You do not have permission to perform this action.",
+  404: "The requested item could not be found.",
+  409: "This action conflicts with existing data.",
+  413: "The uploaded file is too large.",
+  422: "Please check the highlighted fields and try again.",
+  429: "Too many requests. Please wait a moment and try again.",
+  500: "Something went wrong on the server. Please try again in a moment.",
+  502: "The server is temporarily unavailable. Please try again shortly.",
+  503: "The service is temporarily unavailable. Please try again shortly.",
+  504: "The request took too long. Please try again.",
+};
+
 const toError = async (res: Response): Promise<ApiError> => {
   const json = await res.json().catch(() => ({}));
-  return { status: res.status, code: json.error?.code, message: json.error?.message, details: json.error?.details };
+  return {
+    status: res.status,
+    code: json.error?.code,
+    message: json.error?.message || FRIENDLY_STATUS_MESSAGE[res.status] || "Something went wrong. Please try again.",
+    details: json.error?.details,
+  };
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -10,7 +10,7 @@ import {
   Library, Upload, FileCheck, BarChart3, CalendarClock, Cpu,
   LogOut, Loader2,
   PanelLeftClose, PanelLeftOpen, X, ShieldCheck, Bell,
-  SlidersHorizontal, User,
+  SlidersHorizontal, User, BookOpen,
 } from "lucide-react";
 import { initialsOf, useUser } from "@/components/auth/user-context";
 import { roleLabel, type UiRole } from "@/lib/roles";
@@ -21,6 +21,7 @@ const roleMenus = {
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
     { name: "Quiz schedule", href: "/admin/schedule", icon: CalendarClock },
     { name: "Question bank", href: "/admin/questions", icon: Library },
+    { name: "Quiz titles", href: "/admin/quiz-titles", icon: BookOpen },
     { name: "Upload", href: "/admin/import", icon: Upload },
     { name: "Quizzes", href: "/admin/quizzes", icon: FileCheck },
     { name: "Quiz results", href: "/admin/quiz-results", icon: BarChart3 },

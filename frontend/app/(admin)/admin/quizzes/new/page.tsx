@@ -76,12 +76,11 @@ const newSection = (index: number): SectionForm => ({
 });
 
 const KINDS: { value: string; label: string }[] = [
-  { value: "MID_SEMESTER", label: "Interim quiz" },
-  { value: "END_OF_SEMESTER", label: "Final quiz" },
-  { value: "QUIZ", label: "Continuous assessment / quiz" },
-  { value: "MOCK", label: "Mock quiz" },
-  { value: "RESIT", label: "Resit quiz" },
-  { value: "SUPPLEMENTARY", label: "Supplementary quiz" },
+  { value: "QUIZ", label: "Training quiz" },
+  { value: "MOCK", label: "Practice quiz" },
+  { value: "MID_SEMESTER", label: "Checkpoint quiz" },
+  { value: "END_OF_SEMESTER", label: "Final assessment" },
+  { value: "RESIT", label: "Retake quiz" },
   { value: "CUSTOM", label: "Custom quiz" },
 ];
 
@@ -97,11 +96,11 @@ export default function ExamBuilder() {
   const [audience, setAudience] = React.useState<Audience>("INSTITUTIONAL");
   const [scope, setScope] = React.useState("");
   const [title, setTitle] = React.useState("");
-  const [kind, setKind] = React.useState("MID_SEMESTER");
+  const [kind, setKind] = React.useState("QUIZ");
   const [kindLabel, setKindLabel] = React.useState("");
   const [institutionName, setInstitutionName] = React.useState("Byte Craft");
   const [levelLabel, setLevelLabel] = React.useState("");
-  const [examBoard, setExamBoard] = React.useState("Byte Craft Assessment Board");
+  const [examBoard, setExamBoard] = React.useState("Byte Craft Training");
   const [instructions, setInstructions] = React.useState("");
   const [sections, setSections] = React.useState<SectionForm[]>([newSection(0)]);
 
@@ -145,11 +144,6 @@ export default function ExamBuilder() {
   const pool = useApi<PoolRow[]>(
     scopeId && scopeType ? `/content/questions/available?${scopeType}Id=${scopeId}` : null,
   );
-
-  // In-house quizzes live in the organisation timetable and must belong to a subject.
-  React.useEffect(() => {
-    if (audience === "INSTITUTIONAL" && scope.startsWith("subject:")) setScope("");
-  }, [audience, scope]);
 
   const selectedCourse = courses.data?.find((course) => `course:${course.id}` === scope);
   const selectedSubject = subjects.data?.find((subject) => `subject:${subject.id}` === scope);
@@ -396,9 +390,9 @@ export default function ExamBuilder() {
                         }`}
                       >
                         <BookOpen size={18} className="text-blue-700" />
-                        <div className="mt-2 text-[13px] font-semibold text-gray-900">Internal Quiz (Byte Craft)</div>
+                        <div className="mt-2 text-[13px] font-semibold text-gray-900">Member Quiz (Byte Craft)</div>
                         <div className="text-[12px] text-gray-500">
-                          Subject quiz for Byte Craft; automatically visible to admins for scheduling.
+                          For Byte Craft members; scheduled and taken inside the platform.
                         </div>
                       </button>
                       <button
@@ -413,7 +407,7 @@ export default function ExamBuilder() {
                         <Globe size={18} className="text-blue-700" />
                         <div className="mt-2 text-[13px] font-semibold text-gray-900">Public / Open Quiz</div>
                         <div className="text-[12px] text-gray-500">
-                          Accessible by public link — open, external, or certification quizzes.
+                          Accessible by public link — open, screening, or external quizzes.
                         </div>
                       </button>
                     </div>
@@ -422,47 +416,33 @@ export default function ExamBuilder() {
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <label className="text-[13px] font-semibold text-gray-900">
-                        Subject
+                        Quiz title (bank)
                       </label>
                       <button
                         type="button"
                         onClick={() => setSubjectsOpen(true)}
                         className="text-[12px] font-medium text-blue-700 hover:text-blue-900 inline-flex items-center gap-1"
                       >
-                        <Plus size={13} /> New subject
+                        <Plus size={13} /> New quiz title
                       </button>
                     </div>
                     <select className={selectCls} value={scope} onChange={(e) => setScope(e.target.value)}>
-                      <option value="">Select...</option>
-                      {!!courses.data?.length && (
-                        <optgroup label="Byte Craft Subjects">
-                          {courses.data.map((course) => (
-                            <option key={course.id} value={`course:${course.id}`}>
-                              {course.code} — {course.title}
-                            </option>
-                          ))}
-                        </optgroup>
-                      )}
-                      {audience === "PUBLIC" && !!subjects.data?.length && (
-                        <optgroup label="Public Subjects (External)">
-                          {subjects.data.map((subject) => (
-                            <option key={subject.id} value={`subject:${subject.id}`}>
-                              {subject.name}
-                              {subject.level ? ` (${subject.level})` : ""}
-                              {subject.institution ? ` · ${subject.institution}` : ""}
-                            </option>
-                          ))}
-                        </optgroup>
-                      )}
+                      <option value="">Select a quiz title...</option>
+                      {(subjects.data ?? []).map((subject) => (
+                        <option key={subject.id} value={`subject:${subject.id}`}>
+                          {subject.code ? `${subject.code} — ` : ""}
+                          {subject.name}
+                          {subject.level ? ` (${subject.level})` : ""}
+                        </option>
+                      ))}
                     </select>
                     <p className="text-[12px] text-gray-500 mt-1">
                       {audience === "PUBLIC"
-                        ? "A public quiz can be taken by any candidate via the link."
-                        : "Internal quizzes must use a subject assigned to you."}
+                        ? "A public quiz can be taken by anyone with the link."
+                        : "Member quizzes are scheduled for Byte Craft members."}
                     </p>
                     {selectedSubject && (
                       <p className="text-[12px] text-gray-500 mt-1">
-                        {selectedSubject.institution ?? "Byte Craft"} ·{" "}
                         {selectedSubject.questionCount} questions in the bank
                       </p>
                     )}
@@ -929,31 +909,19 @@ export default function ExamBuilder() {
 
       {subjectsOpen && (
         <FormModal
-          title="New subject"
-          subtitle="For open, external or general quizzes that do not belong to a specific Byte Craft subject."
+          title="New quiz title"
+          subtitle="Create a quiz title for grouping questions and building quizzes."
           fields={[
-            { key: "name", label: "Subject / Quiz name", required: true, placeholder: "e.g. General Mathematics" },
-            { key: "code", label: "Code (optional)", half: true, placeholder: "e.g. GEN-MATH" },
+            { key: "name", label: "Quiz title", required: true, placeholder: "e.g. Web Development Fundamentals" },
+            { key: "code", label: "Code (optional)", half: true, placeholder: "e.g. TRN-101" },
             {
               key: "level",
-              label: "Target group",
+              label: "Track / Group (optional)",
               half: true,
-              placeholder: "e.g. General",
-            },
-            { key: "institution", label: "Group / Board", placeholder: "e.g. Byte Craft Learning Group" },
-            {
-              key: "category",
-              label: "Category",
-              type: "select",
-              options: [
-                { value: "ENTRANCE", label: "Placement practice" },
-                { value: "UNIVERSITY", label: "Subject review" },
-                { value: "PROFESSIONAL", label: "Certification prep" },
-                { value: "OTHER", label: "Open quiz" },
-              ],
+              placeholder: "e.g. Cohort 1",
             },
           ]}
-          submitLabel="Create subject"
+          submitLabel="Create quiz title"
           onSubmit={async (values) => {
             const res = await apiClient<{ data: Subject }>("/content/subjects", {
               method: "POST",
@@ -961,15 +929,14 @@ export default function ExamBuilder() {
                 name: values.name,
                 code: values.code || undefined,
                 level: values.level || undefined,
-                institution: values.institution || undefined,
-                category: values.category || "OTHER",
+                institution: "Byte Craft",
+                category: "OTHER",
               }),
             });
             await subjects.reload();
             setScope(`subject:${res.data.id}`);
-            setAudience("PUBLIC");
             setSubjectsOpen(false);
-            toast.show("Subject created.");
+            toast.show("Quiz title created.");
           }}
           onClose={() => setSubjectsOpen(false)}
         />

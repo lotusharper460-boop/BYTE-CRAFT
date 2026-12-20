@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { useApi } from "@/lib/useApi";
 import { apiClient } from "@/lib/apiClient";
-import { ErrorBanner, useToast } from "@/components/admin/ui";
+import { ErrorBanner, errMessage, useToast } from "@/components/admin/ui";
 import {
   SlidersHorizontal,
   Play,
@@ -77,8 +77,8 @@ export default function QuizControlsPage() {
       await fn();
       toast.show(done);
       void windows.reload();
-    } catch (e: any) {
-      toast.show(e?.message ?? "Action failed.", "err");
+    } catch (e: unknown) {
+      toast.show(errMessage(e, "Action failed."), "err");
     } finally {
       setBusyId(null);
     }
@@ -106,13 +106,11 @@ export default function QuizControlsPage() {
     setLoadingCandidates(true);
     setCandidates([]);
     try {
-      const res = await apiClient<{ data?: { rows?: Candidate[] } } | { rows?: Candidate[] }>(`/admin/results/${win.id}`);
-      const rows =
-        (res as any)?.rows ??
-        (res as any)?.data?.rows ??
-        [];
+      const res = await apiClient<{ data?: Candidate[] } | Candidate[]>(`/admin/controls/${win.id}/attempts`);
+      const rows = Array.isArray(res) ? res : (res?.data ?? []);
       setCandidates(Array.isArray(rows) ? rows : []);
-    } catch {
+    } catch (e: unknown) {
+      toast.show(errMessage(e, "Could not load candidate attempts."), "err");
       setCandidates([]);
     } finally {
       setLoadingCandidates(false);
@@ -131,15 +129,17 @@ export default function QuizControlsPage() {
       toast.show(msg);
       setRetake(null);
       void windows.reload();
-    } catch (e: any) {
-      toast.show(e?.message ?? "Failed to grant retake.", "err");
+    } catch (e: unknown) {
+      toast.show(errMessage(e, "Failed to grant retake."), "err");
     } finally {
       setGranting(false);
     }
   };
 
   return (
-    <div className="space-y-6 pb-12">
+    <>
+      {toast.node}
+      <div className="space-y-6 pb-12">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-[24px] font-semibold text-gray-900 tracking-tight flex items-center gap-2">
@@ -329,6 +329,7 @@ export default function QuizControlsPage() {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }

@@ -181,31 +181,31 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
           </div>
 
           <div className="relative space-y-5">
-            <h1 className="font-extrabold tracking-tight text-5xl xl:text-6xl leading-[1.05]">
+            <h1 className="font-extrabold tracking-tight text-5xl xl:text-6xl leading-[1.05] text-white">
               {BRAND_NAME}
             </h1>
-            <p className="text-[#7BA1EA] text-lg font-semibold tracking-wide">
-              Student CBT for Embedded Systems & Electronics
+            <p className="text-[#B8D0FF] text-lg font-semibold tracking-wide">
+              Member Training &amp; Quiz Platform
             </p>
 
-            <ul className="space-y-3.5 text-[15px] leading-relaxed text-[#C7C7D6] pt-3">
+            <ul className="space-y-3.5 text-[15px] leading-relaxed text-[#E6E6F0] pt-3">
               <li className="flex items-center gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#2E5BC4]" />
-                Computer-based tests for embedded systems, IoT and electronics
+                <span className="w-1.5 h-1.5 rounded-full bg-[#93B4FF]" />
+                Interactive training quizzes for all Byte Craft members
               </li>
               <li className="flex items-center gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#2E5BC4]" />
-                Practice microcontrollers, circuits, sensors and signal processing
+                <span className="w-1.5 h-1.5 rounded-full bg-[#93B4FF]" />
+                Timed sessions, practice rounds, and instant feedback
               </li>
               <li className="flex items-center gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#2E5BC4]" />
-                Instant results, retakes and access codes — all in one place
+                <span className="w-1.5 h-1.5 rounded-full bg-[#93B4FF]" />
+                Results, retakes, and access codes — all in one place
               </li>
             </ul>
           </div>
 
-          <p className="relative text-xs text-[#8A8A9E]">
-            &copy; {new Date().getFullYear()} {BRAND_NAME} &bull; Official quiz platform
+          <p className="relative text-xs text-[#D0D0E0]">
+            &copy; {new Date().getFullYear()} {BRAND_NAME} &bull; Training quiz platform
           </p>
         </section>
 
@@ -225,21 +225,21 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                   e.currentTarget.style.display = "none";
                 }}
               />
-              <p className="text-[#7BA1EA] text-xs font-semibold tracking-wide uppercase">
-                Student CBT for Embedded Systems & Electronics
+              <p className="text-[#B8D0FF] text-xs font-semibold tracking-wide uppercase">
+                Member Training &amp; Quiz Platform
               </p>
             </div>
 
             <div className="mb-7">
               {portal ? (
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[#0B1530] text-[#A9C0F2] border border-[#2E5BC4]/40 mb-4">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#2E5BC4] animate-pulse" />
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[#0B1530] text-[#D2E0FF] border border-[#5B85E6] mb-4">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#93B4FF] animate-pulse" />
                   {PORTAL_LABEL[portal]}
                 </div>
               ) : null}
               <h2 className="text-2xl font-extrabold tracking-tight text-white">Welcome back</h2>
-              <p className="text-sm text-[#A8A8B8] mt-1.5">
-                Sign in with your account — each account belongs to a single role.
+              <p className="text-sm text-[#D8D8E6] mt-1.5">
+                Sign in with your account to access your training quizzes.
               </p>
             </div>
 
@@ -267,8 +267,8 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                     }}
                     autoComplete="username"
                     aria-invalid={!!error}
-                    className={`w-full h-11 px-3.5 pl-10 rounded-xl bg-[#0D0D0D] border text-white placeholder:text-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all ${
-                      error ? "border-rose-500 focus:border-rose-400" : "border-slate-500 focus:border-blue-400"
+                    className={`w-full h-11 px-3.5 pl-10 rounded-xl bg-[#121216] border text-white placeholder:text-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all ${
+                      error ? "border-rose-400 focus:border-rose-300" : "border-slate-400 focus:border-blue-300"
                     }`}
                   />
                   <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-300 pointer-events-none" />
@@ -303,8 +303,8 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                     onBlur={() => setCapsLock(false)}
                     autoComplete="current-password"
                     aria-invalid={!!error}
-                    className={`w-full h-11 px-3.5 pl-10 pr-10 rounded-xl bg-[#0D0D0D] border text-white placeholder:text-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all ${
-                      error ? "border-rose-500 focus:border-rose-400" : "border-slate-500 focus:border-blue-400"
+                    className={`w-full h-11 px-3.5 pl-10 pr-10 rounded-xl bg-[#121216] border text-white placeholder:text-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-400 transition-all ${
+                      error ? "border-rose-400 focus:border-rose-300" : "border-slate-400 focus:border-blue-300"
                     }`}
                   />
                   <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-300 pointer-events-none" />
@@ -350,9 +350,9 @@ export default function LoginPage({ portal: fixedPortal }: { portal?: Portal }) 
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-400 bg-[#0D0D0D] text-blue-600 focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                    className="h-4 w-4 rounded border-2 border-slate-200 bg-[#121216] accent-blue-400 text-blue-500 focus:ring-2 focus:ring-blue-400 cursor-pointer"
                   />
-                  <span className="text-xs font-semibold text-slate-100 group-hover:text-white transition-colors">
+                  <span className="text-xs font-semibold text-white group-hover:text-blue-200 transition-colors">
                     Keep me signed in
                   </span>
                 </label>
