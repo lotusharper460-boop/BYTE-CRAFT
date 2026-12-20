@@ -8,6 +8,7 @@ import "@fontsource/inter/600.css";
 import "@fontsource/inter/700.css";
 import { SystemWarmup } from "@/components/system-warmup";
 import { MockFetchBoot } from "@/components/mock-fetch-boot";
+import { PwaClient } from "@/components/pwa/pwa-client";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -24,9 +25,9 @@ export const metadata: Metadata = {
   title: "Byte Craft Quizzes",
   description: "Student CBT platform for embedded systems and electronics",
   icons: {
-    icon: "/bytecraft-logo.png",
-    shortcut: "/bytecraft-logo.png",
-    apple: "/bytecraft-logo.png",
+    icon: "/pwa-192x192.png",
+    shortcut: "/pwa-192x192.png",
+    apple: "/apple-touch-icon.png",
   },
   openGraph: {
     title: "Byte Craft Quizzes",
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body suppressHydrationWarning className="min-h-full flex flex-col transition-colors duration-300 font-sans">
         <SystemWarmup />
         <MockFetchBoot />
+        <PwaClient />
         {children}
       </body>
     </html>
