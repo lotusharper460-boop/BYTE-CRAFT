@@ -21,3 +21,12 @@ pnpm build        # production build (self-hosted fonts, no external fetches)
 
 Realtime events (heartbeat, interventions, broadcasts) connect through
 `lib/realtime.ts`; see `.env.example` for the two public env vars.
+
+## Progressive Web App
+
+The app includes a web manifest, install icons, and a service worker. In
+production, supported browsers offer an **Install Byte Craft** prompt; on iOS,
+use Safari's **Share → Add to Home Screen**. The service worker caches only the
+offline notice, app icons, and versioned Next.js static assets. It deliberately
+does not cache API responses, authentication, quiz data, or answer submissions,
+so attempting a CBT requires a live connection.
